@@ -2,6 +2,7 @@ name: Analyze Gatyo APK (static)
 
 # Runs on GitHub's runner because the 315 MiB release asset cannot be copied
 # into the Arena sandbox (100 MiB workspace limit + blocked asset CDN).
+# v2: also runs the deep probe (injected dex / custom libs / hidden payload).
 on:
   push:
     paths:
