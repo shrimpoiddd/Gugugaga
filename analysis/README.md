@@ -54,3 +54,13 @@ third-party `GatoClient` descriptions are preserved.
 - [Machine-readable native verification](Spiral-native-verify.json)
 - Workflow: `.github/workflows/rename-gatyo-to-spiral.yml` — rebuilds from `Gatyobase`,
   zipaligns, re-signs and refreshes the `Spiral-rename` asset. `Gatyobase` is never overwritten.
+
+## Preloaded pop messages ("Send pop messages")
+
+The module now ships with rewritten, Spiral-branded pop/death messages already
+loaded as defaults (no empty list). See [Spiral-pop-messages.md](Spiral-pop-messages.md)
+for the message list, placeholders, and the one-step preset for the in-game APK.
+
+- Canonical lists: `config/spiral-pop-messages.json` (+ paste/import presets in `config/`)
+- Client module: `src/popMessages.js`, `src/modules.js` (`sendpopmessages`)
+- [Machine-readable pop verification](Spiral-pop-verify.json)

@@ -2,6 +2,11 @@
 // Sources: core/src/modules/hud/hud_modules.cpp,
 //          core/src/modules/client/clickgui_module.cpp, core/src/modules/module.cpp
 // Colors are ImVec4 floats [r,g,b,a] in 0..1 exactly as in the source.
+//
+// The "Send pop messages" module below is preloaded with the Spiral pop message
+// list (see popMessages.js): it already has its messages on first launch.
+
+import { POP_MESSAGES, DEATH_MESSAGES } from './popMessages.js';
 
 export const VERSION = '0.2.0';          // project(Gatux VERSION 0.2.0)
 export const CONFIG_VERSION = 1;          // kConfigVersion in config.cpp
@@ -116,6 +121,23 @@ export function createModules() {
         { id: 'hover', label: 'Hover', type: 'color', value: c(168 / 255, 85 / 255, 247 / 255, 120 / 255) },
         { id: 'resetHud', label: 'Restablecer HUD', type: 'action', value: false },
         { id: 'resetLayout', label: 'Restablecer ventanas', type: 'action', value: false },
+      ],
+    }),
+    // "Send pop messages": the two message lists are PRELOADED (non-empty
+    // defaults) so the module already has messages the first time it opens.
+    // textlist values are arrays of strings; one message per line in the UI.
+    module({
+      id: 'sendpopmessages',
+      name: 'Send pop messages',
+      description: 'Mensajes Spiral ya cargados. Manda uno de la lista cuando un rival pope un totem o muera. Placeholders: !player!, !pops!, !totem!, !clientname!, $ = color.',
+      category: 'utility', canToggle: true, enabled: false,
+      settings: [
+        { id: 'popSendPop', label: 'Send pop message', type: 'bool', value: true },
+        { id: 'popSendDeath', label: 'Send death message', type: 'bool', value: true },
+        { id: 'popRandomMessage', label: 'Random messages', type: 'bool', value: true },
+        { id: 'popMessages', label: 'Pop messages', type: 'textlist', value: [...POP_MESSAGES] },
+        { id: 'popDeathMessages', label: 'Death messages', type: 'textlist', value: [...DEATH_MESSAGES] },
+        { id: 'testPop', label: 'Probar / Send test message', type: 'action', value: false },
       ],
     }),
   ];

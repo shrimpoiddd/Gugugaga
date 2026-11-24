@@ -1,0 +1,24 @@
+{
+  "_about": "Preloaded default messages for the Spiral \"Send pop messages\" module (popMessages / popDeathMessages). Placeholders: !player!, !pops!, !totem!, !clientname!; $ = Minecraft color code (converted to the section sign by the client).",
+  "clientName": "Spiral",
+  "popMessages": [
+    "$c[Spiral] $f!player! just popped !pops! !totem! $7L",
+    "$c[Spiral] $f!player! is burning through !totem! like crazy",
+    "$c[Spiral] $fpopped again, !player!? that's !pops! !totem! now",
+    "$c[Spiral] $f!player! $7-> $f!pops! !totem! popped, keep trying",
+    "$c[Spiral] $f!player! got saved by !pops! !totem!, cute",
+    "$c[Spiral] $fone more !totem! down, !player! $7(!pops! total)",
+    "$c[Spiral] $f!clientname! $7| $f!player! popped !pops! !totem!",
+    "$c[Spiral] $f!player! can't stop popping, !pops! !totem! gone",
+    "$c[Spiral] $f!player! $7rerouting... $f!pops! !totem! and dropping",
+    "$c[Spiral] $f!player! $7has $f!pops! !totem! $7left, maybe"
+  ],
+  "popDeathMessages": [
+    "$c[Spiral] $f!player! died after popping !pops! !totem! $7L",
+    "$c[Spiral] $f!player! ran out of !totem! $7(!pops! popped)",
+    "$c[Spiral] $f!player! $7-> $frespawn, !pops! !totem! wasted",
+    "$c[Spiral] $f!player! popped !pops! !totem! and still lost, ouch",
+    "$c[Spiral] $f!clientname! $7| $f!player! is gone after !pops! !totem!",
+    "$c[Spiral] $f!player! $7finally ran dry: $f!pops! !totem!"
+  ]
+}

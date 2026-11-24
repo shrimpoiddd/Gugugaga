@@ -43,6 +43,7 @@ def main():
     ap.add_argument('--badging-log', required=True)
     ap.add_argument('--native-report', required=True)
     ap.add_argument('--native-verify-report', required=True)
+    ap.add_argument('--pop-verify-report', help='optional preloaded pop-message verifier JSON')
     ap.add_argument('--release-url', required=True)
     ap.add_argument('--run-url', required=True)
     ap.add_argument('--readme', required=True)
@@ -53,6 +54,8 @@ def main():
     verify = json.load(open(args.verify_report, encoding='utf-8'))
     native_reports = json.load(open(args.native_report, encoding='utf-8'))
     native_verify = json.load(open(args.native_verify_report, encoding='utf-8'))
+    pop_verify = (json.load(open(args.pop_verify_report, encoding='utf-8'))
+                  if args.pop_verify_report and os.path.exists(args.pop_verify_report) else None)
     apk_log = open(args.apksigner_log, encoding='utf-8', errors='replace').read()
     apk_log21 = open(args.apksigner21_log, encoding='utf-8', errors='replace').read()
     unzip_log = open(args.unzip_log, encoding='utf-8', errors='replace').read()
@@ -151,6 +154,23 @@ def main():
     A('')
     A('</details>')
     A('')
+    pop = patch.get('pop_message_patch', {})
+    if pop.get('status') == 'OK':
+        A('### Preloaded pop messages ("Send pop messages")')
+        A('')
+        A('The in-game `Pop messages` / `Death messages` module is a config-driven list that '
+          'starts empty. The Spiral client now ships a preloaded message set so the module '
+          '**already has its messages** instead of showing an empty list:')
+        A('')
+        A(f'- `{pop.get("preloaded_pop_messages", "?")}` pop messages and '
+          f'`{pop.get("preloaded_death_messages", "?")}` death messages, preloaded as defaults '
+          'in the client and shipped as `config/spiral-pop-messages.json` plus a paste/import '
+          'preset (`config/Spiral-pop-messages.config.json`).')
+        A('- Placeholders: `!player!`, `!pops!`, `!totem!`, `!clientname!`; `$` is the color-code marker.')
+        for a in pop.get('rewritten_defaults', []):
+            A(f'- Built-in default rewritten in both native copies: `{a["before"]}` → `{a["after"]}` '
+              f'(in-place, length-preserving, offset `{hex(a["offset"])}`).')
+        A('')
     A('## What did NOT change')
     A('')
     A(f'- **{counts["unchanged_non_signature"]:,} non-signature ZIP entries are byte-identical** '
@@ -173,6 +193,12 @@ def main():
     A(f'- Structural verifier: **{verify["status"]}**, errors: `{verify["errors"]}`')
     A(f'- In-game native-string verifier: **{native_verify["status"]}**, '
       f'errors: `{native_verify["errors"]}`')
+    if pop_verify:
+        A(f'- Preloaded pop-message verifier: **{pop_verify["status"]}**, '
+          f'errors: `{pop_verify["errors"]}` '
+          f'({pop_verify.get("preloaded_pop_messages", "?")} pop + '
+          f'{pop_verify.get("preloaded_death_messages", "?")} death messages, '
+          'new defaults present in both native copies).')
     A(f'- AndroidManifest parse: {verify["manifest"]["events"]} events, labels '
       f'`{verify["manifest"]["labels"]}`')
     A(f'- New signature files: `{", ".join(counts["new_signature_files"])}`')

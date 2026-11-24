@@ -12,6 +12,7 @@ import { Input, isTyping, keyName } from './input.js';
 import { Hud } from './hud.js';
 import { ClickGui } from './clickgui.js';
 import { World, buildHotbar } from './world.js';
+import { pickMessage, renderMessage } from './popMessages.js';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -185,6 +186,20 @@ function frame(ts) {
     }
   }
   for (const m of state.modules) if (m.enabled) onFrame(m);
+
+  // "Send test message" action: render one of the PRELOADED pop messages with
+  // resolved placeholders so the module can be tried without a live server.
+  const spm = findModule(state, 'sendpopmessages');
+  const testPop = spm ? getSetting(spm, 'testPop') : null;
+  if (testPop?.value) {
+    testPop.value = false;
+    const list = getSetting(spm, 'popMessages')?.value ?? [];
+    const random = !!getSetting(spm, 'popRandomMessage')?.value;
+    const pick = pickMessage(list, Math.floor(Math.random() * Math.max(1, list.length)), random);
+    const rendered = renderMessage(pick.message, { player: 'Notch', pops: 3 });
+    toast(rendered.replace(/\u00a7./g, '')); // DOM toast: strip Minecraft color codes
+    markDirty();
+  }
 
   const stats = {
     fps,
