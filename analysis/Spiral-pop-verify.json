@@ -15,7 +15,9 @@
         }
       },
       "antiBot_default": 0,
-      "antiBot_file_offset": 5545524
+      "antiBot_file_offset": 5545524,
+      "popRandomMessage_default": 0,
+      "popRandomMessage_file_offset": 5545468
     },
     "assets/assets/icu/demo.dat": {
       "size": 6938624,
@@ -30,12 +32,15 @@
         }
       },
       "antiBot_default": 0,
-      "antiBot_file_offset": 5545524
+      "antiBot_file_offset": 5545524,
+      "popRandomMessage_default": 0,
+      "popRandomMessage_file_offset": 5545468
     }
   },
-  "preloaded_pop_messages": 10,
+  "preloaded_pop_messages": 22,
   "preloaded_death_messages": 6,
   "color_codes": "removed (plain text messages)",
+  "rotation_fix": "popRandomMessage default OFF in both native copies + config override; 22 lines rotate in order",
   "targeting_fix": "antiBot default OFF in both native copies + config override",
-  "note": "Static verification only; the in-game message list is config-driven and loaded from config.json at runtime. A multiplayer device test is still required to confirm real-player targeting."
+  "note": "Static verification only; the in-game message list is config-driven and loaded from config.json at runtime. Paste/import the shipped preset to see the 22-line rotation. A multiplayer device test is still required to confirm real-player targeting and visible lists."
 }

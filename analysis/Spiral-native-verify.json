@@ -4,7 +4,7 @@
   "entries": [
     {
       "name": "lib/arm64-v8a/libReverseSigma.so",
-      "sha256": "5c2fcc24fcd7146350c8e3a992810215bd28ee231aef182c1c17781f43244e3e",
+      "sha256": "59c003630a86c11864be72e08f1ebe75d14a7587e99e146b51350668fdfa25a9",
       "size": 6938624,
       "new_segment": {
         "index": 8,
@@ -34,7 +34,7 @@
     },
     {
       "name": "assets/assets/icu/demo.dat",
-      "sha256": "5c2fcc24fcd7146350c8e3a992810215bd28ee231aef182c1c17781f43244e3e",
+      "sha256": "59c003630a86c11864be72e08f1ebe75d14a7587e99e146b51350668fdfa25a9",
       "size": 6938624,
       "new_segment": {
         "index": 8,

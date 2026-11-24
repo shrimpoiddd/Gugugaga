@@ -1,11 +1,11 @@
 # Spiral rebrand (launcher + in-game) — verification
 
-Generated 2026-11-24T13:53:12.401375+00:00 · workflow run [https://github.com/shrimpoiddd/Gugugaga/actions/runs/45407812516](https://github.com/shrimpoiddd/Gugugaga/actions/runs/45407812516).
+Generated 2026-11-24T18:16:12.487436+00:00 · workflow run [https://github.com/shrimpoiddd/Gugugaga/actions/runs/45457296724](https://github.com/shrimpoiddd/Gugugaga/actions/runs/45457296724).
 
 ## Deliverable
 
 - **[Spiral-1.21.111-b190-nukkit-dev.apk](https://github.com/shrimpoiddd/Gugugaga/releases/tag/Spiral-rename)** — published as a GitHub release asset.
-- SHA-256: `dc79b8654bfcc4e24868914aca1263e540992fee8bd520362991c20b0b3c7727`
+- SHA-256: `ff5554a337f4faccd4d8ecec97644da49b364c1c97e446ffa18716e8618c0225`
 - Size: 330,911,355 bytes (315.58 MiB)
 - Original asset SHA-256: `297a216bdc6a277d01aefab1f3d392cb9bef3f225fcea91799ec1a687414814a` (matched before patching)
 - Label: **Spiral** (was `Gatyo`)
@@ -70,14 +70,16 @@ The HUD watermark, ClickGUI window title and welcome/intro text are drawn by the
 
 </details>
 
-### Preloaded pop messages ("Send pop messages")
+### 22-line pop-message rotation ("Send pop messages")
 
-The in-game `Pop messages` / `Death messages` module is a config-driven list that starts empty. The Spiral client now ships a preloaded message set so the module **already has its messages** instead of showing an empty list:
+The in-game `Pop messages` / `Death messages` lists are config-driven: the client reads them from `config.json` at runtime. A repacked APK cannot write into the app's private data folder, so the APK build ships paste/import presets; the web-port module has the same lists preloaded. Import or paste the preset to see the rotation inside the APK.
 
-- `10` pop messages and `6` death messages, preloaded as defaults in the client and shipped as `config/spiral-pop-messages.json` plus a paste/import preset (`config/Spiral-pop-messages.config.json`).
-- Placeholders: `!player!`, `!pops!`, `!totem!`, `!clientname!`. **Plain text** — all `$`/`§` color codes were removed because they did not render reliably in server chat.
-- Built-in default rewritten in both native copies: `@!player! just popped !pops! !totem!` → `[Spiral] !player!: !pops! !totem!` (in-place, length-preserving, offset `0x6b268`).
-- Built-in default rewritten in both native copies: `@!player! just died after popping !pops! !totem!` → `[Spiral] !player! died after !pops! !totem!` (in-place, length-preserving, offset `0x4d977`).
+- `22` supplied D4C-style pop messages (normalized) and `6` unchanged death messages, shipped as `config/spiral-pop-messages.json`, the two `.txt` paste files, and `config/Spiral-pop-messages.config.json`.
+- Only legacy syntax was changed: `@{name}`/`@name` → `!player!`, `#{count}`/`{count}` → `!pops!`, and `{junk}` plus its orphan pipes were removed. Jokes, names, tags, literal "totems"/"totem" words and spacing are otherwise kept.
+- **Sequential rotation:** the compiled `popRandomMessage` default was flipped **1 → 0** in both native copies (lib/arm64-v8a/libReverseSigma.so, assets/assets/icu/demo.dat), and the importable preset sets it to `false`. The client's own help says "When off, they're used in order", so the 22 lines rotate 1 → 22 → 1 instead of being chosen randomly.
+- Placeholders: `!player!`, `!pops!`, `!totem!`, `!clientname!`. **Plain text** — color markers were removed because they did not render reliably in server chat.
+- Fixed-size built-in fallback rewritten in both native copies: `@!player! just popped !pops! !totem!` → `[Spiral] !player!: !pops! !totem!` (in-place, length-preserving, offset `0x6b268`). The 22-line rotation itself lives in the config presets.
+- Fixed-size built-in fallback rewritten in both native copies: `@!player! just died after popping !pops! !totem!` → `[Spiral] !player! died after !pops! !totem!` (in-place, length-preserving, offset `0x4d977`). The 22-line rotation itself lives in the config presets.
 
 ### Fix: real multiplayer players not targetable
 
@@ -102,7 +104,8 @@ Symptom: auras/target selection worked on the local **FakePlayer** test dummy bu
 
 - Structural verifier: **OK**, errors: `[]`
 - In-game native-string verifier: **OK**, errors: `[]`
-- Preloaded pop-message verifier: **OK**, errors: `[]` (10 pop + 6 death messages, color codes removed (plain text messages); new defaults present in both native copies).
+- Pop-message verifier: **OK**, errors: `[]` (22 normalized pop + 6 death messages, color codes removed (plain text messages); plain fallback templates present in both native copies).
+- Sequential rotation verified: `popRandomMessage default OFF in both native copies + config override; 22 lines rotate in order`.
 - Targeting fix verified: `antiBot default OFF in both native copies + config override` (antiBot default OFF in both native copies).
 - AndroidManifest parse: 125 events, labels `[['application', 'Spiral'], ['activity', 'Spiral']]`
 - New signature files: `META-INF/MANIFEST.MF, META-INF/SPIRAL.RSA, META-INF/SPIRAL.SF`
@@ -126,14 +129,14 @@ Verified using v4 scheme (APK Signature Scheme v4): false
 Verified for SourceStamp: false
 Number of signers: 1
 V3.0 Signer: certificate DN: CN=Spiral, O=Spiral, C=US
-V3.0 Signer: certificate SHA-256 digest: 3b10e0f6a2b91d7909a71e87bcbbbd93c95444ef231ba48a84ec057fd08ffa90
-V3.0 Signer: certificate SHA-1 digest: 76269f7ae8dfa9ec79f3f26bd1c6debed2f94523
-V3.0 Signer: certificate MD5 digest: 2070ff15345b3e9fd172a41edb682c44
+V3.0 Signer: certificate SHA-256 digest: 719063cc999a2fd26b4ca30ed1a0d24a8bd9ac53f4aa8fa789d7c23398037a63
+V3.0 Signer: certificate SHA-1 digest: 10410583d8d210e1022321862f6e81ab157fa712
+V3.0 Signer: certificate MD5 digest: 890403ee157808ad28d065a93a5ed5bd
 V3.0 Signer: key algorithm: RSA
 V3.0 Signer: key size (bits): 2048
-V3.0 Signer: public key SHA-256 digest: 41a2f90f2658e490305b17a0a7e60ed10f536dc15f009e66f9c817ff51b06cac
-V3.0 Signer: public key SHA-1 digest: e9817504fd7765637aa5ef6de7b7b0a1046657bf
-V3.0 Signer: public key MD5 digest: bb28739394327cc9eadee50c2c809101
+V3.0 Signer: public key SHA-256 digest: dee2246fdb536708257705d3846be760325986935e5e031d2638d5f5c565c765
+V3.0 Signer: public key SHA-1 digest: bc2118dabbf646fa23d5b8c62e779f222b1b83bc
+V3.0 Signer: public key MD5 digest: 81a14806e1ade2043fe9ba97896140cb
 ```
 
 ### `apksigner verify --min-sdk-version 21`
@@ -153,14 +156,14 @@ Verified using v4 scheme (APK Signature Scheme v4): false
 Verified for SourceStamp: false
 Number of signers: 1
 V3.0 Signer: certificate DN: CN=Spiral, O=Spiral, C=US
-V3.0 Signer: certificate SHA-256 digest: 3b10e0f6a2b91d7909a71e87bcbbbd93c95444ef231ba48a84ec057fd08ffa90
-V3.0 Signer: certificate SHA-1 digest: 76269f7ae8dfa9ec79f3f26bd1c6debed2f94523
-V3.0 Signer: certificate MD5 digest: 2070ff15345b3e9fd172a41edb682c44
+V3.0 Signer: certificate SHA-256 digest: 719063cc999a2fd26b4ca30ed1a0d24a8bd9ac53f4aa8fa789d7c23398037a63
+V3.0 Signer: certificate SHA-1 digest: 10410583d8d210e1022321862f6e81ab157fa712
+V3.0 Signer: certificate MD5 digest: 890403ee157808ad28d065a93a5ed5bd
 V3.0 Signer: key algorithm: RSA
 V3.0 Signer: key size (bits): 2048
-V3.0 Signer: public key SHA-256 digest: 41a2f90f2658e490305b17a0a7e60ed10f536dc15f009e66f9c817ff51b06cac
-V3.0 Signer: public key SHA-1 digest: e9817504fd7765637aa5ef6de7b7b0a1046657bf
-V3.0 Signer: public key MD5 digest: bb28739394327cc9eadee50c2c809101
+V3.0 Signer: public key SHA-256 digest: dee2246fdb536708257705d3846be760325986935e5e031d2638d5f5c565c765
+V3.0 Signer: public key SHA-1 digest: bc2118dabbf646fa23d5b8c62e779f222b1b83bc
+V3.0 Signer: public key MD5 digest: 81a14806e1ade2043fe9ba97896140cb
 WARNING: META-INF/androidx.savedstate_savedstate.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
 WARNING: META-INF/androidx.browser_browser.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
 WARNING: META-INF/androidx.emoji2_emoji2.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
