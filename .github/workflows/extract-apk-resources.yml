@@ -37,7 +37,7 @@ jobs:
           unzip -p "$APK" res/xml/network_security_config.xml > analysis/raw/res/xml/network_security_config.xml
           unzip -p "$APK" res/xml/file_provider_paths.xml > analysis/raw/res/xml/file_provider_paths.xml
           ls -l analysis/raw analysis/raw/res/xml
-          sha256sum analysis/raw/* analysis/raw/res/xml/*
+          find analysis/raw -type f -print0 | sort -z | xargs -0 sha256sum
 
       - name: Commit raw resources
         env:
