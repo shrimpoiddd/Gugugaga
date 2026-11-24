@@ -466,8 +466,9 @@ def main():
         for k, v in hash_check.items(): A(f'| {k} | `{v}` |')
     A('')
     A('Interpretation of the filename: `Gatyo-1.21.111-b190-nukkit-dev.apk` → '
-      'a **Minecraft Bedrock 1.21.111, build 190** client build, "nukkit" flavour, '
-      'development build, named Gatyo.')
+      'a **Minecraft Bedrock 1.21.111, build 190** client build, development build, named '
+      'Gatyo. "nukkit" is a build label in the filename; see the deep-dive report for whether '
+      'that string appears anywhere inside the APK.')
     A('')
     A('## 2. APK container')
     A('')
@@ -636,7 +637,8 @@ def main():
     A('- This is a **static** analysis: hashes, ZIP structure, manifest, dex headers, native libs, '
       'assets, resources and signing metadata. Dynamic behaviour was not observed.')
     A('- No code from the APK was executed, decompiled to source, or repackaged.')
-    A('- The APK is ~315 MiB, dominated by uncompressed/game payload entries (see largest entries).')
+    A('- The APK is ~315 MiB, dominated by the game native library (`libminecraftpe.so`, '
+      '267 MiB) plus ~451 MiB of uncompressed assets; see largest entries.')
     A('- Full machine-readable results: [`gatyo-apk.json`](gatyo-apk.json).')
     A('')
 

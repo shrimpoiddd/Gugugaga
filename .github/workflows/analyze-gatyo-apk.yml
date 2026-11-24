@@ -38,8 +38,11 @@ jobs:
           python3 tools/analyze_apk.py /tmp/gatyo/*.apk analysis \
             --expected-sha256 297a216bdc6a277d01aefab1f3d392cb9bef3f225fcea91799ec1a687414814a \
             --expected-md5 311d03c47784a546f87c3758d1e8b03e
+          python3 tools/deep_apk_probe.py /tmp/gatyo/*.apk analysis
           echo '--- report head ---'
-          head -70 analysis/Gatyo-APK-analysis.md
+          head -40 analysis/Gatyo-APK-analysis.md
+          echo '--- deep dive head ---'
+          head -60 analysis/Gatyo-APK-deep-dive.md
 
       - name: Commit report back to this branch
         env:
