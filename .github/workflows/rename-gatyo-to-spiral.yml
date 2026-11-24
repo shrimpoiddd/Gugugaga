@@ -2,6 +2,7 @@ name: Rename Gatyo display label to Spiral
 
 # Surgical label-only repack, executed on GitHub's runner because the 315 MiB
 # release asset cannot be copied into the Arena workspace (100 MiB limit).
+# v2: normalise zipfile's zero external_attr, capture all step logs.
 on:
   push:
     paths:
@@ -78,33 +79,37 @@ jobs:
       - name: Zipalign and re-sign with a new key
         run: |
           set -euo pipefail
-          "$ZIPALIGN" -p -f 4 "$UNSIGNED" "$ALIGNED"
-          keytool -genkeypair -noprompt -storetype JKS \
-            -alias spiral -keystore /tmp/spiral.jks \
-            -storepass spiral123 -keypass spiral123 \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Spiral, O=Spiral, C=US"
-          "$APKSIGNER" sign \
-            --ks /tmp/spiral.jks --ks-key-alias spiral \
-            --ks-pass pass:spiral123 --key-pass pass:spiral123 \
-            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
-            --v4-signing-enabled false --min-sdk-version 26 \
-            --out "$SIGNED" "$ALIGNED"
-          ls -l "$UNSIGNED" "$ALIGNED" "$SIGNED"
-          sha256sum "$SIGNED"
+          {
+            "$ZIPALIGN" -p -f 4 "$UNSIGNED" "$ALIGNED"
+            keytool -genkeypair -noprompt -storetype JKS \
+              -alias spiral -keystore /tmp/spiral.jks \
+              -storepass spiral123 -keypass spiral123 \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Spiral, O=Spiral, C=US"
+            "$APKSIGNER" sign \
+              --ks /tmp/spiral.jks --ks-key-alias spiral \
+              --ks-pass pass:spiral123 --key-pass pass:spiral123 \
+              --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+              --v4-signing-enabled false --min-sdk-version 26 \
+              --out "$SIGNED" "$ALIGNED"
+            ls -l "$UNSIGNED" "$ALIGNED" "$SIGNED"
+            sha256sum "$SIGNED"
+          } 2>&1 | tee /tmp/sign-step.log
 
       - name: Verify signed APK
         run: |
           set -euo pipefail
-          "$APKSIGNER" verify --verbose --print-certs --min-sdk-version 26 "$SIGNED" > /tmp/apksigner.log 2>&1
-          cat /tmp/apksigner.log
-          unzip -t "$SIGNED" > /tmp/unzip.log 2>&1
-          tail -5 /tmp/unzip.log
-          "$AAPT" dump badging "$SIGNED" > /tmp/badging-all.log 2>&1
-          grep -E '^(package:|application-label|launchable-activity|sdkVersion:|targetSdkVersion:)' /tmp/badging-all.log > /tmp/badging.log
-          cat /tmp/badging.log
-          python3 tools/verify_spiral_apk.py "$APK" "$SIGNED" "$PATCH_REPORT" --out "$VERIFY_REPORT"
-          python3 -c 'import json,sys; d=json.load(open("/tmp/verify-report.json")); sys.exit(0 if d["status"]=="OK" and not d["errors"] else 1)'
+          {
+            "$APKSIGNER" verify --verbose --print-certs --min-sdk-version 26 "$SIGNED" > /tmp/apksigner.log 2>&1
+            cat /tmp/apksigner.log
+            unzip -t "$SIGNED" > /tmp/unzip.log 2>&1
+            tail -5 /tmp/unzip.log
+            "$AAPT" dump badging "$SIGNED" > /tmp/badging-all.log 2>&1
+            grep -E '^(package:|application-label|launchable-activity|sdkVersion:|targetSdkVersion:)' /tmp/badging-all.log > /tmp/badging.log
+            cat /tmp/badging.log
+            python3 tools/verify_spiral_apk.py "$APK" "$SIGNED" "$PATCH_REPORT" --out "$VERIFY_REPORT"
+            python3 -c 'import json,sys; d=json.load(open("/tmp/verify-report.json")); sys.exit(0 if d["status"]=="OK" and not d["errors"] else 1)'
+          } 2>&1 | tee /tmp/verify-step.log
 
       - name: Build verification report
         run: |
@@ -119,8 +124,8 @@ jobs:
             --release-url "https://github.com/${{ github.repository }}/releases/tag/Spiral-rename" \
             --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
             --readme analysis/README.md \
-            --out analysis/Spiral-rename-verification.md
-          head -25 analysis/Spiral-rename-verification.md
+            --out analysis/Spiral-rename-verification.md 2>&1 | tee /tmp/report-step.log
+          head -25 analysis/Spiral-rename-verification.md | tee -a /tmp/report-step.log
 
       - name: Publish re-signed APK as a release asset
         env:
@@ -129,17 +134,19 @@ jobs:
           GH_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          if gh release view Spiral-rename --repo "$REPO" >/dev/null 2>&1; then
-            gh release upload Spiral-rename "$SIGNED" --clobber --repo "$REPO"
-            gh release edit Spiral-rename --notes-file analysis/Spiral-rename-verification.md --repo "$REPO"
-          else
-            gh release create Spiral-rename "$SIGNED" \
-              --repo "$REPO" \
-              --target "$GH_SHA" \
-              --title "Spiral — display-name patch" \
-              --notes-file analysis/Spiral-rename-verification.md
-          fi
-          gh release view Spiral-rename --repo "$REPO" --json tagName,url,assets --jq '{tagName,url,assets:[.assets[]|{name,size,downloadCount}]}'
+          {
+            if gh release view Spiral-rename --repo "$REPO" >/dev/null 2>&1; then
+              gh release upload Spiral-rename "$SIGNED" --clobber --repo "$REPO"
+              gh release edit Spiral-rename --notes-file analysis/Spiral-rename-verification.md --repo "$REPO"
+            else
+              gh release create Spiral-rename "$SIGNED" \
+                --repo "$REPO" \
+                --target "$GH_SHA" \
+                --title "Spiral — display-name patch" \
+                --notes-file analysis/Spiral-rename-verification.md
+            fi
+            gh release view Spiral-rename --repo "$REPO" --json tagName,url,assets --jq '{tagName,url,assets:[.assets[]|{name,size,downloadCount}]}'
+          } 2>&1 | tee /tmp/release-step.log
 
       - name: Commit verification report
         env:

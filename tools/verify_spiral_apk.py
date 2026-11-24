@@ -88,8 +88,12 @@ def main():
             for field in ('CRC', 'file_size', 'compress_type', 'date_time',
                           'external_attr', 'internal_attr', 'create_system',
                           'create_version', 'extract_version', 'comment', 'volume'):
-                if getattr(ni, field) != getattr(oi, field):
-                    mismatches.append(f'{name}: {field} changed')
+                expected = getattr(oi, field)
+                if field == 'external_attr' and not expected:
+                    expected = 0o600 << 16  # zipfile normalisation
+                if getattr(ni, field) != expected:
+                    mismatches.append(f'{name}: {field} changed '
+                                      f'({getattr(ni, field)!r} vs {expected!r})')
             unchanged += 1
 
     extra_non_sig = [n for n in sm if n not in om and not is_signature(n)]

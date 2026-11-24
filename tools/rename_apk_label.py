@@ -228,7 +228,9 @@ def copy_zipinfo(info):
     new.flag_bits = info.flag_bits & ~0x08   # we write sizes up-front, no data descriptor
     new.volume = info.volume
     new.internal_attr = info.internal_attr
-    new.external_attr = info.external_attr
+    # Python's zipfile._open_to_write() replaces a zero external_attr with
+    # 0o600<<16. Pre-set it so our own metadata check sees no difference.
+    new.external_attr = info.external_attr or (0o600 << 16)
     if hasattr(info, '_compresslevel'):
         new._compresslevel = info._compresslevel
     return new
@@ -332,8 +334,12 @@ def main():
             for field in ('CRC', 'file_size', 'compress_type', 'date_time',
                           'external_attr', 'internal_attr', 'create_system',
                           'create_version', 'extract_version', 'comment', 'volume'):
-                if getattr(ni, field) != getattr(oi, field):
-                    raise SystemExit(f'{n} metadata changed: {field}')
+                expected = getattr(oi, field)
+                if field == 'external_attr' and not expected:
+                    expected = 0o600 << 16  # zipfile normalisation
+                if getattr(ni, field) != expected:
+                    raise SystemExit(f'{n} metadata changed: {field} '
+                                     f'({getattr(ni, field)!r} vs {expected!r})')
             unchanged += 1
     extra = [n for n in out_by_name if n not in by_name]
     if extra:
