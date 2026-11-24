@@ -24,10 +24,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/spiral
-          gh release download Spiral-rename --repo "${{ github.repository }}" --pattern '*.apk' --dir /tmp/spiral
+          gh release view Spiral-rename --repo "${{ github.repository }}" --json tagName,assets --jq '{tagName,assets:[.assets[]|{name,size,state,browser_download_url}]}' 2>&1 | tee /tmp/download-step.log
+          gh release download Spiral-rename --repo "${{ github.repository }}" --pattern '*.apk' --dir /tmp/spiral 2>&1 | tee -a /tmp/download-step.log
           APK=$(ls /tmp/spiral/*.apk | head -1)
           echo "APK=$APK" >> "$GITHUB_ENV"
-          sha256sum "$APK"
+          sha256sum "$APK" | tee -a /tmp/download-step.log
 
       - name: Extract native libs, hidden duplicate and DEX files
         run: |
@@ -52,4 +53,19 @@ jobs:
           git add analysis/raw/visible
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -m "Add raw DEX/native sources for in-game Gatyo strings"
+          git push origin "HEAD:${{ github.ref_name }}"
+
+      - name: Save diagnostics on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/diagnostics
+          if [ -f /tmp/download-step.log ]; then cp /tmp/download-step.log analysis/diagnostics/; fi
+          git config user.name "arena-agent"
+          git config user.email "arena-agent@users.noreply.github.com"
+          git add analysis/diagnostics
+          if git diff --cached --quiet; then echo "no diagnostics"; exit 0; fi
+          git commit -m "Add visible-string extraction diagnostics"
           git push origin "HEAD:${{ github.ref_name }}"
