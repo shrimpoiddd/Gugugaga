@@ -1,0 +1,35 @@
+{
+  "status": "OK",
+  "errors": [],
+  "native_entries": {
+    "lib/arm64-v8a/libReverseSigma.so": {
+      "size": 6938624,
+      "defaults": {
+        "popMessages built-in default": {
+          "new_present": true,
+          "old_absent": true
+        },
+        "popDeathMessages built-in default": {
+          "new_present": true,
+          "old_absent": true
+        }
+      }
+    },
+    "assets/assets/icu/demo.dat": {
+      "size": 6938624,
+      "defaults": {
+        "popMessages built-in default": {
+          "new_present": true,
+          "old_absent": true
+        },
+        "popDeathMessages built-in default": {
+          "new_present": true,
+          "old_absent": true
+        }
+      }
+    }
+  },
+  "preloaded_pop_messages": 10,
+  "preloaded_death_messages": 6,
+  "note": "Static verification only; the in-game message list is config-driven and loaded from config.json at runtime."
+}
