@@ -22,6 +22,7 @@ const input = new Input(window, document);
 const world = new World($('world'));
 
 let toastTimer = 0;
+let popCursor = 0; // sequential cursor for the Send pop messages rotation
 function toast(message) {
   const el = $('toast');
   el.textContent = message;
@@ -187,15 +188,16 @@ function frame(ts) {
   }
   for (const m of state.modules) if (m.enabled) onFrame(m);
 
-  // "Send test message" action: render one of the PRELOADED pop messages with
-  // resolved placeholders so the module can be tried without a live server.
+  // "Send test message" action: render the next message in the PRELOADED
+  // sequential rotation (or a random one if the setting is explicitly ON).
   const spm = findModule(state, 'sendpopmessages');
   const testPop = spm ? getSetting(spm, 'testPop') : null;
   if (testPop?.value) {
     testPop.value = false;
     const list = getSetting(spm, 'popMessages')?.value ?? [];
     const random = !!getSetting(spm, 'popRandomMessage')?.value;
-    const pick = pickMessage(list, Math.floor(Math.random() * Math.max(1, list.length)), random);
+    const pick = pickMessage(list, random ? 0 : popCursor, random);
+    if (!random) popCursor = pick.index;
     const rendered = renderMessage(pick.message, { player: 'Notch', pops: 3 });
     toast(rendered);
     markDirty();

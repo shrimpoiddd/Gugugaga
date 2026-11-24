@@ -3,10 +3,10 @@
 //          core/src/modules/client/clickgui_module.cpp, core/src/modules/module.cpp
 // Colors are ImVec4 floats [r,g,b,a] in 0..1 exactly as in the source.
 //
-// The "Send pop messages" module below is preloaded with the Spiral pop message
-// list (see popMessages.js): it already has its messages on first launch.
+// The "Send pop messages" module below is preloaded with the 22-line D4C-style
+// Spiral pop-message rotation (see popMessages.js) and rotates it in order.
 
-import { POP_MESSAGES, DEATH_MESSAGES } from './popMessages.js';
+import { POP_MESSAGES, DEATH_MESSAGES, POP_RANDOM_MESSAGE } from './popMessages.js';
 
 export const VERSION = '0.2.0';          // project(Gatux VERSION 0.2.0)
 export const CONFIG_VERSION = 1;          // kConfigVersion in config.cpp
@@ -129,12 +129,12 @@ export function createModules() {
     module({
       id: 'sendpopmessages',
       name: 'Send pop messages',
-      description: 'Mensajes Spiral ya cargados (texto plano, sin colores). Manda uno de la lista cuando un rival pope un totem o muera. Placeholders: !player!, !pops!, !totem!, !clientname!.',
+      description: 'Rotación D4C de 22 líneas ya cargada (texto plano, sin colores), en orden. Manda uno de la lista cuando un rival pope un totem o muera. Placeholders: !player!, !pops!, !totem!, !clientname!.',
       category: 'utility', canToggle: true, enabled: false,
       settings: [
         { id: 'popSendPop', label: 'Send pop message', type: 'bool', value: true },
         { id: 'popSendDeath', label: 'Send death message', type: 'bool', value: true },
-        { id: 'popRandomMessage', label: 'Random messages', type: 'bool', value: true },
+        { id: 'popRandomMessage', label: 'Random messages (OFF = rotate in order)', type: 'bool', value: POP_RANDOM_MESSAGE },
         { id: 'popMessages', label: 'Pop messages', type: 'textlist', value: [...POP_MESSAGES] },
         { id: 'popDeathMessages', label: 'Death messages', type: 'textlist', value: [...DEATH_MESSAGES] },
         { id: 'testPop', label: 'Probar / Send test message', type: 'action', value: false },

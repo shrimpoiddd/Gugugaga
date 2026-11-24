@@ -1,49 +1,59 @@
-// popMessages.js — the "Send pop messages" module's preloaded default messages
-// for the Spiral client.
+// popMessages.js — canonical "Send pop messages" rotation for the Spiral client.
 //
-// These are a rewrite of the old client's single built-in pop template
-// ("@!player! just popped !pops! !totem!") into a real, ready-to-use list, so
-// the module already has messages the moment it is first opened: no typing or
-// "Add" taps required. They are still fully editable in the module.
+// These are the 22 D4C-style lines supplied by the user, normalized only for
+// the in-game client: legacy @{name}/@name placeholders became !player!, the
+// count placeholders became !pops!, and {junk} (plus its orphan pipes) was
+// removed. The jokes, names, tags, literal "totems"/"totem" words and spacing
+// are otherwise unchanged. The six death messages are kept as-is.
 //
-// NOTE: color codes were intentionally removed — the client's $ / section-sign
-// color markers didn't render reliably in server chat, so every message is
-// plain text with just the [Spiral] prefix.
+// The lines are plain text: color markers were removed because they did not
+// render reliably in server chat. No color code is added here or in the presets.
 //
-// The placeholders are the ones the in-game client documents in its own
-// "Pop messages" help string:
+// Placeholders documented by the in-game "Pop messages" help string:
 //   !player!      -> the player who popped
 //   !pops!        -> how many totems they have used
 //   !totem!       -> "totem" or "totems" (pluralised automatically)
 //   !clientname!  -> the client name ("Spiral")
 //
-// The same list is mirrored to config/spiral-pop-messages.json (kept in sync by
-// tests/popmessages.test.js) so it can be imported / pasted into the in-game APK.
+// The rotation is sequential by default (popRandomMessage OFF). The canonical
+// list is mirrored into config/spiral-pop-messages.json by
+// tools/normalize_pop_messages.py; tests keep every generated preset in sync.
 
 export const CLIENT_NAME = 'Spiral';
+export const POP_RANDOM_MESSAGE = false;
 
-// Sent when an enemy pops a totem (module setting: popMessages).
 export const POP_MESSAGES = [
-  '[Spiral] !player! just popped !pops! !totem! L',
-  '[Spiral] !player! is burning through !totem! like crazy',
-  "[Spiral] popped again, !player!? that's !pops! !totem! now",
-  '[Spiral] !player! -> !pops! !totem! popped, keep trying',
-  '[Spiral] !player! got saved by !pops! !totem!, cute',
-  '[Spiral] one more !totem! down, !player! (!pops! total)',
-  '[Spiral] !clientname! | !player! popped !pops! !totem!',
-  "[Spiral] !player! can't stop popping, !pops! !totem! gone",
-  '[Spiral] !player! rerouting... !pops! !totem! and dropping',
-  '[Spiral] !player! has !pops! !totem! left, maybe',
+  "> @here pop pop who popped? OH!!! !player! Popped !pops! Totems by Spiral | Wonder Of You",
+  "> @here !player! popped !pops!x times and went to Hussein Ahmad | Spiral",
+  "> @here bro !player! needs !pops! totems to survive the wrath of Spiral",
+  "> @here !player! another totem went to Spiral's pop list, !pops! popped | Spiral",
+  "> @here !player! is getting shrimpified | !pops!x popped",
+  "> @here bro !player! decided to defy shrimp and popped !pops! totems as punishment",
+  "> @here killer Queen daisan no bakudan bites za dusto!! !player!  !pops! popped  | Spiral Client, PEAK LIKE JOJO",
+  "> @here !player! decided to bow to shrimpp after popping !pops!x totems  | Spiral",
+  "> @here his birth was a mistake and im here to fix it !player!  (!pops!) popped",
+  "> @here !player! the sword of Spiral won't stop on  !pops! totem | Golden Experience",
+  "> @here !player! even the heavens can't save you now !pops! totems popped",
+  "> @here !player! totem count: !pops! — Beast just turned you into free xp lol | ANTI NNBIRU",
+  "> @here !player! Golden Experience Requim Korega Owari da! !pops! pops | Giorno Giovanna",
+  "> @here !player! you should spend 3 years in dangestan | !pops!x pops now | Spiral",
+  "> @here !player! totem # !pops! popped — even worse than eli feliciano lol",
+  "> @here !player! is the reason for other's high kdr | !pops! popped | Star Platinum",
+  "> @here !player! THE TOTEM CANNOT SAVE YOU FOREVER!! !pops! totems lol dawg | Wonder Of You",
+  "> @here !player! lost his confidence after popping !pops! totems",
+  "> @here !player! popped !pops! times — still like nnbiru(trash)",
+  "> @here your totem can save your life, not your pride !player!  !pops! popped | ANTI NNBIRU",
+  "> @here !player! THE STAND THAT IS ABOVE ALL SPIRAL MADE HIM POP !pops! TOTEMS LOL DAWG",
+  "> @here !player! is a pop star with !pops! totems popped | Spiral",
 ];
 
-// Sent when an enemy dies after popping (module setting: popDeathMessages).
 export const DEATH_MESSAGES = [
-  '[Spiral] !player! died after popping !pops! !totem! L',
-  '[Spiral] !player! ran out of !totem! (!pops! popped)',
-  '[Spiral] !player! -> respawn, !pops! !totem! wasted',
-  '[Spiral] !player! popped !pops! !totem! and still lost, ouch',
-  '[Spiral] !clientname! | !player! is gone after !pops! !totem!',
-  '[Spiral] !player! finally ran dry: !pops! !totem!',
+  "[Spiral] !player! died after popping !pops! !totem! L",
+  "[Spiral] !player! ran out of !totem! (!pops! popped)",
+  "[Spiral] !player! -> respawn, !pops! !totem! wasted",
+  "[Spiral] !player! popped !pops! !totem! and still lost, ouch",
+  "[Spiral] !clientname! | !player! is gone after !pops! !totem!",
+  "[Spiral] !player! finally ran dry: !pops! !totem!",
 ];
 
 /** Splits a pasted/edited textarea value into a clean list of messages. */
@@ -63,8 +73,7 @@ export function joinMessageList(list) {
 /**
  * Resolves a message template exactly like the in-game sanitizer.
  * !totem! is pluralised from the pop count (1 -> "totem", otherwise "totems").
- * No color-code substitution: the $ markers were removed because they didn't
- * render reliably, so messages are plain text.
+ * No color-code substitution: messages are plain text.
  */
 export function renderMessage(template, { player = 'Player', pops = 1, clientName = CLIENT_NAME } = {}) {
   const count = Number.isFinite(pops) ? Math.max(0, Math.trunc(pops)) : 0;
@@ -78,8 +87,8 @@ export function renderMessage(template, { player = 'Player', pops = 1, clientNam
 
 /**
  * Picks one message from the list. `random` mirrors the in-game
- * popRandomMessage setting; otherwise messages are used in order (advancing
- * `index`), which mirrors the default sequential behaviour.
+ * popRandomMessage setting; with it OFF (the default) messages are used in
+ * order and `index` advances through the full rotation before wrapping.
  * Returns { message, index } where index is the next sequential cursor.
  */
 export function pickMessage(list, index = 0, random = false) {

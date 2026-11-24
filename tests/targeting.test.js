@@ -1,5 +1,5 @@
-// targeting.test.js — the shipped targeting fix preset must stay present and
-// correct (antiBot OFF), so real multiplayer players are not filtered out.
+// targeting.test.js — the shipped targeting fix must stay present (antiBot OFF)
+// and the pop preset must keep sequential rotation plus plain, normalized text.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -13,16 +13,24 @@ test('antiBot is OFF in the targeting-fix preset', () => {
   assert.ok(JSON.stringify(targeting._about || '').includes('antiBot'));
 });
 
-test('the pop-message preset also carries the antiBot fix', () => {
+test('the pop-message preset carries the antiBot fix and sequential rotation', () => {
   assert.equal(popPreset.antiBot, false, 'existing-config installs get the fix too');
   assert.equal(popPreset.popSendPop, true);
   assert.equal(popPreset.popSendDeath, true);
+  assert.equal(popPreset.popRandomMessage, false, '22 supplied lines rotate in order');
+  assert.equal(popPreset.popMessages.length, 22);
+  assert.equal(popPreset.popDeathMessages.length, 6);
 });
 
-test('no color codes anywhere in the shipped message presets', () => {
+test('no color codes or leftover raw junk anywhere in the shipped message presets', () => {
   const all = [...popPreset.popMessages, ...popPreset.popDeathMessages];
-  assert.ok(all.length >= 16);
+  const rawTokens = ['&gt;', '@{name}', '@name', '#{count}', '{count}', '{junk}'];
+  assert.equal(all.length, 28);
   for (const m of all) {
     assert.ok(!m.includes('$') && !m.includes('\u00a7'), `color code left in: ${m}`);
+    for (const token of rawTokens) {
+      assert.ok(!m.includes(token), `raw token ${token} left in: ${m}`);
+    }
+    assert.ok(!m.trimEnd().endsWith('|'), `orphan pipe left in: ${m}`);
   }
 });

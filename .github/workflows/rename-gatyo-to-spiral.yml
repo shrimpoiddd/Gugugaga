@@ -2,10 +2,10 @@ name: Rebrand Gatyo to Spiral (launcher + in-game + pop messages)
 
 # Surgical repack executed on GitHub's runner because the 315 MiB release asset
 # cannot be copied into the Arena workspace (100 MiB limit).
-# v5: also rewrite the two built-in "Send pop messages" default templates to the
-# new preloaded Spiral messages (length-preserving, in place) and verify the
-# shipped config/ preset. The in-game message LISTS are config-driven and are
-# preloaded in the client + shipped as a paste/import preset.
+# v6: rotate the 22 supplied D4C-style pop messages in order. Legacy name/count
+# placeholders are normalized, {junk} is removed, and the compiled
+# popRandomMessage + config defaults are flipped OFF. The in-game message LISTS
+# are config-driven: paste/import presets ship alongside the APK.
 # v4: rename the visible in-game HUD/ClickGUI/welcome strings inside the
 # injected AArch64 library and its hidden byte-identical asset copy. Strings
 # are relocated into an appended read-only PT_LOAD; ADRP+ADD pairs and
@@ -16,6 +16,9 @@ on:
       - '.github/workflows/rename-gatyo-to-spiral.yml'
       - 'tools/**'
       - 'config/**'
+      - 'src/**'
+      - 'tests/**'
+      - 'package.json'
   workflow_dispatch:
 
 permissions:
@@ -77,6 +80,14 @@ jobs:
           set -euo pipefail
           python3 -m pip install --quiet pyelftools capstone
           python3 -c 'import elftools,capstone;print("pyelftools",elftools.__version__,"capstone",capstone.__version__)'
+
+      - name: Validate normalized pop rotation and JS tests
+        run: |
+          set -euo pipefail
+          python3 tools/normalize_pop_messages.py --check
+          python3 -m py_compile tools/normalize_pop_messages.py tools/patch_pop_messages.py tools/patch_targeting_defaults.py tools/verify_pop_messages.py tools/rename_apk_label.py tools/make_spiral_report.py
+          node --version
+          npm test
 
       - name: Download APK from release Gatyobase
         env:

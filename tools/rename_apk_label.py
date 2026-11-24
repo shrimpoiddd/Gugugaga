@@ -310,11 +310,13 @@ def main():
     native_summary = []
     pop_reports = {}
     target_reports = {}
+    rotation_reports = {}
     if not args.no_native:
         from patch_elf_strings import patch_elf, verify as verify_elf
         from patch_pop_messages import rewrite as rewrite_pop, verify as verify_pop
         from patch_targeting_defaults import (
             rewrite as rewrite_targeting, verify as verify_targeting,
+            rewrite_rotation, verify_rotation,
         )
         missing = [n for n in NATIVE_ENTRIES if n not in by_name]
         if missing:
@@ -327,8 +329,9 @@ def main():
             errs = verify_elf(new_blob, rep)
             if errs:
                 raise SystemExit(f'native patch verification failed for {n}: {errs}')
-            # Rewrite the two built-in pop/death message templates to the new
-            # preloaded Spiral messages (length-preserving, in place).
+            # Rewrite the two built-in pop/death fallback templates to plain
+            # Spiral text (length-preserving, in place). The longer 22-line
+            # D4C-style rotation is shipped in config/ presets instead.
             pre_pop = new_blob
             new_blob, prep = rewrite_pop(pre_pop)
             perrs = verify_pop(new_blob, pre_pop, prep)
@@ -341,16 +344,25 @@ def main():
             terrs = verify_targeting(new_blob, pre_target, trep)
             if terrs:
                 raise SystemExit(f'targeting patch verification failed for {n}: {terrs}')
+            # Rotation fix: flip popRandomMessage OFF so the list is used in
+            # order. The client's help says "When off, they're used in order."
+            pre_rotation = new_blob
+            new_blob, rrep = rewrite_rotation(pre_rotation)
+            rerrs = verify_rotation(new_blob, pre_rotation, rrep)
+            if rerrs:
+                raise SystemExit(f'rotation patch verification failed for {n}: {rerrs}')
             # Keep the ELF report consistent with the FINAL bytes: the in-place
             # rewrites change content (and therefore the SHA) but not size.
             # verify_apk_native_strings.py checks this SHA against the APK entry.
-            rep['patched_sha256'] = trep['output_sha256']
+            rep['patched_sha256'] = rrep['output_sha256']
             rep['pop_defaults_rewritten'] = [a['after'] for a in prep['replacements']]
             rep['antiBot_default_after'] = trep['after']
+            rep['popRandomMessage_default_after'] = rrep['after']
             patched[n] = (new_blob, [])
             native_reports[n] = rep
             pop_reports[n] = prep
             target_reports[n] = trep
+            rotation_reports[n] = rrep
             native_summary.append({
                 'name': n,
                 'original_size': rep['original_size'],
@@ -364,6 +376,7 @@ def main():
                 'new_segment_vaddr': rep['base_vaddr'],
                 'pop_defaults_rewritten': [a['after'] for a in prep['replacements']],
                 'antiBot_default_after': trep['after'],
+                'popRandomMessage_default_after': rrep['after'],
             })
         # Sanity: both copies must produce identical patched bytes.
         if patched[NATIVE_ENTRIES[0]][0] != patched[NATIVE_ENTRIES[1]][0]:
@@ -448,16 +461,17 @@ def main():
         'pop_message_patch': {
             'status': 'OK' if pop_reports else 'skipped (label-only)',
             'entries': [n for n in NATIVE_ENTRIES if n in pop_reports],
-            'preloaded_pop_messages': 10,
+            'preloaded_pop_messages': 22,
             'preloaded_death_messages': 6,
             'rewritten_defaults': (next(iter(pop_reports.values()))['replacements']
                                    if pop_reports else []),
             'color_codes': 'removed (plain text)',
-            'note': ('The two built-in pop/death message templates were rewritten '
-                     'to the new Spiral messages in place (color codes removed). '
-                     'The editable message LISTS are config-driven and are shipped '
-                     'as config/ presets (popMessages / popDeathMessages), '
-                     'preloaded in the client.'),
+            'rotation': 'sequential (popRandomMessage:false)',
+            'note': ('The two fixed-size built-in pop/death fallback templates were '
+                     'rewritten to plain Spiral text in place. The 22 supplied '
+                     'D4C-style lines and six death messages are config-driven and '
+                     'shipped as config/ presets (popMessages / popDeathMessages): '
+                     'paste/import them into the APK config. No color codes.'),
         },
         'targeting_fix': {
             'status': 'OK' if target_reports else 'skipped (label-only)',
@@ -471,6 +485,18 @@ def main():
                      'multiplayer players while the local FakePlayer still works. '
                      'Flipped OFF in both native copies + config/ override.'),
         },
+        'rotation_fix': {
+            'status': 'OK' if rotation_reports else 'skipped (label-only)',
+            'setting': 'popRandomMessage',
+            'before': 1,
+            'after': 0,
+            'entries': [n for n in NATIVE_ENTRIES if n in rotation_reports],
+            'byte_changes': {n: t['file_offset'] for n, t in rotation_reports.items()},
+            'note': ('popRandomMessage was ON by default; its help says "When off, '
+                     'they\'re used in order." Flipped OFF in both native copies and '
+                     'set false in the importable preset so the 22 supplied lines '
+                     'rotate sequentially instead of randomly.'),
+        },
         'changed_entries': changed_entries,
         'removed_signature_files': removed_sigs,
         'entry_counts': {
@@ -480,11 +506,12 @@ def main():
             'changed': len(changed_entries),
             'removed_signatures': len(removed_sigs),
         },
-        'note': ('Only the AXML display-label strings and the selected visible '
-                 'in-game branding strings in libReverseSigma.so / demo.dat were '
-                 'changed; DEX, all other native libs, assets, resource IDs, '
-                 'package/version and internal identifiers are untouched. '
-                 'Output is unsigned.'),
+        'note': ('Only the AXML display-label strings, selected visible in-game '
+                 'branding strings, two fixed-size pop/death fallback templates, '
+                 'and the antiBot/popRandomMessage compiled defaults in '
+                 'libReverseSigma.so / demo.dat were changed; DEX, all other '
+                 'native libs, assets, resource IDs, package/version and internal '
+                 'identifiers are untouched. Output is unsigned.'),
     }
     with open(args.report, 'w', encoding='utf-8') as f:
         json.dump(report, f, indent=2)

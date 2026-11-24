@@ -55,14 +55,19 @@ third-party `GatoClient` descriptions are preserved.
 - Workflow: `.github/workflows/rename-gatyo-to-spiral.yml` — rebuilds from `Gatyobase`,
   zipaligns, re-signs and refreshes the `Spiral-rename` asset. `Gatyobase` is never overwritten.
 
-## Preloaded pop messages ("Send pop messages")
+## 22-line pop-message rotation ("Send pop messages")
 
-The module now ships with rewritten, Spiral-branded pop/death messages already
-loaded as defaults (no empty list). See [Spiral-pop-messages.md](Spiral-pop-messages.md)
-for the message list, placeholders, and the one-step preset for the in-game APK.
+The 22 supplied D4C-style lines are normalized only for legacy name/count
+placeholders; `{junk}` and its orphan pipes are removed. They rotate **in order**
+(`popRandomMessage:false` in both native copies + the import preset), stay plain
+text, and the six death messages are unchanged. The APK list is config-driven, so
+paste/import the shipped preset; the browser port preloads the same lists.
+See [Spiral-pop-messages.md](Spiral-pop-messages.md).
 
-- Canonical lists: `config/spiral-pop-messages.json` (+ paste/import presets in `config/`)
+- Raw source: `config/spiral-pop-messages.raw.json`; generator/check: `tools/normalize_pop_messages.py`
+- Canonical lists: `config/spiral-pop-messages.json` (+ `.txt` paste files and `config/Spiral-pop-messages.config.json`)
 - Client module: `src/popMessages.js`, `src/modules.js` (`sendpopmessages`)
+- Patch/verify: `tools/patch_targeting_defaults.py`, `tools/verify_pop_messages.py`
 - [Machine-readable pop verification](Spiral-pop-verify.json)
 
 ## Fix: real multiplayer players not targetable

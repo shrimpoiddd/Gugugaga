@@ -155,22 +155,34 @@ def main():
     A('</details>')
     A('')
     pop = patch.get('pop_message_patch', {})
+    rfix = patch.get('rotation_fix', {})
     if pop.get('status') == 'OK':
-        A('### Preloaded pop messages ("Send pop messages")')
+        A('### 22-line pop-message rotation ("Send pop messages")')
         A('')
-        A('The in-game `Pop messages` / `Death messages` module is a config-driven list that '
-          'starts empty. The Spiral client now ships a preloaded message set so the module '
-          '**already has its messages** instead of showing an empty list:')
+        A('The in-game `Pop messages` / `Death messages` lists are config-driven: the client '
+          'reads them from `config.json` at runtime. A repacked APK cannot write into the '
+          'app\'s private data folder, so the APK build ships paste/import presets; the '
+          'web-port module has the same lists preloaded. Import or paste the preset to see '
+          'the rotation inside the APK.')
         A('')
-        A(f'- `{pop.get("preloaded_pop_messages", "?")}` pop messages and '
-          f'`{pop.get("preloaded_death_messages", "?")}` death messages, preloaded as defaults '
-          'in the client and shipped as `config/spiral-pop-messages.json` plus a paste/import '
-          'preset (`config/Spiral-pop-messages.config.json`).')
-        A('- Placeholders: `!player!`, `!pops!`, `!totem!`, `!clientname!`. **Plain text** — all '
-          '`$`/`§` color codes were removed because they did not render reliably in server chat.')
+        A(f'- `{pop.get("preloaded_pop_messages", "?")}` supplied D4C-style pop messages '
+          f'(normalized) and `{pop.get("preloaded_death_messages", "?")}` unchanged death '
+          'messages, shipped as `config/spiral-pop-messages.json`, the two `.txt` paste files, '
+          'and `config/Spiral-pop-messages.config.json`.')
+        A('- Only legacy syntax was changed: `@{name}`/`@name` → `!player!`, '
+          '`#{count}`/`{count}` → `!pops!`, and `{junk}` plus its orphan pipes were removed. '
+          'Jokes, names, tags, literal "totems"/"totem" words and spacing are otherwise kept.')
+        A('- **Sequential rotation:** the compiled `popRandomMessage` default was flipped '
+          f'**{rfix.get("before", "?")} → {rfix.get("after", "?")}** in both native copies '
+          f'({", ".join(rfix.get("entries", []))}), and the importable preset sets it to '
+          '`false`. The client\'s own help says "When off, they\'re used in order", so the '
+          '22 lines rotate 1 → 22 → 1 instead of being chosen randomly.')
+        A('- Placeholders: `!player!`, `!pops!`, `!totem!`, `!clientname!`. **Plain text** — '
+          'color markers were removed because they did not render reliably in server chat.')
         for a in pop.get('rewritten_defaults', []):
-            A(f'- Built-in default rewritten in both native copies: `{a["before"]}` → `{a["after"]}` '
-              f'(in-place, length-preserving, offset `{hex(a["offset"])}`).')
+            A(f'- Fixed-size built-in fallback rewritten in both native copies: '
+              f'`{a["before"]}` → `{a["after"]}` (in-place, length-preserving, offset '
+              f'`{hex(a["offset"])}`). The 22-line rotation itself lives in the config presets.')
         A('')
     tfix = patch.get('targeting_fix', {})
     if tfix.get('status') == 'OK':
@@ -216,12 +228,13 @@ def main():
     A(f'- In-game native-string verifier: **{native_verify["status"]}**, '
       f'errors: `{native_verify["errors"]}`')
     if pop_verify:
-        A(f'- Preloaded pop-message verifier: **{pop_verify["status"]}**, '
+        A(f'- Pop-message verifier: **{pop_verify["status"]}**, '
           f'errors: `{pop_verify["errors"]}` '
-          f'({pop_verify.get("preloaded_pop_messages", "?")} pop + '
+          f'({pop_verify.get("preloaded_pop_messages", "?")} normalized pop + '
           f'{pop_verify.get("preloaded_death_messages", "?")} death messages, '
           f'color codes {pop_verify.get("color_codes", "removed")}; '
-          'new defaults present in both native copies).')
+          'plain fallback templates present in both native copies).')
+        A(f'- Sequential rotation verified: `{pop_verify.get("rotation_fix", "?")}`.')
         A(f'- Targeting fix verified: `{pop_verify.get("targeting_fix", "?")}` '
           '(antiBot default OFF in both native copies).')
     A(f'- AndroidManifest parse: {verify["manifest"]["events"]} events, labels '
@@ -277,7 +290,9 @@ def main():
              f'- [Verification report](Spiral-rename-verification.md)\n'
              f'- [Download the re-signed Spiral APK]({args.release_url})\n'
              f'- Launcher label and visible in-game branding changed from `Gatyo`/`gato` to '
-             f'`Spiral`; all other entries are byte-identical.\n')
+             f'`Spiral`; plain pop/death fallback templates and the '
+             f'`antiBot`/`popRandomMessage` defaults were patched in both native copies. '
+             f'All other entries are byte-identical.\n')
     if marker in readme:
         readme = re.sub(re.escape(marker) + r'.*?(?=\n## |\Z)', block.rstrip() + '\n',
                         readme, flags=re.S)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Rewrite the in-game client's built-in pop/death message templates to the new
-preloaded Spiral messages, inside both native copies of the APK.
+"""Rewrite the in-game client's built-in pop/death fallback templates to plain
+Spiral text, inside both native copies of the APK.
 
 Background (from reverse-engineering libReverseSigma.so / demo.dat):
 
@@ -13,8 +13,9 @@ Background (from reverse-engineering libReverseSigma.so / demo.dat):
     exact same strings the old client's ``PopCounterModule`` used as defaults:
         "@!player! just popped !pops! !totem!"
         "@!player! just died after popping !pops! !totem!"
-    Those are the ones rewritten here, so the APK itself ships the new Spiral
-    pop messages as its built-in defaults rather than the old wording.
+    Those fixed-size slots are rewritten here to plain Spiral text. The 22-line
+    D4C-style rotation supplied by the user is config-driven and ships as the
+    ``config/`` presets; those longer lines cannot fit these compiled slots.
 
 The rewrite is strictly length-preserving and in place: each new string is
 padded with NULs inside the original string's byte slot. The AArch64 ELF layout,
@@ -83,11 +84,14 @@ def rewrite(buf):
         'output_size': len(new_bytes),
         'output_sha256': sha256(new_bytes),
         'replacements': applied,
-        'preloaded_pop_messages': 10,   # config/spiral-pop-messages.json
+        'preloaded_pop_messages': 22,   # config/spiral-pop-messages.json
         'preloaded_death_messages': 6,
-        'note': ('Length-preserving in-place rewrite of the two built-in pop/death '
-                 'message templates. The editable message LISTS are config-driven '
-                 'and are shipped as config/spiral-pop-messages.json + preset.'),
+        'rotation': 'sequential (popRandomMessage:false)',
+        'color_codes': 'removed (plain text messages)',
+        'note': ('Length-preserving in-place rewrite of the two built-in fallback '
+                 'templates. The 22-line D4C-style pop rotation and six death '
+                 'messages are config-driven and shipped as config/ presets '
+                 '(popMessages / popDeathMessages).'),
     }
     return new_bytes, report
 

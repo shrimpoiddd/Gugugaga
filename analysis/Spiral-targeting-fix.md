@@ -33,14 +33,17 @@ settings that exist but are *not* the targeting filter: `useGeyserCooldown`
    `.data.rel.ro` struct → `.data` value pointer), then changes its single
    default byte `1 → 0` in **both** native copies. It is length-preserving:
    only that one byte differs from the original ELF. A fresh install therefore
-   no longer filters real players out of the box.
+   no longer filters real players out of the box. The same structural helper
+   also flips `popRandomMessage` OFF for the sequential pop-message rotation;
+   that second byte is unrelated to targeting.
 2. **Config override** for installs that already have a `config.json`:
    [`config/Spiral-targeting-fix.config.json`](../config/Spiral-targeting-fix.config.json)
    (`{"antiBot": false}`) and `antiBot:false` inside the
    [`Spiral-pop-messages.config.json`](../config/Spiral-pop-messages.config.json)
    preset. Merge into `config.json` / Profiles → Import before launching.
-3. **Verification:** `tools/verify_pop_messages.py` asserts byte `0` in both
-   native copies of the signed APK and that the presets are present. Results in
+3. **Verification:** `tools/verify_pop_messages.py` asserts byte `0` for both
+   `antiBot` and `popRandomMessage` in both native copies of the signed APK, and
+   that the normalized pop presets are in sync. Results in
    [`Spiral-pop-verify.json`](Spiral-pop-verify.json).
 
 The `Gatyobase` original is never overwritten; the `Spiral-rename` asset is
