@@ -1,0 +1,55 @@
+name: Extract in-game string sources for Spiral rename
+
+on:
+  push:
+    paths:
+      - '.github/workflows/extract-visible-string-sources.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Download current Spiral APK from release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/spiral
+          gh release download Spiral-rename --repo "${{ github.repository }}" --pattern '*.apk' --dir /tmp/spiral
+          APK=$(ls /tmp/spiral/*.apk | head -1)
+          echo "APK=$APK" >> "$GITHUB_ENV"
+          sha256sum "$APK"
+
+      - name: Extract native libs, hidden duplicate and DEX files
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/raw/visible/lib/arm64-v8a analysis/raw/visible/assets/assets/icu
+          unzip -p "$APK" lib/arm64-v8a/libReverseSigma.so > analysis/raw/visible/lib/arm64-v8a/libReverseSigma.so
+          unzip -p "$APK" assets/assets/icu/demo.dat > analysis/raw/visible/assets/assets/icu/demo.dat
+          unzip -p "$APK" classes6.dex > analysis/raw/visible/classes6.dex
+          unzip -p "$APK" classes5.dex > analysis/raw/visible/classes5.dex
+          unzip -p "$APK" classes2.dex > analysis/raw/visible/classes2.dex
+          unzip -p "$APK" classes4.dex > analysis/raw/visible/classes4.dex
+          cmp analysis/raw/visible/lib/arm64-v8a/libReverseSigma.so analysis/raw/visible/assets/assets/icu/demo.dat
+          find analysis/raw/visible -type f -print0 | sort -z | xargs -0 sha256sum
+
+      - name: Commit raw string sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "arena-agent"
+          git config user.email "arena-agent@users.noreply.github.com"
+          git add analysis/raw/visible
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Add raw DEX/native sources for in-game Gatyo strings"
+          git push origin "HEAD:${{ github.ref_name }}"
