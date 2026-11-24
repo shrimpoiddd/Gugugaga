@@ -10,6 +10,19 @@ committed back to this branch — the APK itself was never copied into the works
 Generated 2026-11-24 by `tools/analyze_apk.py` and `tools/deep_apk_probe.py`; workflow:
 `.github/workflows/analyze-gatyo-apk.yml`.
 
+| Source | Value |
+| --- | --- |
+| Release | [Gatyo base / `Gatyobase`](https://github.com/shrimpoiddd/Gugugaga/releases/tag/Gatyobase), published 2026-11-24T09:32:48Z |
+| Asset URL | `https://github.com/shrimpoiddd/Gugugaga/releases/download/Gatyobase/Gatyo-1.21.111-b190-nukkit-dev.apk` |
+| Drive copy | [`1xwgpG1nJc5cACnDMmg0k3ewRixCQVXVn`](https://drive.google.com/file/d/1xwgpG1nJc5cACnDMmg0k3ewRixCQVXVn/view?usp=drivesdk) |
+| Size | 330,907,263 bytes (315.58 MiB) — too large for Arena's 100 MiB workspace limit |
+| MD5 | `311d03c47784a546f87c3758d1e8b03e` |
+| SHA-1 | `4d967195d417927325b12eb1854f453824c38d2c` |
+| SHA-256 | `297a216bdc6a277d01aefab1f3d392cb9bef3f225fcea91799ec1a687414814a` |
+
+Hash cross-check: the runner-computed MD5 and SHA-256 match the Drive metadata exactly
+(`sha256_match: True`, `md5_match: True`), proving the analysed release asset is the same file.
+
 | File | What it contains |
 | --- | --- |
 | [`Gatyo-APK-deep-dive.md`](Gatyo-APK-deep-dive.md) | **Start here.** Executive summary, verdict, injected DEX string tables, custom native libs, hidden duplicate payload, network config, keyword sweep. |
