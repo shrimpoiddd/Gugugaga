@@ -1,0 +1,14 @@
+# Downloaded Drive artifact + extracted C++ reference source (5 MB, not committed)
+google_drive/
+.gatux-src/
+
+# Generated app state
+data/
+
+# Common build artifacts
+build/
+node_modules/
+*.so
+.cache/
+__pycache__/
+*.pyc

@@ -1,0 +1,1369 @@
+{
+  "file": "Gatyo-1.21.111-b190-nukkit-dev.apk",
+  "size_bytes": 330907263,
+  "size_human": "315.58 MiB",
+  "magic_hex": "504b03041400000808009ca6695df372",
+  "digests": {
+    "md5": "311d03c47784a546f87c3758d1e8b03e",
+    "sha1": "4d967195d417927325b12eb1854f453824c38d2c",
+    "sha256": "297a216bdc6a277d01aefab1f3d392cb9bef3f225fcea91799ec1a687414814a"
+  },
+  "hash_crosscheck": {
+    "sha256_expected": "297a216bdc6a277d01aefab1f3d392cb9bef3f225fcea91799ec1a687414814a",
+    "sha256_match": true,
+    "md5_expected": "311d03c47784a546f87c3758d1e8b03e",
+    "md5_match": true
+  },
+  "zip": {
+    "entries": 33397,
+    "compressed_bytes": 323077144,
+    "uncompressed_bytes": 802784528,
+    "ratio": 0.4024,
+    "compression_methods": {
+      "deflate": 23396,
+      "stored": 10001
+    },
+    "encrypted_entries": [],
+    "zip64": false,
+    "comment": "",
+    "roots": {
+      "assets": 32907,
+      "res": 385,
+      "META-INF": 45,
+      "(root)": 36,
+      "lib": 7,
+      "kotlin": 7,
+      "org": 6,
+      "okhttp3": 2,
+      "junit": 2
+    },
+    "extensions": {
+      ".json": 12477,
+      ".png": 9145,
+      ".fsb": 3955,
+      ".tga": 3295,
+      ".brarchive": 1344,
+      ".txt": 1144,
+      ".nbt": 1014,
+      ".xml": 298,
+      ".lang": 208,
+      ".bin": 151,
+      ".fragment": 54,
+      ".version": 39,
+      ".jpg": 35,
+      ".h": 33,
+      ".properties": 31,
+      ".vertex": 28,
+      ".gif": 19,
+      ".material": 19,
+      ".ttf": 13,
+      ".hdr": 12,
+      ".otf": 8,
+      ".jpeg": 7,
+      ".so": 7,
+      ".kotlin_builtins": 7,
+      ".dex": 6,
+      ".webm": 6,
+      ".fontdata": 6,
+      ".dat": 5,
+      ".mcstructure": 5,
+      ".css": 4,
+      "(none)": 3,
+      ".js": 3,
+      ".html": 2,
+      ".mp3": 1,
+      ".binarypb": 1,
+      ".arsc": 1,
+      ".svg": 1,
+      ".pdn": 1,
+      ".wlist": 1,
+      ".prof": 1
+    },
+    "largest": [
+      {
+        "name": "lib/arm64-v8a/libminecraftpe.so",
+        "size": 280201408,
+        "compressed": 82120375,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/renderer/materials/MeshFallbackForwardPBR.material.bin",
+        "size": 19611036,
+        "compressed": 3195134,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/renderer/materials/ActorPatternForwardPBR.material.bin",
+        "size": 13196971,
+        "compressed": 1804221,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/renderer/materials/ActorPatternGlintForwardPBR.material.bin",
+        "size": 10520358,
+        "compressed": 1786028,
+        "method": 8
+      },
+      {
+        "name": "classes2.dex",
+        "size": 10300688,
+        "compressed": 3958450,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/gui/dist/hbui/fonts/NotoSansSC-Regular-a4317c614d07055b56ed.otf",
+        "size": 8368828,
+        "compressed": 7251588,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/renderer/materials/ActorForwardPBR.material.bin",
+        "size": 7718269,
+        "compressed": 1295609,
+        "method": 8
+      },
+      {
+        "name": "classes.dex",
+        "size": 6879420,
+        "compressed": 2694979,
+        "method": 8
+      },
+      {
+        "name": "lib/arm64-v8a/libReverseSigma.so",
+        "size": 6804944,
+        "compressed": 4289704,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/icu/demo.dat",
+        "size": 6804944,
+        "compressed": 4289704,
+        "method": 8
+      },
+      {
+        "name": "lib/arm64-v8a/libmaesdk.so",
+        "size": 6621376,
+        "compressed": 1726367,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/gui/dist/hbui/fonts/NotoSansTC-Regular-2eeafb04c562f274e44b.otf",
+        "size": 5648604,
+        "compressed": 4876959,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/resource_packs/vanilla/textures/ui/promo_axolotl.png",
+        "size": 5439488,
+        "compressed": 5439488,
+        "method": 0
+      },
+      {
+        "name": "assets/assets/gui/dist/hbui/fonts/NotoSansMerged-Regular-5df70ade1ecaa8cdc5e2.ttf",
+        "size": 5431900,
+        "compressed": 2330672,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/renderer/materials/ActorMultiTextureForwardPBR.material.bin",
+        "size": 5171206,
+        "compressed": 868248,
+        "method": 8
+      },
+      {
+        "name": "META-INF/ANDROIDD.SF",
+        "size": 5093890,
+        "compressed": 1386607,
+        "method": 8
+      },
+      {
+        "name": "META-INF/MANIFEST.MF",
+        "size": 5093763,
+        "compressed": 1344148,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/gui/dist/hbui/fonts/NotoSansKR-Regular-8625bb7c3e1813759ad0.otf",
+        "size": 4559524,
+        "compressed": 3638761,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/gui/dist/hbui/fonts/NotoSansJP-Regular-aaed512b00984a945133.otf",
+        "size": 4479576,
+        "compressed": 3847627,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/renderer/materials/ActorPatternPrepass.material.bin",
+        "size": 3643930,
+        "compressed": 71536,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/renderer/materials/ActorBannerForwardPBR.material.bin",
+        "size": 3514992,
+        "compressed": 593320,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/icu/full.dat",
+        "size": 3392512,
+        "compressed": 2338691,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/resource_packs/vanilla_1.21.90/textures/ui/panoramahdr_0.hdr",
+        "size": 3300392,
+        "compressed": 2854792,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/resource_packs/vanilla/__brarchive/ui.brarchive",
+        "size": 3106598,
+        "compressed": 393089,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/icu/partial.dat",
+        "size": 2640272,
+        "compressed": 1791973,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/renderer/materials/ActorGlintForwardPBR.material.bin",
+        "size": 2607805,
+        "compressed": 442989,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/resource_packs/vanilla_1.21.90/textures/ui/panoramahdr_1.hdr",
+        "size": 2508925,
+        "compressed": 2056633,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/renderer/materials/Actor.material.bin",
+        "size": 2425892,
+        "compressed": 82079,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/renderer/materials/ActorPatternGlint.material.bin",
+        "size": 2349468,
+        "compressed": 64528,
+        "method": 8
+      },
+      {
+        "name": "assets/assets/resource_packs/vanilla_1.21.90/textures/ui/panoramahdr_3.hdr",
+        "size": 2320421,
+        "compressed": 1263085,
+        "method": 8
+      }
+    ],
+    "zipalign_stored_ok": 2545,
+    "zipalign_stored_bad": 7456
+  },
+  "manifest": {
+    "raw": "22744 bytes",
+    "parsed_events": 125,
+    "parser_notes": [],
+    "package": "com.mojang.minecraftpe",
+    "versionCode": "952111101",
+    "versionName": "1.21.111.1",
+    "compileSdkVersion": "34",
+    "platformBuildVersionCode": "34",
+    "installLocation": "2",
+    "minSdkVersion": "26",
+    "targetSdkVersion": "34",
+    "maxSdkVersion": null,
+    "application": {
+      "android:label": "Gatyo",
+      "android:icon": "@0x7f07009e",
+      "android:name": "com.modscraft.mcpepatch.KillerApplication",
+      "android:networkSecurityConfig": "@0x7f100003",
+      "android:appCategory": "0",
+      "android:appComponentFactory": "androidx.core.app.CoreComponentFactory",
+      "android:hasFragileUserData": "true",
+      "android:requestLegacyExternalStorage": "true",
+      "android:preserveLegacyExternalStorage": "true"
+    },
+    "permissions": [
+      "android.permission.INTERNET",
+      "com.android.vending.CHECK_LICENSE",
+      "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.WRITE_EXTERNAL_STORAGE",
+      "android.permission.VIBRATE",
+      "android.permission.POST_NOTIFICATIONS",
+      "android.permission.READ_MEDIA_IMAGES",
+      "android.permission.WAKE_LOCK",
+      "android.permission.ACCESS_WIFI_STATE",
+      "android.permission.FOREGROUND_SERVICE",
+      "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
+      "com.google.android.c2dm.permission.RECEIVE",
+      "com.android.vending.BILLING"
+    ],
+    "declared_permissions": [],
+    "features": [
+      {
+        "name": null,
+        "required": "true"
+      },
+      {
+        "name": "android.hardware.touchscreen",
+        "required": "false"
+      }
+    ],
+    "libraries": [
+      "org.apache.http.legacy",
+      "xperiaplaycertified"
+    ],
+    "metadata": [
+      {
+        "name": "android.app.lib_name",
+        "value": "minecraftpe",
+        "resource": null
+      },
+      {
+        "name": "game_display_name",
+        "value": null,
+        "resource": "@0x7f0d00d2"
+      },
+      {
+        "name": "game_icon",
+        "value": null,
+        "resource": "@0x7f07009e"
+      },
+      {
+        "name": "appcenter_android_id",
+        "value": "@0x7f0d00d6",
+        "resource": null
+      },
+      {
+        "name": "io.sentry.anr.enable",
+        "value": "true",
+        "resource": null
+      },
+      {
+        "name": "io.sentry.anr.timeout-interval-millis",
+        "value": "5000",
+        "resource": null
+      },
+      {
+        "name": "xperiaplayoptimized_content",
+        "value": null,
+        "resource": "@0x7f0d014b"
+      },
+      {
+        "name": "appcenter_android_trial_id",
+        "value": "@0x7f0d00d6",
+        "resource": null
+      },
+      {
+        "name": "com.google.android.gms.version",
+        "value": "@0x7f090006",
+        "resource": null
+      },
+      {
+        "name": "android.support.FILE_PROVIDER_PATHS",
+        "value": null,
+        "resource": "@0x7f100001"
+      },
+      {
+        "name": "com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar",
+        "value": "com.google.firebase.components.ComponentRegistrar",
+        "resource": null
+      },
+      {
+        "name": "com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar",
+        "value": "com.google.firebase.components.ComponentRegistrar",
+        "resource": null
+      },
+      {
+        "name": "com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar",
+        "value": "com.google.firebase.components.ComponentRegistrar",
+        "resource": null
+      },
+      {
+        "name": "com.google.android.play.billingclient.version",
+        "value": "7.1.1",
+        "resource": null
+      },
+      {
+        "name": "androidx.emoji2.text.EmojiCompatInitializer",
+        "value": "androidx.startup",
+        "resource": null
+      },
+      {
+        "name": "androidx.lifecycle.ProcessLifecycleInitializer",
+        "value": "androidx.startup",
+        "resource": null
+      },
+      {
+        "name": "backend:com.google.android.datatransport.cct.CctBackendFactory",
+        "value": "cct",
+        "resource": null
+      }
+    ],
+    "components": {
+      "activity": [
+        {
+          "name": "com.mojang.minecraftpe.MainActivity",
+          "exported": "true",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.microsoft.xal.browser.IntentHandler",
+          "exported": "true",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.microsoft.xal.browser.BrowserLaunchActivity",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.microsoft.xal.browser.WebKitWebViewController",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.android.billingclient.api.ProxyBillingActivity",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.android.billingclient.api.ProxyBillingActivityV2",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.braze.ui.BrazeWebViewActivity",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.braze.ui.activities.BrazeFeedActivity",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.braze.ui.activities.ContentCardsActivity",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.braze.push.NotificationTrampolineActivity",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.google.android.gms.common.api.GoogleApiActivity",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        }
+      ],
+      "activity-alias": [],
+      "service": [
+        {
+          "name": "com.mojang.minecraftpe.NotificationListenerService",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.mojang.minecraftpe.ImportService",
+          "exported": "true",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.google.firebase.messaging.FirebaseMessagingService",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.google.firebase.components.ComponentDiscoveryService",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService",
+          "exported": "false",
+          "permission": "android.permission.BIND_JOB_SERVICE",
+          "enabled": null,
+          "process": null
+        }
+      ],
+      "receiver": [
+        {
+          "name": "com.amazon.device.iap.ResponseReceiver",
+          "exported": "true",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.google.firebase.iid.FirebaseInstanceIdReceiver",
+          "exported": "true",
+          "permission": "com.google.android.c2dm.permission.SEND",
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.braze.push.BrazePushReceiver",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        }
+      ],
+      "provider": [
+        {
+          "name": "com.mojang.minecraftpe.platforms.Bootstrap",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "androidx.core.content.FileProvider",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "com.google.firebase.provider.FirebaseInitProvider",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        },
+        {
+          "name": "androidx.startup.InitializationProvider",
+          "exported": "false",
+          "permission": null,
+          "enabled": null,
+          "process": null
+        }
+      ]
+    },
+    "intent_actions": [
+      "android.intent.action.TTS_SERVICE",
+      "android.intent.action.VIEW",
+      "com.android.vending.billing.InAppBillingService.BIND",
+      "com.google.android.apps.play.billingtestcompanion.BillingOverrideService.BIND",
+      "android.intent.action.MAIN",
+      "android.intent.action.VIEW",
+      "android.intent.action.VIEW",
+      "xbox_live_game_invite",
+      "xbox_live_achievement_unlock",
+      "android.intent.action.VIEW",
+      "com.amazon.inapp.purchasing.NOTIFY",
+      "com.google.firebase.MESSAGING_EVENT",
+      "com.google.android.c2dm.intent.RECEIVE",
+      "com.google.firebase.MESSAGING_EVENT"
+    ],
+    "intent_categories": [
+      "android.intent.category.LAUNCHER",
+      "android.intent.category.DEFAULT",
+      "android.intent.category.DEFAULT",
+      "android.intent.category.BROWSABLE",
+      "android.intent.category.DEFAULT",
+      "android.intent.category.DEFAULT",
+      "android.intent.category.BROWSABLE"
+    ],
+    "queries": [],
+    "supports_screens": [],
+    "instrumentation": []
+  },
+  "dex": {
+    "files": [
+      {
+        "name": "classes3.dex",
+        "size": 293764,
+        "compressed": 135912,
+        "magic": "dex\\n038\u0000",
+        "dex_version": "038",
+        "file_size": 293764,
+        "header_size": 112,
+        "endian": "0x12345678",
+        "string_ids": 2456,
+        "type_ids": 467,
+        "proto_ids": 764,
+        "field_ids": 436,
+        "method_ids": 2456,
+        "class_defs": 158
+      },
+      {
+        "name": "classes.dex",
+        "size": 6879420,
+        "compressed": 2694979,
+        "magic": "dex\\n038\u0000",
+        "dex_version": "038",
+        "file_size": 6879420,
+        "header_size": 112,
+        "endian": "0x12345678",
+        "string_ids": 48514,
+        "type_ids": 10620,
+        "proto_ids": 12577,
+        "field_ids": 23359,
+        "method_ids": 59013,
+        "class_defs": 8692
+      },
+      {
+        "name": "classes4.dex",
+        "size": 1776336,
+        "compressed": 751153,
+        "magic": "dex\\n038\u0000",
+        "dex_version": "038",
+        "file_size": 1776336,
+        "header_size": 112,
+        "endian": "0x12345678",
+        "string_ids": 20990,
+        "type_ids": 3625,
+        "proto_ids": 4789,
+        "field_ids": 6411,
+        "method_ids": 13702,
+        "class_defs": 545
+      },
+      {
+        "name": "classes5.dex",
+        "size": 40060,
+        "compressed": 18701,
+        "magic": "dex\\n038\u0000",
+        "dex_version": "038",
+        "file_size": 40060,
+        "header_size": 112,
+        "endian": "0x12345678",
+        "string_ids": 578,
+        "type_ids": 194,
+        "proto_ids": 129,
+        "field_ids": 127,
+        "method_ids": 356,
+        "class_defs": 83
+      },
+      {
+        "name": "classes2.dex",
+        "size": 10300688,
+        "compressed": 3958450,
+        "magic": "dex\\n038\u0000",
+        "dex_version": "038",
+        "file_size": 10300688,
+        "header_size": 112,
+        "endian": "0x12345678",
+        "string_ids": 69173,
+        "type_ids": 10483,
+        "proto_ids": 14345,
+        "field_ids": 28196,
+        "method_ids": 65454,
+        "class_defs": 8876
+      },
+      {
+        "name": "classes6.dex",
+        "size": 31120,
+        "compressed": 15517,
+        "magic": "dex\\n035\u0000",
+        "dex_version": "035",
+        "file_size": 31120,
+        "header_size": 112,
+        "endian": "0x12345678",
+        "string_ids": 541,
+        "type_ids": 125,
+        "proto_ids": 148,
+        "field_ids": 82,
+        "method_ids": 343,
+        "class_defs": 20
+      }
+    ],
+    "totals": {
+      "string_ids": 142252,
+      "type_ids": 25514,
+      "proto_ids": 32752,
+      "field_ids": 58611,
+      "method_ids": 141324,
+      "class_defs": 18374
+    }
+  },
+  "native_libs": {
+    "arm64-v8a": {
+      "count": 7,
+      "bytes": 299381888,
+      "top": [
+        {
+          "name": "libminecraftpe.so",
+          "size": 280201408
+        },
+        {
+          "name": "libReverseSigma.so",
+          "size": 6804944
+        },
+        {
+          "name": "libmaesdk.so",
+          "size": 6621376
+        },
+        {
+          "name": "libconscrypt_jni.so",
+          "size": 2230224
+        },
+        {
+          "name": "libMediaDecoders_Android.so",
+          "size": 1337440
+        },
+        {
+          "name": "libfmod.so",
+          "size": 1159088
+        },
+        {
+          "name": "libc++_shared.so",
+          "size": 1027408
+        }
+      ]
+    }
+  },
+  "assets": {
+    "count": 32907,
+    "total_bytes": 472995367,
+    "extensions": {
+      ".json": 12477,
+      ".png": 9060,
+      ".fsb": 3955,
+      ".tga": 3295,
+      ".brarchive": 1344,
+      ".txt": 1141,
+      ".nbt": 1014,
+      ".lang": 208,
+      ".bin": 150,
+      ".fragment": 54,
+      ".jpg": 35,
+      ".h": 33,
+      ".vertex": 28,
+      ".material": 19,
+      ".gif": 17,
+      ".ttf": 13,
+      ".hdr": 12,
+      ".otf": 8,
+      ".jpeg": 7,
+      ".webm": 6,
+      ".fontdata": 6,
+      ".dat": 5,
+      ".mcstructure": 5,
+      ".css": 4,
+      ".js": 3,
+      ".html": 2,
+      ".svg": 1,
+      "(none)": 1,
+      ".pdn": 1,
+      ".wlist": 1
+    },
+    "roots": {
+      "assets/assets": 32903,
+      "assets/dexopt": 2,
+      "assets/fontawesome-webfont.ttf": 1,
+      "assets/braze-html-in-app-message-bridge.js": 1
+    },
+    "largest": [
+      {
+        "name": "assets/assets/renderer/materials/MeshFallbackForwardPBR.material.bin",
+        "size": 19611036
+      },
+      {
+        "name": "assets/assets/renderer/materials/ActorPatternForwardPBR.material.bin",
+        "size": 13196971
+      },
+      {
+        "name": "assets/assets/renderer/materials/ActorPatternGlintForwardPBR.material.bin",
+        "size": 10520358
+      },
+      {
+        "name": "assets/assets/gui/dist/hbui/fonts/NotoSansSC-Regular-a4317c614d07055b56ed.otf",
+        "size": 8368828
+      },
+      {
+        "name": "assets/assets/renderer/materials/ActorForwardPBR.material.bin",
+        "size": 7718269
+      },
+      {
+        "name": "assets/assets/icu/demo.dat",
+        "size": 6804944
+      },
+      {
+        "name": "assets/assets/gui/dist/hbui/fonts/NotoSansTC-Regular-2eeafb04c562f274e44b.otf",
+        "size": 5648604
+      },
+      {
+        "name": "assets/assets/resource_packs/vanilla/textures/ui/promo_axolotl.png",
+        "size": 5439488
+      },
+      {
+        "name": "assets/assets/gui/dist/hbui/fonts/NotoSansMerged-Regular-5df70ade1ecaa8cdc5e2.ttf",
+        "size": 5431900
+      },
+      {
+        "name": "assets/assets/renderer/materials/ActorMultiTextureForwardPBR.material.bin",
+        "size": 5171206
+      },
+      {
+        "name": "assets/assets/gui/dist/hbui/fonts/NotoSansKR-Regular-8625bb7c3e1813759ad0.otf",
+        "size": 4559524
+      },
+      {
+        "name": "assets/assets/gui/dist/hbui/fonts/NotoSansJP-Regular-aaed512b00984a945133.otf",
+        "size": 4479576
+      },
+      {
+        "name": "assets/assets/renderer/materials/ActorPatternPrepass.material.bin",
+        "size": 3643930
+      },
+      {
+        "name": "assets/assets/renderer/materials/ActorBannerForwardPBR.material.bin",
+        "size": 3514992
+      },
+      {
+        "name": "assets/assets/icu/full.dat",
+        "size": 3392512
+      },
+      {
+        "name": "assets/assets/resource_packs/vanilla_1.21.90/textures/ui/panoramahdr_0.hdr",
+        "size": 3300392
+      },
+      {
+        "name": "assets/assets/resource_packs/vanilla/__brarchive/ui.brarchive",
+        "size": 3106598
+      },
+      {
+        "name": "assets/assets/icu/partial.dat",
+        "size": 2640272
+      },
+      {
+        "name": "assets/assets/renderer/materials/ActorGlintForwardPBR.material.bin",
+        "size": 2607805
+      },
+      {
+        "name": "assets/assets/resource_packs/vanilla_1.21.90/textures/ui/panoramahdr_1.hdr",
+        "size": 2508925
+      },
+      {
+        "name": "assets/assets/renderer/materials/Actor.material.bin",
+        "size": 2425892
+      },
+      {
+        "name": "assets/assets/renderer/materials/ActorPatternGlint.material.bin",
+        "size": 2349468
+      },
+      {
+        "name": "assets/assets/resource_packs/vanilla_1.21.90/textures/ui/panoramahdr_3.hdr",
+        "size": 2320421
+      },
+      {
+        "name": "assets/assets/renderer/materials/ActorTintForwardPBR.material.bin",
+        "size": 2220307
+      },
+      {
+        "name": "assets/assets/renderer/materials/MeshFallbackMovingBlockPrepass.material.bin",
+        "size": 2211844
+      }
+    ],
+    "text_snippets": [
+      {
+        "name": "assets/assets/definitions/disconnection_errors/disconnection_error_messaging.json",
+        "snippet": "{\r\n\"FallbackStrings\": {\r\n    \"Codeword\": \"Terracotta\",\r\n    \"Title\": \"disconnectionScreen.title.errorOccurred\",\r\n    \"Body\": \"\",\r\n    \"WebUrl\": \"\"\r\n},\r\n\"Themes\": [\r\n    {\r\n        \"ThemeName\": \"OneOff\",\r\n        \"DefaultStrings\": {\r\n            \"Codeword\": \"Terracotta\",\r\n            \"Title\": \"disconnectionScreen.title.errorOccurred\",\r\n            \"Body\": \"\",\r\n            \"WebUrl\": \"\"\r\n        },\r\n        \"Errors\": [\r\n            {\r\n                \"FailReason\": \"ThirdPartyBlocked\",\r\n                \"OverrideStrings\": {\r\n                    \"Codeword\": \"Fox\",\r\n                    \"Title\": \"disc"
+      },
+      {
+        "name": "assets/assets/definitions/persona/02_ Noor_Dcast.json",
+        "snippet": "{\r\n  \"name\": \"persona.noor_name.title\",\r\n  \"uuid\": \"f15a3e5c-26ce-48fc-a2b1-080d18d2acfa\",\r\n  \"thumbnailPath\": \"textures/ui/default_cast/noor_icon.png\",\r\n  \"appearance\": [\r\n    {\r\n      \"arm\": \"wide\",\r\n      \"skcol\": \"#ff7e5337\",\r\n      \"skin\": false\r\n    },\r\n    {\r\n      \"id\": \"8f96d1f8-e9bb-40d2-acc8-eb79746c5d7c/d\"\r\n    },\r\n    {\r\n      \"id\": \"1042557f-d1f9-44e3-ba78-f404e8fb7363/d\"\r\n    },\r\n    {\r\n      \"id\": \"e9be8a1f-c928-4b51-0bef-e8ea58cc9c42/d\"\r\n    },\r\n    {\r\n      \"id\": \"2f7834d2-d0af-8110-fa75-28e59022b34b/d\"\r\n    },\r\n    {\r\n      \"id\": \"01fc5519-bf48-b37c-fad1-d265ae7bc26a/d\"\r\n   "
+      },
+      {
+        "name": "assets/assets/definitions/persona/04_Sunny_Dcast.json",
+        "snippet": "{\r\n  \"name\": \"persona.sunny_name.title\",\r\n  \"uuid\": \"a3dd013e-2f63-4379-b17e-3c35450305ca\",\r\n  \"thumbnailPath\": \"textures/ui/default_cast/sunny_icon.png\",\r\n  \"appearance\": [\r\n    {\r\n      \"arm\": \"wide\",\r\n      \"skcol\": \"#fff1936e\",\r\n      \"skin\": false\r\n    },\r\n    {\r\n      \"id\": \"8f96d1f8-e9bb-40d2-acc8-eb79746c5d7c/d\"\r\n    },\r\n    {\r\n      \"id\": \"1042557f-d1f9-44e3-ba78-f404e8fb7363/d\"\r\n    },\r\n    {\r\n      \"col\": [ \"#0\", \"#0\", \"#ff774320\", \"#0\" ], // Mouth\r\n      \"id\": \"83c940ce-d7b8-4603-8d73-c1234e322cce/d\"\r\n    },\r\n    {\r\n      \"id\": \"e86ab12f-d79c-6e47-b3af-19a3c965505a/d\"\r\n    },\r\n    "
+      },
+      {
+        "name": "assets/assets/definitions/persona/01_Alex_Dcast.json",
+        "snippet": "{\r\n  \"name\": \"persona.alex_name.title\",\r\n  \"uuid\": \"b789cb38-5f14-4dc9-be15-e10dc52ba91b\",\r\n  \"thumbnailPath\": \"textures/ui/default_cast/alex_icon.png\",\r\n  \"appearance\": [\r\n    {\r\n      \"arm\": \"wide\",\r\n      \"skcol\": \"#ffebd0b0\",\r\n      \"skin\": false\r\n    },\r\n    {\r\n      \"col\": [ \"#0\", \"#0\", \"#ffefbbb1\", \"#0\" ],\r\n      \"id\": \"83c940ce-d7b8-4603-8d73-c1234e322cce/d\"\r\n    },\r\n    {\r\n      \"id\": \"1042557f-d1f9-44e3-ba78-f404e8fb7363/d\"\r\n    },\r\n    {\r\n      \"id\": \"8f96d1f8-e9bb-40d2-acc8-eb79746c5d7c/d\"\r\n    },\r\n    {\r\n      \"id\": \"80eda582-cda7-4fce-9d6f-89a60f2448f1/d\"\r\n    },\r\n    {\r\n      \"i"
+      },
+      {
+        "name": "assets/assets/definitions/persona/05_Makena_Dcast.json",
+        "snippet": "{\r\n  \"name\": \"persona.makena_name.title\",\r\n  \"uuid\": \"fd5c1e0a-5ba3-4467-951b-17103e740a94\",\r\n  \"thumbnailPath\": \"textures/ui/default_cast/makena_icon.png\",\r\n  \"appearance\": [\r\n    {\r\n      \"arm\": \"wide\",\r\n      \"skcol\": \"#ff38281b\",\r\n      \"skin\": false\r\n    },\r\n    {\r\n      \"col\": [ \"#ff240303\", \"#ff1b110d\", \"#ffe9ecec\", \"#0\" ], // Eyes\r\n      \"id\": \"a0f263b3-e093-4c85-aadb-3759417898ff/d\"\r\n    },\r\n    {\r\n      \"col\": [ \"#0\", \"#0\", \"#ff2a1919\", \"#0\" ], // Mouth\r\n      \"id\": \"83c940ce-d7b8-4603-8d73-c1234e322cce/d\"\r\n    },\r\n    {\r\n      \"id\": \"1042557f-d1f9-44e3-ba78-f404e8fb7363/d\"\r\n    },\r\n"
+      },
+      {
+        "name": "assets/assets/definitions/persona/09_Steve_Dcast.json",
+        "snippet": "{\r\n  \"name\": \"persona.steve_name.title\",\r\n  \"uuid\": \"6c8f57cb-fb91-42d2-b621-cd806784cdab\",\r\n  \"thumbnailPath\": \"textures/ui/default_cast/steve_icon.png\",\r\n  \"appearance\": [\r\n    {\r\n      \"arm\": \"wide\",\r\n      \"skcol\": \"#ffb37b62\",\r\n      \"skin\": false\r\n    },\r\n    {\r\n      \"id\": \"8f96d1f8-e9bb-40d2-acc8-eb79746c5d7c/d\"\r\n    },\r\n    {\r\n      \"id\": \"1042557f-d1f9-44e3-ba78-f404e8fb7363/d\"\r\n    },\r\n    {\r\n      \"col\": [ \"#ff523d89\", \"#ff2e180e\", \"#ffe9ecec\", \"#0\" ],\r\n      \"id\": \"a0f263b3-e093-4c85-aadb-3759417898ff/d\"\r\n    },\r\n    {\r\n      \"id\": \"f1e4c577-19ba-4d77-9222-47f145857f78/d\"\r\n    },\r"
+      },
+      {
+        "name": "assets/assets/definitions/persona/08_Kai_Dcast.json",
+        "snippet": "{\r\n  \"name\": \"persona.kai_name.title\",\r\n  \"uuid\": \"a40ade20-c28a-4d34-973b-233ec1284d5a\",\r\n  \"thumbnailPath\": \"textures/ui/default_cast/kai_icon.png\",\r\n  \"appearance\": [\r\n    {\r\n      \"arm\": \"wide\",\r\n      \"skcol\": \"#ffd8844b\",\r\n      \"skin\": false\r\n    },\r\n    {\r\n      \"id\": \"8f96d1f8-e9bb-40d2-acc8-eb79746c5d7c/d\"\r\n    },\r\n    {\r\n      \"id\": \"1042557f-d1f9-44e3-ba78-f404e8fb7363/d\"\r\n    },\r\n    {\r\n      \"col\": [ \"#ff436753\", \"#fffbe28a\", \"#ffe9ecec\", \"#0\" ],\r\n      \"id\": \"a0f263b3-e093-4c85-aadb-3759417898ff/d\"\r\n    },\r\n    {\r\n      \"col\": [ \"#0\", \"#0\", \"#ff774320\", \"#0\" ],\r\n      \"id\": \"83c"
+      },
+      {
+        "name": "assets/assets/definitions/persona/03_Ari_Dcast.json",
+        "snippet": "{\r\n  \"name\": \"persona.ari_name.title\",\r\n  \"uuid\": \"2e662265-1aab-40ce-80c2-934a0a20d41a\",\r\n  \"thumbnailPath\": \"textures/ui/default_cast/ari_icon.png\",\r\n  \"appearance\": [\r\n    {\r\n      \"arm\": \"wide\",\r\n      \"skcol\": \"#ffffd7c0\",\r\n      \"skin\": false\r\n    },\r\n    {\r\n      \"col\": [ \"#ff240303\", \"#ff933f1e\", \"#ffe9ecec\", \"#0\" ], // Eyes\r\n      \"id\": \"a0f263b3-e093-4c85-aadb-3759417898ff/d\"\r\n    },\r\n    {\r\n      \"id\": \"1042557f-d1f9-44e3-ba78-f404e8fb7363/d\"\r\n    },\r\n    {\r\n      \"id\": \"8f96d1f8-e9bb-40d2-acc8-eb79746c5d7c/d\"\r\n    },\r\n    {\r\n      \"id\": \"66690c38-b6da-92aa-dd23-d1fab2b97423/d\"\r\n   "
+      },
+      {
+        "name": "assets/assets/definitions/persona/06_Efe_Dcast.json",
+        "snippet": "{\r\n  \"name\": \"persona.efe_name.title\",\r\n  \"uuid\": \"399bae94-f074-4d64-af8a-b4634ef0fc15\",\r\n  \"thumbnailPath\": \"textures/ui/default_cast/efe_icon.png\",\r\n  \"appearance\": [\r\n    {\r\n      \"arm\": \"wide\",\r\n      \"skcol\": \"#ffb9674a\",\r\n      \"skin\": false\r\n    },\r\n    {\r\n      \"id\": \"8f96d1f8-e9bb-40d2-acc8-eb79746c5d7c/d\"\r\n    },\r\n    {\r\n      \"id\": \"1042557f-d1f9-44e3-ba78-f404e8fb7363/d\"\r\n    },\r\n    {\r\n      \"col\": [ \"#ff8a6294\", \"#0\", \"#0\", \"#0\" ],\r\n      \"id\": \"491dfbd8-fc6d-2f9d-8983-70bcbb626754/d\"\r\n    },\r\n    {\r\n      \"col\": [ \"#ff692b34\", \"#ff8a6294\", \"#ffe9ecec\", \"#0\" ],\r\n      \"id\": \"a0f"
+      },
+      {
+        "name": "assets/assets/definitions/persona/07_Zuri_Dcast.json",
+        "snippet": "{\r\n  \"name\": \"persona.zuri_name.title\",\r\n  \"uuid\": \"820a57a6-6eb4-4c1a-9a8d-328c107b477d\",\r\n  \"thumbnailPath\": \"textures/ui/default_cast/zuri_icon.png\",\r\n  \"appearance\": [\r\n    {\r\n      \"arm\": \"wide\",\r\n      \"skcol\": \"#ff7e5337\",\r\n      \"skin\": false\r\n    },\r\n    {\r\n      \"id\": \"8f96d1f8-e9bb-40d2-acc8-eb79746c5d7c/d\"\r\n    },\r\n    {\r\n      \"id\": \"1042557f-d1f9-44e3-ba78-f404e8fb7363/d\"\r\n    },\r\n    {\r\n      \"col\": [ \"#0\", \"#0\", \"#ff45220e\", \"#0\" ],\r\n      \"id\": \"83c940ce-d7b8-4603-8d73-c1234e322cce/d\"\r\n    },\r\n    {\r\n      \"col\": [ \"#ff381d00\", \"#ff1b110d\", \"#ffe9ecec\", \"#0\" ],\r\n      \"id\": \"a"
+      },
+      {
+        "name": "assets/assets/definitions/sdl_layouts/expandedAppearanceView.json",
+        "snippet": "{\r\n\t\"result\": {\r\n\t\t\"pageId\": \"DressingRoom_ExpandedAppearanceView\",\r\n\t\t\"addToRecentlyViewed\": false,\r\n\t\t\"rows\": [\r\n\t\t\t{\r\n\t\t\t\t\"controlId\": \"Layout\",\r\n\t\t\t\t\"components\": [\r\n\t\t\t\t\t{\r\n\t\t\t\t\t\t\"type\": \"appearanceInteractionComp\",\r\n\t\t\t\t\t\t\"$type\": \"AppearanceInteractionComponent\"\r\n\t\t\t\t\t}\r\n\t\t\t\t]\r\n\t\t\t}\r\n\t\t],\r\n\t\t\"inventoryVersion\": \"\",\r\n\t\t\"pageRefresh\": false,\r\n\t\t\"sidebarLayoutType\": \"Persona\"\r\n\t}\r\n}"
+      },
+      {
+        "name": "assets/assets/definitions/sdl_layouts/DressingRoom_ColorPicker.json",
+        "snippet": "{\r\n  \"result\": {\r\n    \"pageId\": \"DressingRoom_ColorPicker\",\r\n    \"addToRecentlyViewed\": false,\r\n    \"rows\": [\r\n      {\r\n        \"controlId\": \"Layout\",\r\n        \"components\": [\r\n          {\r\n            \"type\": \"appearanceInteractionComp\",\r\n            \"$type\": \"AppearanceInteractionComponent\"\r\n          },\r\n          {\r\n            \"type\": \"colorPickerComp\",\r\n            \"$type\": \"ColorPickerComponent\"\r\n          },\r\n          {\r\n            \"type\": \"openExpandedAppearanceViewComp\",\r\n            \"$type\": \"OpenExpandedAppearanceViewComponent\"\r\n          }\r\n        ]\r\n      }\r\n    ],\r\n    \"inven"
+      },
+      {
+        "name": "assets/assets/definitions/sdl_layouts/personaProfile.json",
+        "snippet": "{\r\n  \"result\": {\r\n    \"pageId\": \"DressingRoom_PersonaProfile_Offline\",\r\n    \"addToRecentlyViewed\": false,\r\n    \"rows\": [\r\n      {\r\n        \"controlId\": \"CharacterSelectorRow\",\r\n        \"components\": [\r\n          {\r\n            \"skinsPage\": {\r\n              \"linksTo\": \"MultiItemPage_PersonaSkinSelector\",\r\n              \"linkType\": \"openProfileScreen\",\r\n              \"displayType\": \"store_layout.skin_selector_screen\",\r\n              \"screenTitle\": {\r\n                \"value\": \"Classic Skins - Offline\",\r\n                \"replacements\": []\r\n              }\r\n            },\r\n            \"characterPag"
+      },
+      {
+        "name": "assets/assets/definitions/sdl_layouts/MultiItemPage_PersonaSkinSelectorExpanded.json",
+        "snippet": "{\r\n  \"result\": {\r\n    \"pageId\": \"MultiItemPage_PersonaSkinSelectorExpanded\",\r\n    \"addToRecentlyViewed\": false,\r\n    \"rows\": [\r\n      {\r\n        \"controlId\": \"Layout\",\r\n        \"components\": [\r\n          {\r\n            \"type\": \"skinPackOfferInteractionComp\",\r\n            \"$type\": \"SkinPackOfferInteractionComponent\"\r\n          },\r\n          {\r\n            \"type\": \"appearanceInteractionComp\",\r\n            \"$type\": \"AppearanceInteractionComponent\"\r\n          },\r\n          {\r\n            \"type\": \"openExpandedAppearanceViewComp\",\r\n            \"$type\": \"OpenExpandedAppearanceViewComponent\"\r\n        "
+      },
+      {
+        "name": "assets/assets/definitions/sdl_layouts/MultiItemPage_PersonaCharacterCreator.json",
+        "snippet": "{\r\n  \"result\": {\r\n    \"pageId\": \"DressingRoom_All_Owned\",\r\n    \"addToRecentlyViewed\": false,\r\n    \"rows\": [\r\n      {\r\n        \"controlId\": \"Layout\",\r\n        \"components\": [\r\n          {\r\n            \"type\": \"personaOfferInteractionComp\",\r\n            \"$type\": \"PersonaOfferInteractionComponent\"\r\n          },\r\n          {\r\n            \"type\": \"appearanceInteractionComp\",\r\n            \"$type\": \"AppearanceInteractionComponent\"\r\n          },\r\n          {\r\n            \"type\": \"openColorPickerComp\",\r\n            \"$type\": \"OpenColorPickerComponent\"\r\n          },\r\n          {\r\n            \"type\": \"ope"
+      },
+      {
+        "name": "assets/assets/definitions/sdl_layouts/MultiItemPage_PersonaSkinSelector.json",
+        "snippet": "{\r\n  \"result\": {\r\n    \"pageId\": \"MultiItemPage_PersonaSkinSelector_Offline\",\r\n    \"addToRecentlyViewed\": false,\r\n    \"rows\": [\r\n      {\r\n        \"controlId\": \"Layout\",\r\n        \"components\": [\r\n          {\r\n            \"type\": \"skinPackOfferInteractionComp\",\r\n            \"$type\": \"SkinPackOfferInteractionComponent\"\r\n          },\r\n          {\r\n            \"type\": \"appearanceInteractionComp\",\r\n            \"$type\": \"AppearanceInteractionComponent\"\r\n          },\r\n          {\r\n            \"type\": \"openExpandedAppearanceViewComp\",\r\n            \"$type\": \"OpenExpandedAppearanceViewComponent\"\r\n        "
+      },
+      {
+        "name": "assets/assets/definitions/spawn_groups/raid_group_5.json",
+        "snippet": "{\r\n  \"format_version\": \"1.11.0\",\r\n  \"minecraft:spawn_groups\": {\r\n    \"description\": {\r\n      \"identifier\": \"minecraft:raid_group_5\"\r\n    },\r\n    \"conditions\": [\r\n      {\r\n        \"minecraft:mob_event_filter\": {\r\n          \"event\": \"minecraft:village_raid\"\r\n        },\r\n        \"minecraft:distance_filter\": {\r\n          \"min\": 0,\r\n          \"max\": 1024\r\n        },\r\n        \"minecraft:spawns_on_surface\": {},\r\n        \"minecraft:difficulty_filter\": {\r\n          \"min\": \"easy\",\r\n          \"max\": \"hard\"\r\n        },\r\n        \"minecraft:herd\": {\r\n          \"min_size\": 5,\r\n          \"max_size\": 5,\r\n     "
+      },
+      {
+        "name": "assets/assets/definitions/spawn_groups/raid_group_6.json",
+        "snippet": "{\r\n  \"format_version\": \"1.11.0\",\r\n  \"minecraft:spawn_groups\": {\r\n    \"description\": {\r\n      \"identifier\": \"minecraft:raid_group_6\"\r\n    },\r\n    \"conditions\": [\r\n      {\r\n        \"minecraft:mob_event_filter\": {\r\n          \"event\": \"minecraft:village_raid\"\r\n        },\r\n        \"minecraft:distance_filter\": {\r\n          \"min\": 0,\r\n          \"max\": 1024\r\n        },\r\n        \"minecraft:spawns_on_surface\": {},\r\n        \"minecraft:difficulty_filter\": {\r\n          \"min\": \"easy\",\r\n          \"max\": \"hard\"\r\n        },\r\n        \"minecraft:herd\": {\r\n          \"min_size\": 6,\r\n          \"max_size\": 6,\r\n     "
+      },
+      {
+        "name": "assets/assets/definitions/spawn_groups/raid_group_4.json",
+        "snippet": "{\r\n  \"format_version\": \"1.11.0\",\r\n  \"minecraft:spawn_groups\": {\r\n    \"description\": {\r\n      \"identifier\": \"minecraft:raid_group_4\"\r\n    },\r\n    \"conditions\": [\r\n      {\r\n        \"minecraft:mob_event_filter\": {\r\n          \"event\": \"minecraft:village_raid\"\r\n        },\r\n        \"minecraft:distance_filter\": {\r\n          \"min\": 0,\r\n          \"max\": 1024\r\n        },\r\n        \"minecraft:spawns_on_surface\": {},\r\n        \"minecraft:difficulty_filter\": {\r\n          \"min\": \"easy\",\r\n          \"max\": \"hard\"\r\n        },\r\n        \"minecraft:herd\": {\r\n          \"min_size\": 4,\r\n          \"max_size\": 4,\r\n     "
+      },
+      {
+        "name": "assets/assets/definitions/spawn_groups/raid_group_3.json",
+        "snippet": "{\r\n  \"format_version\": \"1.11.0\",\r\n  \"minecraft:spawn_groups\": {\r\n    \"description\": {\r\n      \"identifier\": \"minecraft:raid_group_3\"\r\n    },\r\n    \"conditions\": [\r\n      {\r\n        \"minecraft:mob_event_filter\": {\r\n          \"event\": \"minecraft:village_raid\"\r\n        },\r\n        \"minecraft:distance_filter\": {\r\n          \"min\": 0,\r\n          \"max\": 1024\r\n        },\r\n        \"minecraft:spawns_on_surface\": {},\r\n        \"minecraft:difficulty_filter\": {\r\n          \"min\": \"easy\",\r\n          \"max\": \"hard\"\r\n        },\r\n        \"minecraft:herd\": {\r\n          \"min_size\": 3,\r\n          \"max_size\": 3,\r\n     "
+      },
+      {
+        "name": "assets/assets/definitions/spawn_groups/raid_group_0.json",
+        "snippet": "{\r\n  \"format_version\": \"1.11.0\",\r\n  \"minecraft:spawn_groups\": {\r\n    \"description\": {\r\n      \"identifier\": \"minecraft:raid_group_0\"\r\n    },\r\n    \"conditions\": [\r\n      {\r\n        \"minecraft:mob_event_filter\": {\r\n          \"event\": \"minecraft:village_raid\"\r\n        },\r\n        \"minecraft:distance_filter\": {\r\n          \"min\": 0,\r\n          \"max\": 1024\r\n        },\r\n        \"minecraft:spawns_on_surface\": {},\r\n        \"minecraft:difficulty_filter\": {\r\n          \"min\": \"easy\",\r\n          \"max\": \"hard\"\r\n        },\r\n        \"minecraft:herd\": {\r\n          \"min_size\": 4,\r\n          \"max_size\": 4,\r\n     "
+      },
+      {
+        "name": "assets/assets/definitions/spawn_groups/raid_group_1.json",
+        "snippet": "{\r\n  \"format_version\": \"1.11.0\",\r\n  \"minecraft:spawn_groups\": {\r\n    \"description\": {\r\n      \"identifier\": \"minecraft:raid_group_1\"\r\n    },\r\n    \"conditions\": [\r\n      {\r\n        \"minecraft:mob_event_filter\": {\r\n          \"event\": \"minecraft:village_raid\"\r\n        },\r\n        \"minecraft:distance_filter\": {\r\n          \"min\": 0,\r\n          \"max\": 1024\r\n        },\r\n        \"minecraft:spawns_on_surface\": {},\r\n        \"minecraft:difficulty_filter\": {\r\n          \"min\": \"easy\",\r\n          \"max\": \"hard\"\r\n        },\r\n        \"minecraft:herd\": {\r\n          \"min_size\": 3,\r\n          \"max_size\": 3,\r\n     "
+      },
+      {
+        "name": "assets/assets/definitions/spawn_groups/raid_group_2.json",
+        "snippet": "{\r\n  \"format_version\": \"1.11.0\",\r\n  \"minecraft:spawn_groups\": {\r\n    \"description\": {\r\n      \"identifier\": \"minecraft:raid_group_2\"\r\n    },\r\n    \"conditions\": [\r\n      {\r\n        \"minecraft:mob_event_filter\": {\r\n          \"event\": \"minecraft:village_raid\"\r\n        },\r\n        \"minecraft:distance_filter\": {\r\n          \"min\": 0,\r\n          \"max\": 1024\r\n        },\r\n        \"minecraft:spawns_on_surface\": {},\r\n        \"minecraft:difficulty_filter\": {\r\n          \"min\": \"easy\",\r\n          \"max\": \"hard\"\r\n        },\r\n        \"minecraft:herd\": {\r\n          \"min_size\": 3,\r\n          \"max_size\": 3,\r\n     "
+      },
+      {
+        "name": "assets/assets/definitions/feature_rules/nether_cave_carver_feature.json",
+        "snippet": "{\r\n  \"format_version\": \"1.16.100\",\r\n  \"minecraft:feature_rules\": {\r\n    \"description\": {\r\n      \"identifier\": \"minecraft:nether_cave_carver_feature\",\r\n      \"places_feature\": \"minecraft:nether_cave_carver_feature\"\r\n    },\r\n    \"conditions\": {\r\n      \"placement_pass\": \"pregeneration_pass\",\r\n      \"minecraft:biome_filter\": [\r\n        {\r\n          \"any_of\": [\r\n            {\r\n              \"test\": \"has_biome_tag\",\r\n              \"operator\": \"==\",\r\n              \"value\": \"hell\"\r\n            },\r\n            {\r\n              \"test\": \"has_biome_tag\",\r\n              \"operator\": \"==\",\r\n              \"va"
+      },
+      {
+        "name": "assets/assets/definitions/feature_rules/huge_warped_fungus_feature.json",
+        "snippet": "{\r\n  \"format_version\": \"1.13.0\",\r\n  \"minecraft:feature_rules\": {\r\n    \"description\": {\r\n      \"identifier\": \"minecraft:huge_warped_fungus_feature\",\r\n      \"places_feature\": \"minecraft:_huge_warped_fungus_feature\"\r\n    },\r\n    \"conditions\": {\r\n      \"placement_pass\": \"surface_pass\",\r\n      \"minecraft:biome_filter\": [\r\n        {\r\n          \"test\": \"has_biome_tag\", \"operator\": \"==\", \"value\": \"warped_forest\"\r\n        }\r\n      ]\r\n    },\r\n    \"distribution\": {\r\n      \"iterations\": 8,\r\n      \"x\": {\r\n        \"distribution\": \"uniform\",\r\n        \"extent\": [ 0, 16 ]\r\n      },\r\n      \"y\": {\r\n        \"dist"
+      },
+      {
+        "name": "assets/assets/definitions/feature_rules/swamp_surface_reeds_feature.json",
+        "snippet": "{\r\n  \"format_version\": \"1.13.0\",\r\n  \"minecraft:feature_rules\": {\r\n    \"description\": {\r\n      \"identifier\": \"minecraft:swamp_surface_reeds_feature\",\r\n      \"places_feature\": \"minecraft:reeds_feature\"\r\n    },\r\n    \"conditions\": {\r\n      \"placement_pass\": \"surface_pass\",\r\n      \"minecraft:biome_filter\": [\r\n        {\r\n          \"test\": \"has_biome_tag\",\r\n          \"operator\": \"==\",\r\n          \"value\": \"swamp\"\r\n        }\r\n      ]\r\n    },\r\n    \"distribution\": {\r\n      \"iterations\": 10,\r\n      \"x\": {\r\n        \"distribution\": \"uniform\",\r\n        \"extent\": [ 0, 16 ]\r\n      },\r\n      \"y\": {\r\n        \"di"
+      },
+      {
+        "name": "assets/assets/definitions/feature_rules/bamboo_jungle_surface_tall_grass_feature.json",
+        "snippet": "{\r\n  \"format_version\": \"1.13.0\",\r\n  \"minecraft:feature_rules\": {\r\n    \"description\": {\r\n      \"identifier\": \"minecraft:bamboo_jungle_surface_tall_grass_feature\",\r\n      \"places_feature\": \"minecraft:jungle_tall_grass_feature\"\r\n    },\r\n    \"conditions\": {\r\n      \"placement_pass\": \"surface_pass\",\r\n      \"minecraft:biome_filter\": [\r\n        {\r\n          \"test\": \"has_biome_tag\",\r\n          \"operator\": \"==\",\r\n          \"value\": \"bamboo\"\r\n        },\r\n        {\r\n          \"test\": \"has_biome_tag\",\r\n          \"operator\": \"==\",\r\n          \"value\": \"jungle\"\r\n        }\r\n      ]\r\n    },\r\n    \"distribution\":"
+      },
+      {
+        "name": "assets/assets/definitions/feature_rules/warm_ocean_after_surface_pickle_feature.json",
+        "snippet": "{\r\n  \"format_version\": \"1.13.0\",\r\n  \"minecraft:feature_rules\": {\r\n    \"description\": {\r\n      \"identifier\": \"minecraft:warm_ocean_after_surface_pickle_feature\",\r\n      \"places_feature\": \"minecraft:pickle_feature\"\r\n    },\r\n    \"conditions\": {\r\n      \"placement_pass\": \"after_surface_pass\",\r\n      \"minecraft:biome_filter\": [\r\n        {\r\n          \"test\": \"has_biome_tag\",\r\n          \"operator\": \"==\",\r\n          \"value\": \"warm\"\r\n        },\r\n        {\r\n          \"test\": \"has_biome_tag\",\r\n          \"operator\": \"==\",\r\n          \"value\": \"ocean\"\r\n        }\r\n      ]\r\n    },\r\n    \"distribution\": {\r\n     "
+      },
+      {
+        "name": "assets/assets/definitions/feature_rules/mega_taiga_surface_tall_grass_feature.json",
+        "snippet": "{\r\n  \"format_version\": \"1.13.0\",\r\n  \"minecraft:feature_rules\": {\r\n    \"description\": {\r\n      \"identifier\": \"minecraft:mega_taiga_surface_tall_grass_feature\",\r\n      \"places_feature\": \"minecraft:taiga_tall_grass_feature\"\r\n    },\r\n    \"conditions\": {\r\n      \"placement_pass\": \"surface_pass\",\r\n      \"minecraft:biome_filter\": [\r\n        {\r\n          \"test\": \"has_biome_tag\",\r\n          \"operator\": \"==\",\r\n          \"value\": \"taiga\"\r\n        },\r\n        {\r\n          \"test\": \"has_biome_tag\",\r\n          \"operator\": \"==\",\r\n          \"value\": \"mega\"\r\n        }\r\n      ]\r\n    },\r\n    \"distribution\": {\r\n   "
+      },
+      {
+        "name": "assets/assets/definitions/feature_rules/jungle_surface_trees_feature.json",
+        "snippet": "{\r\n  \"format_version\": \"1.13.0\",\r\n  \"minecraft:feature_rules\": {\r\n    \"description\": {\r\n      \"identifier\": \"minecraft:jungle_surface_trees_feature\",\r\n      \"places_feature\": \"minecraft:legacy:jungle_tree_feature\"\r\n    },\r\n    \"conditions\": {\r\n      \"placement_pass\": \"surface_pass\",\r\n      \"minecraft:biome_filter\": [\r\n        {\r\n          \"test\": \"has_biome_tag\",\r\n          \"operator\": \"!=\",\r\n          \"value\": \"bamboo\"\r\n        },\r\n        {\r\n          \"test\": \"has_biome_tag\",\r\n          \"operator\": \"==\",\r\n          \"value\": \"jungle\"\r\n        },\r\n        {\r\n          \"test\": \"has_biome_tag\",\r"
+      }
+    ]
+  },
+  "resources": {
+    "arsc_size": 273144,
+    "res_entries_by_type": {
+      "drawable": 199,
+      "layout": 114,
+      "color": 27,
+      "anim": 25,
+      "interpolator": 7,
+      "animator": 6,
+      "xml": 4,
+      "raw": 3
+    }
+  },
+  "meta_inf": [
+    {
+      "name": "META-INF/androidx.savedstate_savedstate.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.browser_browser.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.emoji2_emoji2.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.activity_activity.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.legacy_legacy-support-core-utils.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.lifecycle_lifecycle-viewmodel-savedstate.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.drawerlayout_drawerlayout.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.lifecycle_lifecycle-livedata-core.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.fragment_fragment.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.core_core-splashscreen.version",
+      "size": 13
+    },
+    {
+      "name": "META-INF/androidx.lifecycle_lifecycle-runtime.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/com/android/build/gradle/app-metadata.properties",
+      "size": 56
+    },
+    {
+      "name": "META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory",
+      "size": 52
+    },
+    {
+      "name": "META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler",
+      "size": 54
+    },
+    {
+      "name": "META-INF/androidx.documentfile_documentfile.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.startup_startup-runtime.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.versionedparcelable_versionedparcelable.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.annotation_annotation-experimental.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/kotlinx_coroutines_core.version",
+      "size": 5
+    },
+    {
+      "name": "META-INF/androidx.lifecycle_lifecycle-viewmodel.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.emoji2_emoji2-views-helper.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.lifecycle_lifecycle-process.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.webkit_webkit.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.vectordrawable_vectordrawable.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.core_core-ktx.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.lifecycle_lifecycle-livedata.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.cursoradapter_cursoradapter.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.viewpager_viewpager.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.swiperefreshlayout_swiperefreshlayout.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.arch.core_core-runtime.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.loader_loader.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.appcompat_appcompat.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.customview_customview.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.localbroadcastmanager_localbroadcastmanager.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.core_core.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.recyclerview_recyclerview.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.vectordrawable_vectordrawable-animated.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/kotlinx_coroutines_android.version",
+      "size": 5
+    },
+    {
+      "name": "META-INF/androidx.tracing_tracing.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.print_print.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.interpolator_interpolator.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/androidx.appcompat_appcompat-resources.version",
+      "size": 6
+    },
+    {
+      "name": "META-INF/ANDROIDD.SF",
+      "size": 5093890
+    },
+    {
+      "name": "META-INF/ANDROIDD.RSA",
+      "size": 1223
+    },
+    {
+      "name": "META-INF/MANIFEST.MF",
+      "size": 5093763
+    }
+  ],
+  "signing": {
+    "certificates": [
+      {
+        "file": "META-INF/ANDROIDD.RSA",
+        "size": 1223,
+        "details": "subject=C=US, O=Android, CN=Android Debug\nissuer=C=US, O=Android, CN=Android Debug\nnotBefore=Oct 23 07:02:03 2026 GMT\nnotAfter=Mar 10 07:02:03 2054 GMT\nserial=F0BD260FB0995C4F\nsha256 Fingerprint=A7:25:AC:5A:CA:FC:03:29:FC:6A:CD:3C:C7:3F:D6:A0:95:CD:A4:31:66:7D:2F:69:B8:BC:D3:9D:65:AF:35:E8",
+        "cert_sha256": "a725ac5acafc0329fc6acd3cc73fd6a095cda431667d2f69b8bcd39d65af35e8",
+        "cert_md5": "940884c3e59b486d41b02d6d74c40d83"
+      }
+    ],
+    "apk_signing_block": {
+      "present": true,
+      "block_size": 4088,
+      "entries": [
+        {
+          "id": "0x7109871a",
+          "meaning": "APK Signature Scheme v2",
+          "length": 1454
+        },
+        {
+          "id": "0xf05368c0",
+          "meaning": "APK Signature Scheme v3",
+          "length": 1454
+        },
+        {
+          "id": "0x42726577",
+          "meaning": "verity padding block",
+          "length": 1132
+        }
+      ]
+    }
+  },
+  "strings": {
+    "keyword_hits": {
+      "mojang": [
+        "classes3.dex",
+        "classes4.dex",
+        "classes5.dex",
+        "classes2.dex",
+        "classes6.dex",
+        "lib/arm64-v8a/libminecraftpe.so"
+      ],
+      "xbox": [
+        "classes3.dex",
+        "classes.dex",
+        "classes4.dex",
+        "classes2.dex",
+        "lib/arm64-v8a/libminecraftpe.so"
+      ],
+      "xbl": [
+        "classes.dex",
+        "classes4.dex",
+        "classes2.dex",
+        "lib/arm64-v8a/libminecraftpe.so"
+      ],
+      "dev": [
+        "classes.dex",
+        "classes4.dex",
+        "classes2.dex",
+        "classes6.dex",
+        "lib/arm64-v8a/libminecraftpe.so"
+      ],
+      "debug": [
+        "classes.dex",
+        "classes4.dex",
+        "classes2.dex",
+        "classes6.dex",
+        "lib/arm64-v8a/libminecraftpe.so"
+      ],
+      "minecraft": [
+        "classes4.dex",
+        "classes5.dex",
+        "classes2.dex",
+        "classes6.dex",
+        "lib/arm64-v8a/libminecraftpe.so"
+      ],
+      "realms": [
+        "classes4.dex",
+        "classes2.dex"
+      ],
+      "bedrock": [
+        "classes2.dex"
+      ],
+      "b190": [
+        "classes2.dex"
+      ],
+      "fmod": [
+        "classes2.dex",
+        "lib/arm64-v8a/libminecraftpe.so"
+      ],
+      "gatyo": [
+        "classes6.dex"
+      ],
+      "libminecraftpe": [
+        "lib/arm64-v8a/libminecraftpe.so"
+      ]
+    },
+    "class_prefix_samples": {
+      "com/google/android": 2473,
+      "com/google/common": 2393,
+      "org/spongycastle/jcajce": 1084,
+      "java/lang/Object": 1007,
+      "org/spongycastle/asn1": 808,
+      "com/braze/ui": 667,
+      "org/spongycastle/crypto": 660,
+      "kotlin/jvm/functions": 656,
+      "com/microsoft/xbox": 611,
+      "kotlinx/coroutines/flow": 495,
+      "com/google/firebase": 446,
+      "org/apache/http": 412,
+      "org/simpleframework/xml": 399,
+      "org/spongycastle/pqc": 378,
+      "com/android/billingclient": 340,
+      "java/lang/String": 339,
+      "androidx/core/view": 326,
+      "androidx/appcompat/widget": 286,
+      "androidx/fragment/app": 272,
+      "org/checkerframework/checker": 254,
+      "androidx/recyclerview/widget": 251,
+      "com/braze/push": 251,
+      "kotlinx/coroutines/channels": 229,
+      "androidx/core/app": 217,
+      "org/apache/james": 207,
+      "com/braze/models": 193,
+      "com/google/gson": 193,
+      "org/spongycastle/math": 191,
+      "com/braze/support": 174,
+      "java/util/List": 167,
+      "com/amazon/device": 167,
+      "kotlinx/coroutines/internal": 167,
+      "java/util/concurrent": 159,
+      "com/mojang/minecraftpe": 152,
+      "com/braze/enums": 139,
+      "androidx/emoji2/text": 136,
+      "androidx/appcompat/app": 135,
+      "kotlin/jvm/internal": 134,
+      "org/spongycastle/jce": 134,
+      "java/util/Map": 129
+    }
+  }
+}
