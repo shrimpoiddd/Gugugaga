@@ -1,0 +1,52 @@
+name: Extract small APK resources for safe patching
+
+on:
+  push:
+    paths:
+      - '.github/workflows/extract-apk-resources.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Download APK from release Gatyobase
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/gatyo
+          gh release download Gatyobase --repo "${{ github.repository }}" --pattern '*.apk' --dir /tmp/gatyo
+          APK=$(ls /tmp/gatyo/*.apk | head -1)
+          echo "APK=$APK" >> "$GITHUB_ENV"
+
+      - name: Extract small binary resources
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/raw/res/xml
+          unzip -p "$APK" AndroidManifest.xml > analysis/raw/AndroidManifest.xml
+          unzip -p "$APK" resources.arsc > analysis/raw/resources.arsc
+          unzip -p "$APK" res/xml/network_security_config.xml > analysis/raw/res/xml/network_security_config.xml
+          unzip -p "$APK" res/xml/file_provider_paths.xml > analysis/raw/res/xml/file_provider_paths.xml
+          ls -l analysis/raw analysis/raw/res/xml
+          sha256sum analysis/raw/* analysis/raw/res/xml/*
+
+      - name: Commit raw resources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "arena-agent"
+          git config user.email "arena-agent@users.noreply.github.com"
+          git add analysis/raw
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Add raw binary APK resources for label patching"
+          git push origin "HEAD:${{ github.ref_name }}"
