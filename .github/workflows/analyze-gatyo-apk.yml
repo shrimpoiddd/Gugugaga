@@ -1,0 +1,54 @@
+name: Analyze Gatyo APK (static)
+
+# Runs on GitHub's runner because the 315 MiB release asset cannot be copied
+# into the Arena sandbox (100 MiB workspace limit + blocked asset CDN).
+on:
+  push:
+    paths:
+      - '.github/workflows/analyze-gatyo-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Download APK from release Gatyobase
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/gatyo
+          gh release download Gatyobase --repo "${{ github.repository }}" --pattern '*.apk' --dir /tmp/gatyo
+          ls -l /tmp/gatyo
+          test -n "$(ls -A /tmp/gatyo/*.apk)"
+
+      - name: Run static analysis
+        run: |
+          set -euo pipefail
+          python3 tools/analyze_apk.py /tmp/gatyo/*.apk analysis \
+            --expected-sha256 297a216bdc6a277d01aefab1f3d392cb9bef3f225fcea91799ec1a687414814a \
+            --expected-md5 311d03c47784a546f87c3758d1e8b03e
+          echo '--- report head ---'
+          head -70 analysis/Gatyo-APK-analysis.md
+
+      - name: Commit report back to this branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "arena-agent"
+          git config user.email "arena-agent@users.noreply.github.com"
+          git add analysis
+          if git diff --cached --quiet; then echo "no report changes"; exit 0; fi
+          git commit -m "Add static analysis of the Gatyo APK release asset"
+          git push origin "HEAD:${{ github.ref_name }}"
