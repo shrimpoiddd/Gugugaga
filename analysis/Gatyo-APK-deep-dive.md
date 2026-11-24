@@ -2,6 +2,22 @@
 
 Read-only second pass focused on **what was added to the stock Minecraft PE APK**.
 
+## Executive summary
+
+**Verdict:** a **repacked / modded Minecraft Bedrock 1.21.111.1 client**, not a Nukkit server and not a Play Store build. Stock game + a stock SDK library set + an injected `libReverseSigma.so` client (Dobby/Inline-hook + ImGui ClickGUI) + a ModsCraft/vologhat patcher shim + Gatyo UI/video/glass helpers, re-signed with the Android debug key.
+
+| Layer | Evidence |
+| --- | --- |
+| Stock base | package `com.mojang.minecraftpe`, version `1.21.111.1` / `952111101`, `libminecraftpe.so` 267 MiB, 32,907 vanilla assets |
+| Patcher | `com.modscraft.mcpepatch.KillerApplication` in manifest; `• ModsCraft • 1.1-1.21:craft.pe:19132:156812` in `classes5.dex` |
+| Injected client | `libReverseSigma.so` (6.49 MiB, added at 20:53:22) with Dobby hooks, `Welcome to Gatyo`, `clickgui`, ImGui JNI, `Faltan firmas o hooks de Bedrock 1.21.111 arm64.` |
+| Hidden copy | byte-identical duplicate at `assets/assets/icu/demo.dat` |
+| Java shim | `classes6.dex` (dex 035, 20 classes) — `GatyoVideo`, `GlassBackdrop`, `GatyoFileCopy`, `Platform2` |
+| Signature | `CN=Android Debug`, serial `F0BD260FB0995C4F`, v1/v2/v3 |
+| Risk posture | debug-signed, cleartext HTTP allowed, user-CA trust in debug-overrides, legacy external storage, hooking framework inside a game APK |
+
+> **Bottom line:** it is a side-loaded Bedrock **client mod / cheat-style client** labelled "Gatyo". Nothing here is a Nukkit server implementation; "nukkit" is only a string inside the injected native library. Because it is debug-signed and contains native hooking code, treat it as untrusted: install only on a throwaway device/profile, never with a real Microsoft/Xbox account.
+
 ## 1. The injected DEX payload (`classes6.dex`, `classes5.dex`)
 
 ### `classes6.dex` — 31,120 bytes, 541 DEX strings
@@ -821,7 +837,11 @@ Scanned 14,385 entries (≤4 MiB each).
 - It was **repacked**: the ZIP carries a late-stage timestamp group (20:53:20–20:53:22) that injected `classes6.dex`, `libReverseSigma.so`, a duplicate copy under `assets/assets/icu/demo.dat`, and a fresh `META-INF/ANDROIDD.{RSA,SF}` + `MANIFEST.MF`.
 - Manifest patched: app label `Gatyo`, custom `Application` class `com.modscraft.mcpepatch.KillerApplication`, custom `networkSecurityConfig`, `requestLegacyExternalStorage` / `preserveLegacyExternalStorage` / `hasFragileUserData`.
 - Signed with the public **Android Debug** key (`CN=Android Debug`), v1 + v2 + v3 signature schemes. That is a development/sideload signature, not a Play Store key, and anyone with the standard debug key can re-sign it.
-- `libmaesdk.so` and `libReverseSigma.so` are the two non-Mojang native payloads; `classes6.dex` is the Java-side shim added last (see section 1 for its exact contents).
-- The filename says "nukkit", but section 6 shows whether that string exists anywhere in the APK content; treat it as a build label unless a hit is listed.
+- `libmaesdk.so`, `libfmod.so`, `libconscrypt_jni.so`, `libc++_shared.so` and `libMediaDecoders_Android.so` are **stock Bedrock SDK libraries** (they are `DT_NEEDED` dependencies of `libminecraftpe.so`). The only clearly injected native payload is `libReverseSigma.so`.
+- `libReverseSigma.so` is the client: it contains `Welcome to Gatyo`, `Faltan firmas o hooks de Bedrock 1.21.111 arm64.` (Spanish: "missing signatures or hooks for Bedrock 1.21.111 arm64"), Dobby / `A64HookFunction` / `MSHookFunction` hooking symbols, `clickgui`, `nukkit`, and a JNI bridge to `com.mojang.minecraftpe.platforms.Platform2` with an ImGui overlay, glass/blur backdrop, file picker, video, clipboard and mapart helpers.
+- `classes5.dex` carries the patcher signature `• ModsCraft • 1.1-1.21:craft.pe:19132:156812` and `com.modscraft.mcpepatch.KillerApplication` / `com.vologhat.mcpepatch.KillerApplication`; `classes6.dex` is the Gatyo Java-side shim added last.
+- "nukkit" is real: it appears 12 times inside `libReverseSigma.so` and its hidden duplicate (section 6). "gatux" appears **0 times**, so despite the similar name this APK is unrelated to the Gatux Linux/mcpelauncher C++ mod analysed earlier.
+- `frida` hits in section 6 are false positives from vanilla splash/credits text, not anti-instrumentation code.
+- `res/xml/network_security_config.xml` allows cleartext HTTP and trusts user CAs in debug-overrides — typical for a sideloaded dev build and useful for proxy/MITM debugging.
 - Static analysis only: nothing was executed, installed, decompiled to source, or modified.
 

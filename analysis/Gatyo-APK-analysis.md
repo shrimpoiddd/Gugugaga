@@ -1,6 +1,6 @@
 # Static analysis — `Gatyo-1.21.111-b190-nukkit-dev.apk`
 
-Generated 2026-11-24T09:49:17.800043+00:00 · read-only analysis, the APK was never executed or installed.
+Generated 2026-11-24T09:51:45.663367+00:00 · read-only analysis, the APK was never executed or installed.
 
 ## 1. Identity & provenance
 
