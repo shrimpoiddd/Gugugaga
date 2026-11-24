@@ -41,6 +41,8 @@ def main():
     ap.add_argument('--apksigner21-log', required=True)
     ap.add_argument('--unzip-log', required=True)
     ap.add_argument('--badging-log', required=True)
+    ap.add_argument('--native-report', required=True)
+    ap.add_argument('--native-verify-report', required=True)
     ap.add_argument('--release-url', required=True)
     ap.add_argument('--run-url', required=True)
     ap.add_argument('--readme', required=True)
@@ -49,6 +51,8 @@ def main():
 
     patch = json.load(open(args.patch_report, encoding='utf-8'))
     verify = json.load(open(args.verify_report, encoding='utf-8'))
+    native_reports = json.load(open(args.native_report, encoding='utf-8'))
+    native_verify = json.load(open(args.native_verify_report, encoding='utf-8'))
     apk_log = open(args.apksigner_log, encoding='utf-8', errors='replace').read()
     apk_log21 = open(args.apksigner21_log, encoding='utf-8', errors='replace').read()
     unzip_log = open(args.unzip_log, encoding='utf-8', errors='replace').read()
@@ -67,10 +71,22 @@ def main():
     scheme_summary = ' + '.join(schemes26) if schemes26 else 'none reported'
     v1_note = ('v1 signature files are present and verified.' if 'v1' in schemes26 else
                'v1 signature files are present but v1 is not required/verified on Android 8+.')
+    native_first = next(iter(native_reports.values())) if native_reports else {}
+    native_strings = native_first.get('strings', [])
+    native_summary = patch.get('native_patch', [])
+    native_entry = native_verify.get('entries', [{}])[0] if native_verify.get('entries') else {}
+    key_examples = [
+        'HUD watermark client name `gatyo` → `Spiral` (the `v… · b190` version/build '
+        'format strings are untouched)',
+        '`Gatyo | Minecraft 1.21.111 (…)` → `Spiral | Minecraft 1.21.111 (…)` (ClickGUI window title)',
+        '`Welcome to Gatyo` / `Bienvenido a Gatyo` → `Welcome to Spiral` / `Bienvenido a Spiral`',
+        '`GATYO` → `SPIRAL`; welcome-screen intro paragraphs → `Spiral is a client …`; '
+        'welcome chat banners `§l§d[Gatyo]§r …` → `§l§d[Spiral]§r …`',
+    ]
 
     md = []
     A = md.append
-    A('# Spiral display-name patch — verification')
+    A('# Spiral rebrand (launcher + in-game) — verification')
     A('')
     A(f'Generated {datetime.now(timezone.utc).isoformat()} · workflow run [{args.run_url}]({args.run_url}).')
     A('')
@@ -81,6 +97,7 @@ def main():
     A(f'- Size: {signed_size:,} bytes ({signed_size / 1024 / 1024:.2f} MiB)')
     A(f'- Original asset SHA-256: `{patch["source_sha256"]}` (matched before patching)')
     A(f'- Label: **{expected}** (was {before_values})')
+    A(f'- In-game visible branding: **{len(native_strings)}** strings renamed to `{expected}` too.')
     A('')
     A('## What changed')
     A('')
@@ -91,29 +108,71 @@ def main():
     A(f'- `resources.arsc` global string pool: **{len(patch["resources_arsc_replacements"])}** '
       'exact Gatyo/Gato values found, so it was left byte-identical.')
     A(f'- Scanned `{patch["scanned_xml_entries"]}` binary/plain XML entries for exact label strings.')
+    for name in native_reports:
+        s = next((x for x in native_summary if x['name'] == name), {})
+        A(f'- `{name}`: {s.get("strings_redirected", "?")} visible branding strings '
+          f'renamed, {s.get("code_references_redirected", "?")} ADRP+ADD references and '
+          f'{s.get("pointers_redirected", "?")} `.data.rel.ro` pointers redirected into a new '
+          f'read-only ELF segment at `{hex(s.get("new_segment_vaddr", 0))}` '
+          f'({s.get("appended_pages", "?")} appended 4 KiB pages).')
     A(f'- Old signature files removed: `{", ".join(patch["removed_signature_files"])}`.')
     A(f'- APK was `zipalign -p 4`-ed and re-signed with a fresh `CN=Spiral` key. '
       f'`apksigner` verified **{scheme_summary}** for the declared minSdk 26. {v1_note}')
+    A('')
+    A('### In-game visible strings')
+    A('')
+    A('The HUD watermark, ClickGUI window title and welcome/intro text are drawn by the '
+      'injected `libReverseSigma.so` (the APK also hides a byte-identical copy at '
+      '`assets/assets/icu/demo.dat`). Both copies were patched identically. Examples:')
+    A('')
+    for x in key_examples:
+        A(f'- {x}')
+    A('')
+    A(f'`Spiral` is one byte longer than `Gatyo`, so strings could not be overwritten in place '
+      f'without overflowing into the next string. Each selected string was copied into its own '
+      f'new page in an appended read-only `PT_LOAD` segment; every code reference was redirected '
+      f'by rewriting only the `ADD` immediate to `ADD xD, xN, #k, LSL #12` (the `ADRP` is left '
+      f'intact, so all other strings on that page keep working), and every absolute 64-bit '
+      f'pointer in `.data.rel.ro` was repointed. The old bytes were scrubbed with same-length '
+      f'text. The ELF was validated with `readelf` and an independent Capstone/pyelftools scan: '
+      f'**{native_entry.get("code_refs_to_new_strings", "?")}** code references and '
+      f'**{native_entry.get("pointers_to_new_strings", "?")}** pointers reach the new strings, '
+      f'and **{native_entry.get("code_refs_to_old_strings", "?")}** code references / '
+      f'**{native_entry.get("pointers_to_old_strings", "?")}** pointers still target old ones.')
+    A('')
+    A('<details><summary>All renamed display strings</summary>')
+    A('')
+    A('| Before | After |')
+    A('| --- | --- |')
+    for it in native_strings:
+        before = it['old'].replace('|', '\\|').replace('\n', ' / ')
+        after = it['new'].replace('|', '\\|').replace('\n', ' / ')
+        A(f'| `{before}` | `{after}` |')
+    A('')
+    A('</details>')
     A('')
     A('## What did NOT change')
     A('')
     A(f'- **{counts["unchanged_non_signature"]:,} non-signature ZIP entries are byte-identical** '
       'to the original by CRC, uncompressed size, compression method and ZIP metadata.')
     A(f'- All {counts["patched_verified"]} intentionally patched entries were verified by CRC/size.')
-    A('- DEX files, native libraries (`libminecraftpe.so`, `libReverseSigma.so`, the hidden '
-      '`assets/assets/icu/demo.dat` duplicate, `libmaesdk.so`, …), all 32,907 assets, `res/`, '
+    A('- DEX files, `libminecraftpe.so`, `libmaesdk.so`, all other native libraries, `res/`, '
       'resource IDs, package name and version are untouched.')
     A(f'- Package `{verify["manifest"]["package"]}`, versionName '
       f'`{verify["manifest"]["versionName"]}`, versionCode `{verify["manifest"]["versionCode"]}` unchanged.')
-    A('- Internal Java class names (`GatyoVideo`, …) and native strings (`Welcome to Gatyo`, '
-      'Dobby hooks, `clickgui`, `nukkit`) were intentionally **not** rewritten: doing so would '
-      'require rebuilding DEX/ELF structures and could break the client. Only the visible '
-      'launcher/app label changed.')
+    A('- Deliberately preserved inside the native library: Java class names (`GatyoVideo`, …), '
+      'C++ symbols, config keys and filenames (`/gatyo`, `Gatyo.json`, `gatyo_install_id`), '
+      'filesystem paths and folder hints, telemetry tags, ImGui window IDs (`###GatyoMain`), '
+      'and third-party `GatoClient` comparison descriptions in module tooltips. These are not '
+      'the app’s own branding; rewriting them would change behaviour or mislead about real '
+      'paths. Internal identifiers were never broadly replaced.')
     A('- The APK was never executed, installed, decompiled to source, or repackaged with apktool.')
     A('')
     A('## Verification results')
     A('')
     A(f'- Structural verifier: **{verify["status"]}**, errors: `{verify["errors"]}`')
+    A(f'- In-game native-string verifier: **{native_verify["status"]}**, '
+      f'errors: `{native_verify["errors"]}`')
     A(f'- AndroidManifest parse: {verify["manifest"]["events"]} events, labels '
       f'`{verify["manifest"]["labels"]}`')
     A(f'- New signature files: `{", ".join(counts["new_signature_files"])}`')
@@ -152,6 +211,11 @@ def main():
       'corruption. Keep using a throwaway profile — the APK still contains the original '
       'native hooking client.')
     A('')
+    A('The library was validated statically (`readelf`, pyelftools, Capstone, `unzip -t`, '
+      '`apksigner`, `aapt2`); the APK was **not** launched on a device here. If your device '
+      'rejects the appended ELF segment, the untouched original release remains available '
+      'at `Gatyobase`.')
+    A('')
     text = '\n'.join(md) + '\n'
     open(args.out, 'w', encoding='utf-8').write(text)
 
@@ -161,7 +225,8 @@ def main():
     block = (f'{marker}\n\n'
              f'- [Verification report](Spiral-rename-verification.md)\n'
              f'- [Download the re-signed Spiral APK]({args.release_url})\n'
-             f'- Visible label changed from `Gatyo` to `Spiral`; all code/assets are byte-identical.\n')
+             f'- Launcher label and visible in-game branding changed from `Gatyo`/`gato` to '
+             f'`Spiral`; all other entries are byte-identical.\n')
     if marker in readme:
         readme = re.sub(re.escape(marker) + r'.*?(?=\n## |\Z)', block.rstrip() + '\n',
                         readme, flags=re.S)

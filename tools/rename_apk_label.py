@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
-"""Surgically change the visible launcher/app label Gatyo -> Spiral.
+"""Surgically rebrand Gatyo -> Spiral in an APK.
 
-Read-only with respect to code: only exact display-label strings inside binary
-Android XML / the global resources.arsc string pool are rebuilt. DEX files,
-native libraries, assets, resource IDs and certificates are left alone. The
-output is an *unsigned* APK; the CI workflow zipaligns and re-signs it.
+Two surgical, non-apktool patches:
 
-No apktool/full resource rebuild: every other ZIP entry is copied with its
-original CRC, uncompressed size, compression method and metadata.
+  * exact display-label strings inside binary Android XML / resources.arsc
+    (launcher + app label);
+  * the visible in-game branding strings inside the injected AArch64 client
+    library ``libReverseSigma.so`` and its byte-identical hidden asset copy
+    ``assets/assets/icu/demo.dat`` (see patch_elf_strings.py).
+
+Everything else — DEX files, other native libs, resources, resource IDs,
+package name, version, config keys, Java/C++ identifiers and third-party
+``GatoClient`` description text — is left alone. The output is an *unsigned*
+APK; the CI workflow zipaligns and re-signs it.
+
+Every other ZIP entry is copied with its original CRC, uncompressed size,
+compression method and metadata.
 """
 import argparse
 import hashlib
@@ -24,6 +32,8 @@ from analyze_apk import _len8, _len16, parse_axml  # noqa: E402
 
 DEFAULT_REPLACEMENTS = {'gatyo': 'Spiral', 'gato': 'Spiral'}
 SIG_RE = re.compile(r'^META-INF/(MANIFEST\.MF|[^/]+\.(?:SF|RSA|DSA|EC))$', re.I)
+NATIVE_ENTRIES = ('lib/arm64-v8a/libReverseSigma.so',
+                  'assets/assets/icu/demo.dat')
 
 
 def sha256_file(path):
@@ -243,6 +253,10 @@ def main():
     ap.add_argument('--report', required=True)
     ap.add_argument('--expected-sha256')
     ap.add_argument('--to', default='Spiral')
+    ap.add_argument('--native-report',
+                    help='write the full native ELF patch report as JSON')
+    ap.add_argument('--no-native', action='store_true',
+                    help='skip in-game native string patching (label only)')
     args = ap.parse_args()
 
     replacements = {k: args.to for k in DEFAULT_REPLACEMENTS}
@@ -289,6 +303,45 @@ def main():
     labels_before, labels_after = find_labels(ev0), find_labels(ev1)
     if not any(v == args.to for v in labels_after['application']):
         raise SystemExit(f'application label not patched: {labels_after}')
+
+    # 1b. Patch visible in-game branding in the injected AArch64 library and
+    #     its byte-identical hidden asset copy. Both MUST be patched together.
+    native_reports = {}
+    native_summary = []
+    if not args.no_native:
+        from patch_elf_strings import patch_elf, verify as verify_elf
+        missing = [n for n in NATIVE_ENTRIES if n not in by_name]
+        if missing:
+            raise SystemExit(f'missing native entries: {missing}')
+        raws = {n: zin.read(n) for n in NATIVE_ENTRIES}
+        if raws[NATIVE_ENTRIES[0]] != raws[NATIVE_ENTRIES[1]]:
+            raise SystemExit('native library and hidden asset copy differ; refusing')
+        for n in NATIVE_ENTRIES:
+            new_blob, rep = patch_elf(raws[n], label=n)
+            errs = verify_elf(new_blob, rep)
+            if errs:
+                raise SystemExit(f'native patch verification failed for {n}: {errs}')
+            patched[n] = (new_blob, [])
+            native_reports[n] = rep
+            native_summary.append({
+                'name': n,
+                'original_size': rep['original_size'],
+                'patched_size': rep['patched_size'],
+                'original_sha256': rep['original_sha256'],
+                'patched_sha256': rep['patched_sha256'],
+                'strings_redirected': rep['strings_redirected'],
+                'code_references_redirected': rep['code_references_redirected'],
+                'pointers_redirected': rep['pointers_redirected'],
+                'appended_pages': rep['appended_pages'],
+                'new_segment_vaddr': rep['base_vaddr'],
+            })
+        # Sanity: both copies must produce identical patched bytes.
+        if patched[NATIVE_ENTRIES[0]][0] != patched[NATIVE_ENTRIES[1]][0]:
+            raise SystemExit('patched native copies differ unexpectedly')
+    if args.native_report:
+        with open(args.native_report, 'w', encoding='utf-8') as f:
+            json.dump(native_reports, f, indent=2)
+            f.write('\n')
 
     # 2. Rebuild ZIP: copy everything else byte-for-byte (by CRC/size/metadata).
     removed_sigs = [n for n in by_name if is_signature(n)]
@@ -361,6 +414,7 @@ def main():
         'manifest_package': next((e['attrs'].get('package') for e in ev1 if e['tag'] == 'manifest'), None),
         'manifest_versionName': next((e['attrs'].get('android:versionName') for e in ev1 if e['tag'] == 'manifest'), None),
         'manifest_versionCode': next((e['attrs'].get('android:versionCode') for e in ev1 if e['tag'] == 'manifest'), None),
+        'native_patch': native_summary,
         'changed_entries': changed_entries,
         'removed_signature_files': removed_sigs,
         'entry_counts': {
@@ -370,7 +424,11 @@ def main():
             'changed': len(changed_entries),
             'removed_signatures': len(removed_sigs),
         },
-        'note': 'Only exact display-label strings were rebuilt; DEX, native libs, assets and resource IDs are untouched. Output is unsigned.',
+        'note': ('Only the AXML display-label strings and the selected visible '
+                 'in-game branding strings in libReverseSigma.so / demo.dat were '
+                 'changed; DEX, all other native libs, assets, resource IDs, '
+                 'package/version and internal identifiers are untouched. '
+                 'Output is unsigned.'),
     }
     with open(args.report, 'w', encoding='utf-8') as f:
         json.dump(report, f, indent=2)
@@ -384,6 +442,7 @@ def main():
         'changed_entries': [c['name'] for c in changed_entries],
         'unchanged_entries': unchanged,
         'removed_signatures': removed_sigs,
+        'native_patch': native_summary,
     }, indent=2))
 
 
