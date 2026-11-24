@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gatux Client 0.2.0 — Web Port</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="world" aria-hidden="true"></canvas>
+    <div id="world-vignette" aria-hidden="true"></div>
+
+    <div id="hotbar" aria-hidden="true"></div>
+    <div id="crosshair" aria-hidden="true"><i></i><i></i></div>
+
+    <!-- HUD modules are drawn here (always visible when enabled). -->
+    <div id="hud-layer"></div>
+    <div id="backdrop" aria-hidden="true"></div>
+    <!-- ClickGUI category windows live here. -->
+    <div id="gui-layer"></div>
+    <div id="desc-tooltip" role="tooltip"></div>
+
+    <div id="topbar">
+      <span class="brand">Gatux <b>0.2.0</b></span>
+      <span class="sep">/</span>
+      <span class="muted" id="status-text">web port · clickgui + hud</span>
+    </div>
+
+    <div id="toolbar">
+      <button id="btn-menu" title="Right Shift / Insert">MENÚ <kbd>RShift</kbd></button>
+      <button id="btn-config" title="Ver config.json">CONFIG</button>
+      <button id="btn-export" title="Descargar config.json">EXPORTAR</button>
+      <button id="btn-import" title="Cargar config.json">IMPORTAR</button>
+      <button id="btn-reset" title="Volver a los valores por defecto">RESET</button>
+      <input id="file-import" type="file" accept="application/json,.json" hidden />
+    </div>
+
+    <div id="help">
+      <span><b>Right Shift</b> / <b>Insert</b> abre el menú · <b>Esc</b> lo cierra</span>
+      <span>Clic izq. módulo = activar · Clic der. = ajustes · Arrastra cabeceras y HUD</span>
+      <span><b>T</b> abre el chat · WASD / clics alimentan Keystrokes y CPS</span>
+    </div>
+
+    <div id="chat" hidden><span class="chat-prefix">&gt;</span><input id="chat-input" autocomplete="off" spellcheck="false" placeholder="escribe en el chat… (Esc para cerrar)" /></div>
+    <div id="config-panel" hidden>
+      <div class="config-head"><span>config.json</span><button id="btn-config-close">✕</button></div>
+      <pre id="config-json"></pre>
+    </div>
+    <div id="toast" role="status"></div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
