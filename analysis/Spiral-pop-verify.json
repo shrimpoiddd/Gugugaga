@@ -13,7 +13,9 @@
           "new_present": true,
           "old_absent": true
         }
-      }
+      },
+      "antiBot_default": 0,
+      "antiBot_file_offset": 5545524
     },
     "assets/assets/icu/demo.dat": {
       "size": 6938624,
@@ -26,10 +28,14 @@
           "new_present": true,
           "old_absent": true
         }
-      }
+      },
+      "antiBot_default": 0,
+      "antiBot_file_offset": 5545524
     }
   },
   "preloaded_pop_messages": 10,
   "preloaded_death_messages": 6,
-  "note": "Static verification only; the in-game message list is config-driven and loaded from config.json at runtime."
+  "color_codes": "removed (plain text messages)",
+  "targeting_fix": "antiBot default OFF in both native copies + config override",
+  "note": "Static verification only; the in-game message list is config-driven and loaded from config.json at runtime. A multiplayer device test is still required to confirm real-player targeting."
 }

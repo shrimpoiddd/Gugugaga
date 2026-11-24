@@ -1,11 +1,11 @@
 # Spiral rebrand (launcher + in-game) — verification
 
-Generated 2026-11-24T13:32:12.057369+00:00 · workflow run [https://github.com/shrimpoiddd/Gugugaga/actions/runs/45404074601](https://github.com/shrimpoiddd/Gugugaga/actions/runs/45404074601).
+Generated 2026-11-24T13:53:12.401375+00:00 · workflow run [https://github.com/shrimpoiddd/Gugugaga/actions/runs/45407812516](https://github.com/shrimpoiddd/Gugugaga/actions/runs/45407812516).
 
 ## Deliverable
 
 - **[Spiral-1.21.111-b190-nukkit-dev.apk](https://github.com/shrimpoiddd/Gugugaga/releases/tag/Spiral-rename)** — published as a GitHub release asset.
-- SHA-256: `492b5d99a0b28f3ce3f91d3c939e1a53edb9b44c13f2fe04cfb5237eaa10b364`
+- SHA-256: `dc79b8654bfcc4e24868914aca1263e540992fee8bd520362991c20b0b3c7727`
 - Size: 330,911,355 bytes (315.58 MiB)
 - Original asset SHA-256: `297a216bdc6a277d01aefab1f3d392cb9bef3f225fcea91799ec1a687414814a` (matched before patching)
 - Label: **Spiral** (was `Gatyo`)
@@ -75,9 +75,19 @@ The HUD watermark, ClickGUI window title and welcome/intro text are drawn by the
 The in-game `Pop messages` / `Death messages` module is a config-driven list that starts empty. The Spiral client now ships a preloaded message set so the module **already has its messages** instead of showing an empty list:
 
 - `10` pop messages and `6` death messages, preloaded as defaults in the client and shipped as `config/spiral-pop-messages.json` plus a paste/import preset (`config/Spiral-pop-messages.config.json`).
-- Placeholders: `!player!`, `!pops!`, `!totem!`, `!clientname!`; `$` is the color-code marker.
-- Built-in default rewritten in both native copies: `@!player! just popped !pops! !totem!` → `$c[Spiral] !player!: !pops! !totem!` (in-place, length-preserving, offset `0x6b268`).
-- Built-in default rewritten in both native copies: `@!player! just died after popping !pops! !totem!` → `$c[Spiral] !player! died after !pops! !totem!` (in-place, length-preserving, offset `0x4d977`).
+- Placeholders: `!player!`, `!pops!`, `!totem!`, `!clientname!`. **Plain text** — all `$`/`§` color codes were removed because they did not render reliably in server chat.
+- Built-in default rewritten in both native copies: `@!player! just popped !pops! !totem!` → `[Spiral] !player!: !pops! !totem!` (in-place, length-preserving, offset `0x6b268`).
+- Built-in default rewritten in both native copies: `@!player! just died after popping !pops! !totem!` → `[Spiral] !player! died after !pops! !totem!` (in-place, length-preserving, offset `0x4d977`).
+
+### Fix: real multiplayer players not targetable
+
+Symptom: auras/target selection worked on the local **FakePlayer** test dummy but not on real players in multiplayer. The client ships an `antiBot` setting ("Detects fake server players and ignores them in the list, the ESP and the aura") that defaults to **ON**; on Nukkit/Geyser/proxy servers real players are commonly misclassified, so they get filtered out of the player list and the auras.
+
+- Flipped the compiled `antiBot` default **1 → 0** (one byte, in place) in both native copies (lib/arm64-v8a/libReverseSigma.so, assets/assets/icu/demo.dat).
+- Shipped `config/Spiral-targeting-fix.config.json` and `antiBot:false` in the pop-message preset for installs that already have a `config.json`.
+- Users who previously flagged players as bots should also clear those markings in the client Bots panel (bot markings are persisted).
+
+> Static fix only: the APK is not run here. A multiplayer device test is still required to confirm real-player targeting.
 
 ## What did NOT change
 
@@ -92,7 +102,8 @@ The in-game `Pop messages` / `Death messages` module is a config-driven list tha
 
 - Structural verifier: **OK**, errors: `[]`
 - In-game native-string verifier: **OK**, errors: `[]`
-- Preloaded pop-message verifier: **OK**, errors: `[]` (10 pop + 6 death messages, new defaults present in both native copies).
+- Preloaded pop-message verifier: **OK**, errors: `[]` (10 pop + 6 death messages, color codes removed (plain text messages); new defaults present in both native copies).
+- Targeting fix verified: `antiBot default OFF in both native copies + config override` (antiBot default OFF in both native copies).
 - AndroidManifest parse: 125 events, labels `[['application', 'Spiral'], ['activity', 'Spiral']]`
 - New signature files: `META-INF/MANIFEST.MF, META-INF/SPIRAL.RSA, META-INF/SPIRAL.SF`
 - Signature schemes verified for minSdk 26: `['v2', 'v3']`.
@@ -115,14 +126,14 @@ Verified using v4 scheme (APK Signature Scheme v4): false
 Verified for SourceStamp: false
 Number of signers: 1
 V3.0 Signer: certificate DN: CN=Spiral, O=Spiral, C=US
-V3.0 Signer: certificate SHA-256 digest: 4aefcaa69057efcd7fba5749bcd8c3b1fe5ebef48403f43a433e881c3c8a2502
-V3.0 Signer: certificate SHA-1 digest: 3ad57aa76e009382386918ac139705f11df23082
-V3.0 Signer: certificate MD5 digest: 52a4caa768a0ad0dc9d27b657bbc83a0
+V3.0 Signer: certificate SHA-256 digest: 3b10e0f6a2b91d7909a71e87bcbbbd93c95444ef231ba48a84ec057fd08ffa90
+V3.0 Signer: certificate SHA-1 digest: 76269f7ae8dfa9ec79f3f26bd1c6debed2f94523
+V3.0 Signer: certificate MD5 digest: 2070ff15345b3e9fd172a41edb682c44
 V3.0 Signer: key algorithm: RSA
 V3.0 Signer: key size (bits): 2048
-V3.0 Signer: public key SHA-256 digest: d03d6aa7049454e24de970984115710526bc3eb677feef33d808fd0354f7faa5
-V3.0 Signer: public key SHA-1 digest: 1c2f9f94f83ffbf94a96c93d7acee621bc9d7022
-V3.0 Signer: public key MD5 digest: 4dabafba7c31649ba8de1a6e8699e31f
+V3.0 Signer: public key SHA-256 digest: 41a2f90f2658e490305b17a0a7e60ed10f536dc15f009e66f9c817ff51b06cac
+V3.0 Signer: public key SHA-1 digest: e9817504fd7765637aa5ef6de7b7b0a1046657bf
+V3.0 Signer: public key MD5 digest: bb28739394327cc9eadee50c2c809101
 ```
 
 ### `apksigner verify --min-sdk-version 21`
@@ -142,14 +153,14 @@ Verified using v4 scheme (APK Signature Scheme v4): false
 Verified for SourceStamp: false
 Number of signers: 1
 V3.0 Signer: certificate DN: CN=Spiral, O=Spiral, C=US
-V3.0 Signer: certificate SHA-256 digest: 4aefcaa69057efcd7fba5749bcd8c3b1fe5ebef48403f43a433e881c3c8a2502
-V3.0 Signer: certificate SHA-1 digest: 3ad57aa76e009382386918ac139705f11df23082
-V3.0 Signer: certificate MD5 digest: 52a4caa768a0ad0dc9d27b657bbc83a0
+V3.0 Signer: certificate SHA-256 digest: 3b10e0f6a2b91d7909a71e87bcbbbd93c95444ef231ba48a84ec057fd08ffa90
+V3.0 Signer: certificate SHA-1 digest: 76269f7ae8dfa9ec79f3f26bd1c6debed2f94523
+V3.0 Signer: certificate MD5 digest: 2070ff15345b3e9fd172a41edb682c44
 V3.0 Signer: key algorithm: RSA
 V3.0 Signer: key size (bits): 2048
-V3.0 Signer: public key SHA-256 digest: d03d6aa7049454e24de970984115710526bc3eb677feef33d808fd0354f7faa5
-V3.0 Signer: public key SHA-1 digest: 1c2f9f94f83ffbf94a96c93d7acee621bc9d7022
-V3.0 Signer: public key MD5 digest: 4dabafba7c31649ba8de1a6e8699e31f
+V3.0 Signer: public key SHA-256 digest: 41a2f90f2658e490305b17a0a7e60ed10f536dc15f009e66f9c817ff51b06cac
+V3.0 Signer: public key SHA-1 digest: e9817504fd7765637aa5ef6de7b7b0a1046657bf
+V3.0 Signer: public key MD5 digest: bb28739394327cc9eadee50c2c809101
 WARNING: META-INF/androidx.savedstate_savedstate.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
 WARNING: META-INF/androidx.browser_browser.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
 WARNING: META-INF/androidx.emoji2_emoji2.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
