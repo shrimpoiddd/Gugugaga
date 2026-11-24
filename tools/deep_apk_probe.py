@@ -235,7 +235,7 @@ def main():
     A('')
     for k in ('nukkit', 'gatyo', 'gatux', 'reversesigma', 'sigma', 'maesdk',
               'modscraft', 'mcpepatch', 'dobby', 'and64inlinehook', 'xhook', 'frida', 'b190'):
-        files = global_hits.get(k, {})
+        files = global_hits.get(k) or collections.Counter()
         A(f'- **`{k}`**: {sum(files.values())} occurrences in {len(files)} files → ' +
           (', '.join(f'`{f}` ({c})' for f, c in files.most_common(8)) or 'not found'))
     A('')
