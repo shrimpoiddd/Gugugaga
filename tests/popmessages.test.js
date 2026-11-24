@@ -22,10 +22,11 @@ test('the message lists are rewritten, non-empty and Spiral-branded', () => {
   assert.ok(DEATH_MESSAGES.every((m) => m.includes('[Spiral]')));
   // Not the old single built-in template anymore.
   assert.ok(!POP_MESSAGES.includes('@!player! just popped !pops! !totem!'));
-  // Every message uses the client's documented placeholders / color marker.
+  // Every message uses the client's placeholders and is PLAIN TEXT (no color codes).
   for (const m of [...POP_MESSAGES, ...DEATH_MESSAGES]) {
     assert.ok(m.includes('!player!'), `missing player placeholder: ${m}`);
-    assert.ok(m.startsWith('$'), `missing color marker: ${m}`);
+    assert.ok(!m.includes('$') && !m.includes('\u00a7'), `color code must be removed: ${m}`);
+    assert.ok(m.startsWith('[Spiral] '), `missing plain [Spiral] prefix: ${m}`);
   }
 });
 
@@ -63,10 +64,10 @@ test('preloaded lists persist in config.json and round-trip', () => {
   assert.deepEqual(getSetting(findModule(bad, 'sendpopmessages'), 'popMessages').value, POP_MESSAGES);
 });
 
-test('placeholders resolve like the in-game sanitizer', () => {
-  const r = renderMessage('$c[Spiral] $f!player! just popped !pops! !totem!', { player: 'Notch', pops: 2 });
-  assert.ok(r.startsWith('\u00a7c[Spiral] \u00a7f'), '$ converted to section sign');
-  assert.ok(r.includes('Notch just popped 2 totems'));
+test('placeholders resolve like the in-game sanitizer (plain text)', () => {
+  const r = renderMessage('[Spiral] !player! just popped !pops! !totem! L', { player: 'Notch', pops: 2 });
+  assert.equal(r, '[Spiral] Notch just popped 2 totems L');
+  assert.ok(!r.includes('\u00a7') && !r.includes('$'), 'no color codes leak into the rendered message');
   const one = renderMessage('!player! popped !pops! !totem! by !clientname!', { player: 'Alex', pops: 1 });
   assert.equal(one, 'Alex popped 1 totem by Spiral');
 });

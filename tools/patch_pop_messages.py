@@ -22,7 +22,8 @@ program/section headers, every ADRP+ADD reference, every pointer, and every
 other byte stay untouched. No rebuild of the ELF is needed.
 
 Placeholders mirror the in-game help text: !player!, !pops!, !totem!,
-!clientname!, and $ as the Minecraft color-code marker.
+!clientname!. The rewritten messages are plain text: color codes were removed
+because they did not render reliably in server chat.
 """
 import argparse
 import hashlib
@@ -35,12 +36,12 @@ REPLACEMENTS = [
     {
         'key': 'popMessages built-in default',
         'old': b'@!player! just popped !pops! !totem!',                 # 36 bytes
-        'new': b'$c[Spiral] !player!: !pops! !totem!',                    # 35 bytes
+        'new': b'[Spiral] !player!: !pops! !totem!',                     # 33 bytes (plain text, no color codes)
     },
     {
         'key': 'popDeathMessages built-in default',
         'old': b'@!player! just died after popping !pops! !totem!',      # 48 bytes
-        'new': b'$c[Spiral] !player! died after !pops! !totem!',         # 45 bytes
+        'new': b'[Spiral] !player! died after !pops! !totem!',           # 43 bytes (plain text, no color codes)
     },
 ]
 

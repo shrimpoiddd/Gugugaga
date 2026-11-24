@@ -197,7 +197,7 @@ function frame(ts) {
     const random = !!getSetting(spm, 'popRandomMessage')?.value;
     const pick = pickMessage(list, Math.floor(Math.random() * Math.max(1, list.length)), random);
     const rendered = renderMessage(pick.message, { player: 'Notch', pops: 3 });
-    toast(rendered.replace(/\u00a7./g, '')); // DOM toast: strip Minecraft color codes
+    toast(rendered);
     markDirty();
   }
 

@@ -166,10 +166,32 @@ def main():
           f'`{pop.get("preloaded_death_messages", "?")}` death messages, preloaded as defaults '
           'in the client and shipped as `config/spiral-pop-messages.json` plus a paste/import '
           'preset (`config/Spiral-pop-messages.config.json`).')
-        A('- Placeholders: `!player!`, `!pops!`, `!totem!`, `!clientname!`; `$` is the color-code marker.')
+        A('- Placeholders: `!player!`, `!pops!`, `!totem!`, `!clientname!`. **Plain text** — all '
+          '`$`/`§` color codes were removed because they did not render reliably in server chat.')
         for a in pop.get('rewritten_defaults', []):
             A(f'- Built-in default rewritten in both native copies: `{a["before"]}` → `{a["after"]}` '
               f'(in-place, length-preserving, offset `{hex(a["offset"])}`).')
+        A('')
+    tfix = patch.get('targeting_fix', {})
+    if tfix.get('status') == 'OK':
+        A('### Fix: real multiplayer players not targetable')
+        A('')
+        A('Symptom: auras/target selection worked on the local **FakePlayer** test dummy but '
+          'not on real players in multiplayer. The client ships an `antiBot` setting '
+          '("Detects fake server players and ignores them in the list, the ESP and the aura") '
+          'that defaults to **ON**; on Nukkit/Geyser/proxy servers real players are commonly '
+          'misclassified, so they get filtered out of the player list and the auras.')
+        A('')
+        A(f'- Flipped the compiled `antiBot` default **{tfix.get("before")} → '
+          f'{tfix.get("after")}** (one byte, in place) in both native copies '
+          f'({", ".join(tfix.get("entries", []))}).')
+        A('- Shipped `config/Spiral-targeting-fix.config.json` and `antiBot:false` in the '
+          'pop-message preset for installs that already have a `config.json`.')
+        A('- Users who previously flagged players as bots should also clear those markings '
+          'in the client Bots panel (bot markings are persisted).')
+        A('')
+        A('> Static fix only: the APK is not run here. A multiplayer device test is still '
+          'required to confirm real-player targeting.')
         A('')
     A('## What did NOT change')
     A('')
@@ -198,7 +220,10 @@ def main():
           f'errors: `{pop_verify["errors"]}` '
           f'({pop_verify.get("preloaded_pop_messages", "?")} pop + '
           f'{pop_verify.get("preloaded_death_messages", "?")} death messages, '
+          f'color codes {pop_verify.get("color_codes", "removed")}; '
           'new defaults present in both native copies).')
+        A(f'- Targeting fix verified: `{pop_verify.get("targeting_fix", "?")}` '
+          '(antiBot default OFF in both native copies).')
     A(f'- AndroidManifest parse: {verify["manifest"]["events"]} events, labels '
       f'`{verify["manifest"]["labels"]}`')
     A(f'- New signature files: `{", ".join(counts["new_signature_files"])}`')

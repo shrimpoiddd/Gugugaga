@@ -28,8 +28,9 @@ Source of truth: [`config/spiral-pop-messages.json`](../config/spiral-pop-messag
 - **10 pop messages** — sent when an enemy pops a totem.
 - **6 death messages** — sent when an enemy dies after popping.
 
-All are Spiral-branded and use the placeholders the client documents in its own
-help text:
+All are Spiral-branded, **plain text** (all color codes were removed — the
+client's `$`/`§` markers did not render reliably in server chat) and use the
+placeholders the client documents in its own help text:
 
 | Placeholder | Becomes |
 | --- | --- |
@@ -37,9 +38,9 @@ help text:
 | `!pops!` | how many totems they have used |
 | `!totem!` | `totem` / `totems` (auto-pluralised from `!pops!`) |
 | `!clientname!` | `Spiral` |
-| `$` | Minecraft color-code marker (client turns it into `§`; e.g. `$c` red, `$f` white, `$7` grey) |
 
-Example: `$c[Spiral] $f!player! just popped !pops! !totem! $7L`.
+Example: `[Spiral] !player! just popped !pops! !totem! L` →
+`[Spiral] Notch just popped 3 totems L`.
 
 ## Load them into the in-game client (one step)
 
@@ -51,9 +52,10 @@ Use whichever matches how your client handles config:
   [`config/spiral-death-messages.txt`](../config/spiral-death-messages.txt)
   (one message per line). Then turn on *Send pop message* / *Send death message*.
 - **Import preset:** [`config/Spiral-pop-messages.config.json`](../config/Spiral-pop-messages.config.json)
-  contains `popMessages`, `popDeathMessages` and the `popSendPop`,
-  `popSendDeath`, `popRandomMessage` toggles. Drop those keys into the client's
-  `config.json` (or use its Profiles → Import) before launching.
+  contains `popMessages`, `popDeathMessages`, the `popSendPop`,
+  `popSendDeath`, `popRandomMessage` toggles, and the `antiBot:false` targeting
+  fix. Drop those keys into the client's `config.json` (or use its
+  Profiles → Import) before launching.
 - If the client writes its config to a `Gatyo`/`Spiral` folder on external
   storage, place the preset there as `config.json` on first install.
 
@@ -66,9 +68,11 @@ Use whichever matches how your client handles config:
 | `config/spiral-pop-messages.json` | canonical lists for the APK preset (source of truth) |
 | `config/spiral-pop-messages.txt` | pop messages, one per line (paste-ready) |
 | `config/spiral-death-messages.txt` | death messages, one per line (paste-ready) |
-| `config/Spiral-pop-messages.config.json` | importable config preset with toggles |
+| `config/Spiral-pop-messages.config.json` | importable config preset with toggles + `antiBot:false` fix |
+| `config/Spiral-targeting-fix.config.json` | targeting-fix preset (`antiBot:false`) |
 | `tools/patch_pop_messages.py` | in-place rewrite of the two built-in default templates |
-| `tools/verify_pop_messages.py` | static verifier: new defaults present in both native copies + preset in sync |
+| `tools/patch_targeting_defaults.py` | flip the `antiBot` compiled default OFF in both native copies |
+| `tools/verify_pop_messages.py` | static verifier: new defaults + targeting fix + preset sync |
 
 ## Verification / limits
 

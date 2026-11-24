@@ -6,14 +6,16 @@
 // the module already has messages the moment it is first opened: no typing or
 // "Add" taps required. They are still fully editable in the module.
 //
-// The placeholders/color convention is the one the in-game client documents in
-// its own "Pop messages" help string:
+// NOTE: color codes were intentionally removed — the client's $ / section-sign
+// color markers didn't render reliably in server chat, so every message is
+// plain text with just the [Spiral] prefix.
+//
+// The placeholders are the ones the in-game client documents in its own
+// "Pop messages" help string:
 //   !player!      -> the player who popped
 //   !pops!        -> how many totems they have used
 //   !totem!       -> "totem" or "totems" (pluralised automatically)
 //   !clientname!  -> the client name ("Spiral")
-//   $             -> Minecraft color code marker (converted to the section
-//                    sign by the client; e.g. $c = red, $f = white, $7 = grey)
 //
 // The same list is mirrored to config/spiral-pop-messages.json (kept in sync by
 // tests/popmessages.test.js) so it can be imported / pasted into the in-game APK.
@@ -22,26 +24,26 @@ export const CLIENT_NAME = 'Spiral';
 
 // Sent when an enemy pops a totem (module setting: popMessages).
 export const POP_MESSAGES = [
-  '$c[Spiral] $f!player! just popped !pops! !totem! $7L',
-  '$c[Spiral] $f!player! is burning through !totem! like crazy',
-  "$c[Spiral] $fpopped again, !player!? that's !pops! !totem! now",
-  '$c[Spiral] $f!player! $7-> $f!pops! !totem! popped, keep trying',
-  '$c[Spiral] $f!player! got saved by !pops! !totem!, cute',
-  '$c[Spiral] $fone more !totem! down, !player! $7(!pops! total)',
-  '$c[Spiral] $f!clientname! $7| $f!player! popped !pops! !totem!',
-  "$c[Spiral] $f!player! can't stop popping, !pops! !totem! gone",
-  '$c[Spiral] $f!player! $7rerouting... $f!pops! !totem! and dropping',
-  '$c[Spiral] $f!player! $7has $f!pops! !totem! $7left, maybe',
+  '[Spiral] !player! just popped !pops! !totem! L',
+  '[Spiral] !player! is burning through !totem! like crazy',
+  "[Spiral] popped again, !player!? that's !pops! !totem! now",
+  '[Spiral] !player! -> !pops! !totem! popped, keep trying',
+  '[Spiral] !player! got saved by !pops! !totem!, cute',
+  '[Spiral] one more !totem! down, !player! (!pops! total)',
+  '[Spiral] !clientname! | !player! popped !pops! !totem!',
+  "[Spiral] !player! can't stop popping, !pops! !totem! gone",
+  '[Spiral] !player! rerouting... !pops! !totem! and dropping',
+  '[Spiral] !player! has !pops! !totem! left, maybe',
 ];
 
 // Sent when an enemy dies after popping (module setting: popDeathMessages).
 export const DEATH_MESSAGES = [
-  '$c[Spiral] $f!player! died after popping !pops! !totem! $7L',
-  '$c[Spiral] $f!player! ran out of !totem! $7(!pops! popped)',
-  '$c[Spiral] $f!player! $7-> $frespawn, !pops! !totem! wasted',
-  '$c[Spiral] $f!player! popped !pops! !totem! and still lost, ouch',
-  '$c[Spiral] $f!clientname! $7| $f!player! is gone after !pops! !totem!',
-  '$c[Spiral] $f!player! $7finally ran dry: $f!pops! !totem!',
+  '[Spiral] !player! died after popping !pops! !totem! L',
+  '[Spiral] !player! ran out of !totem! (!pops! popped)',
+  '[Spiral] !player! -> respawn, !pops! !totem! wasted',
+  '[Spiral] !player! popped !pops! !totem! and still lost, ouch',
+  '[Spiral] !clientname! | !player! is gone after !pops! !totem!',
+  '[Spiral] !player! finally ran dry: !pops! !totem!',
 ];
 
 /** Splits a pasted/edited textarea value into a clean list of messages. */
@@ -60,14 +62,14 @@ export function joinMessageList(list) {
 
 /**
  * Resolves a message template exactly like the in-game sanitizer.
- * $ -> section sign, then the four placeholders. !totem! is pluralised from
- * the pop count (1 -> "totem", otherwise "totems").
+ * !totem! is pluralised from the pop count (1 -> "totem", otherwise "totems").
+ * No color-code substitution: the $ markers were removed because they didn't
+ * render reliably, so messages are plain text.
  */
 export function renderMessage(template, { player = 'Player', pops = 1, clientName = CLIENT_NAME } = {}) {
   const count = Number.isFinite(pops) ? Math.max(0, Math.trunc(pops)) : 0;
   const totemWord = count === 1 ? 'totem' : 'totems';
   return String(template)
-    .replace(/\$/g, '\u00a7')
     .replace(/!clientname!/g, clientName)
     .replace(/!player!/g, player)
     .replace(/!pops!/g, String(count))

@@ -1,6 +1,6 @@
-$c[Spiral] $f!player! died after popping !pops! !totem! $7L
-$c[Spiral] $f!player! ran out of !totem! $7(!pops! popped)
-$c[Spiral] $f!player! $7-> $frespawn, !pops! !totem! wasted
-$c[Spiral] $f!player! popped !pops! !totem! and still lost, ouch
-$c[Spiral] $f!clientname! $7| $f!player! is gone after !pops! !totem!
-$c[Spiral] $f!player! $7finally ran dry: $f!pops! !totem!
+[Spiral] !player! died after popping !pops! !totem! L
+[Spiral] !player! ran out of !totem! (!pops! popped)
+[Spiral] !player! -> respawn, !pops! !totem! wasted
+[Spiral] !player! popped !pops! !totem! and still lost, ouch
+[Spiral] !clientname! | !player! is gone after !pops! !totem!
+[Spiral] !player! finally ran dry: !pops! !totem!

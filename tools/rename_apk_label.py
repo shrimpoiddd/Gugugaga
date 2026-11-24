@@ -309,9 +309,13 @@ def main():
     native_reports = {}
     native_summary = []
     pop_reports = {}
+    target_reports = {}
     if not args.no_native:
         from patch_elf_strings import patch_elf, verify as verify_elf
         from patch_pop_messages import rewrite as rewrite_pop, verify as verify_pop
+        from patch_targeting_defaults import (
+            rewrite as rewrite_targeting, verify as verify_targeting,
+        )
         missing = [n for n in NATIVE_ENTRIES if n not in by_name]
         if missing:
             raise SystemExit(f'missing native entries: {missing}')
@@ -330,14 +334,23 @@ def main():
             perrs = verify_pop(new_blob, pre_pop, prep)
             if perrs:
                 raise SystemExit(f'pop message patch verification failed for {n}: {perrs}')
+            # Targeting fix: flip the antiBot compiled default 1 -> 0 so real
+            # multiplayer players are not ignored by the auras on proxy servers.
+            pre_target = new_blob
+            new_blob, trep = rewrite_targeting(pre_target)
+            terrs = verify_targeting(new_blob, pre_target, trep)
+            if terrs:
+                raise SystemExit(f'targeting patch verification failed for {n}: {terrs}')
             # Keep the ELF report consistent with the FINAL bytes: the in-place
-            # pop rewrite changes content (and therefore the SHA) but not size.
+            # rewrites change content (and therefore the SHA) but not size.
             # verify_apk_native_strings.py checks this SHA against the APK entry.
-            rep['patched_sha256'] = prep['output_sha256']
+            rep['patched_sha256'] = trep['output_sha256']
             rep['pop_defaults_rewritten'] = [a['after'] for a in prep['replacements']]
+            rep['antiBot_default_after'] = trep['after']
             patched[n] = (new_blob, [])
             native_reports[n] = rep
             pop_reports[n] = prep
+            target_reports[n] = trep
             native_summary.append({
                 'name': n,
                 'original_size': rep['original_size'],
@@ -350,6 +363,7 @@ def main():
                 'appended_pages': rep['appended_pages'],
                 'new_segment_vaddr': rep['base_vaddr'],
                 'pop_defaults_rewritten': [a['after'] for a in prep['replacements']],
+                'antiBot_default_after': trep['after'],
             })
         # Sanity: both copies must produce identical patched bytes.
         if patched[NATIVE_ENTRIES[0]][0] != patched[NATIVE_ENTRIES[1]][0]:
@@ -438,10 +452,24 @@ def main():
             'preloaded_death_messages': 6,
             'rewritten_defaults': (next(iter(pop_reports.values()))['replacements']
                                    if pop_reports else []),
+            'color_codes': 'removed (plain text)',
             'note': ('The two built-in pop/death message templates were rewritten '
-                     'to the new Spiral messages in place. The editable message '
-                     'LISTS are config-driven and are shipped as config/ presets '
-                     '(popMessages / popDeathMessages), preloaded in the client.'),
+                     'to the new Spiral messages in place (color codes removed). '
+                     'The editable message LISTS are config-driven and are shipped '
+                     'as config/ presets (popMessages / popDeathMessages), '
+                     'preloaded in the client.'),
+        },
+        'targeting_fix': {
+            'status': 'OK' if target_reports else 'skipped (label-only)',
+            'setting': 'antiBot',
+            'before': 1,
+            'after': 0,
+            'entries': [n for n in NATIVE_ENTRIES if n in target_reports],
+            'byte_changes': {n: t['file_offset'] for n, t in target_reports.items()},
+            'note': ('antiBot was ON by default and ignores players in the list, '
+                     'ESP and aura; on Nukkit/Geyser servers that hides real '
+                     'multiplayer players while the local FakePlayer still works. '
+                     'Flipped OFF in both native copies + config/ override.'),
         },
         'changed_entries': changed_entries,
         'removed_signature_files': removed_sigs,

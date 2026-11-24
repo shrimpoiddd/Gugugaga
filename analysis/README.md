@@ -64,3 +64,13 @@ for the message list, placeholders, and the one-step preset for the in-game APK.
 - Canonical lists: `config/spiral-pop-messages.json` (+ paste/import presets in `config/`)
 - Client module: `src/popMessages.js`, `src/modules.js` (`sendpopmessages`)
 - [Machine-readable pop verification](Spiral-pop-verify.json)
+
+## Fix: real multiplayer players not targetable
+
+`antiBot` was ON by default and ignores players "in the list, the ESP and the
+aura" — on Nukkit/Geyser servers that hides real players while the local
+FakePlayer works. Flipped OFF in both native ELF copies + config override.
+See [Spiral-targeting-fix.md](Spiral-targeting-fix.md).
+
+- Preset: `config/Spiral-targeting-fix.config.json`
+- Patch/verify: `tools/patch_targeting_defaults.py`, `tools/verify_pop_messages.py`

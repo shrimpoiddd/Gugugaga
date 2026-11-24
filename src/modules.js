@@ -129,7 +129,7 @@ export function createModules() {
     module({
       id: 'sendpopmessages',
       name: 'Send pop messages',
-      description: 'Mensajes Spiral ya cargados. Manda uno de la lista cuando un rival pope un totem o muera. Placeholders: !player!, !pops!, !totem!, !clientname!, $ = color.',
+      description: 'Mensajes Spiral ya cargados (texto plano, sin colores). Manda uno de la lista cuando un rival pope un totem o muera. Placeholders: !player!, !pops!, !totem!, !clientname!.',
       category: 'utility', canToggle: true, enabled: false,
       settings: [
         { id: 'popSendPop', label: 'Send pop message', type: 'bool', value: true },
