@@ -1,6 +1,6 @@
 # Static analysis — `Gatyo-1.21.111-b190-nukkit-dev.apk`
 
-Generated 2026-11-24T09:44:12.648231+00:00 · read-only analysis, the APK was never executed or installed.
+Generated 2026-11-24T09:49:17.800043+00:00 · read-only analysis, the APK was never executed or installed.
 
 ## 1. Identity & provenance
 
@@ -17,7 +17,7 @@ Generated 2026-11-24T09:44:12.648231+00:00 · read-only analysis, the APK was ne
 | md5_expected | `311d03c47784a546f87c3758d1e8b03e` |
 | md5_match | `True` |
 
-Interpretation of the filename: `Gatyo-1.21.111-b190-nukkit-dev.apk` → a **Minecraft Bedrock 1.21.111, build 190** client build, "nukkit" flavour, development build, named Gatyo.
+Interpretation of the filename: `Gatyo-1.21.111-b190-nukkit-dev.apk` → a **Minecraft Bedrock 1.21.111, build 190** client build, development build, named Gatyo. "nukkit" is a build label in the filename; see the deep-dive report for whether that string appears anywhere inside the APK.
 
 ## 2. APK container
 
@@ -281,6 +281,6 @@ sha256 Fingerprint=A7:25:AC:5A:CA:FC:03:29:FC:6A:CD:3C:C7:3F:D6:A0:95:CD:A4:31:6
 
 - This is a **static** analysis: hashes, ZIP structure, manifest, dex headers, native libs, assets, resources and signing metadata. Dynamic behaviour was not observed.
 - No code from the APK was executed, decompiled to source, or repackaged.
-- The APK is ~315 MiB, dominated by uncompressed/game payload entries (see largest entries).
+- The APK is ~315 MiB, dominated by the game native library (`libminecraftpe.so`, 267 MiB) plus ~451 MiB of uncompressed assets; see largest entries.
 - Full machine-readable results: [`gatyo-apk.json`](gatyo-apk.json).
 
