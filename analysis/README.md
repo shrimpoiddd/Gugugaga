@@ -34,3 +34,9 @@ Hash cross-check: the runner-computed MD5 and SHA-256 match the Drive metadata e
 **Scope:** hashes, structure, manifest, DEX string tables, native-library ELF headers and
 printable strings, assets/resources, signing metadata, bounded keyword sweep. The APK was
 never executed, installed, decompiled to Java/source, or repackaged.
+
+## Spiral display-name patch
+
+- [Verification report](Spiral-rename-verification.md)
+- [Download the re-signed Spiral APK](https://github.com/shrimpoiddd/Gugugaga/releases/tag/Spiral-rename)
+- Visible label changed from `Gatyo` to `Spiral`; all code/assets are byte-identical.
