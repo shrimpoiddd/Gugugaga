@@ -1,0 +1,385 @@
+#!/usr/bin/env python3
+"""Surgically change the visible launcher/app label Gatyo -> Spiral.
+
+Read-only with respect to code: only exact display-label strings inside binary
+Android XML / the global resources.arsc string pool are rebuilt. DEX files,
+native libraries, assets, resource IDs and certificates are left alone. The
+output is an *unsigned* APK; the CI workflow zipaligns and re-signs it.
+
+No apktool/full resource rebuild: every other ZIP entry is copied with its
+original CRC, uncompressed size, compression method and metadata.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import struct
+import sys
+import zipfile
+from datetime import datetime, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from analyze_apk import _len8, _len16, parse_axml  # noqa: E402
+
+DEFAULT_REPLACEMENTS = {'gatyo': 'Spiral', 'gato': 'Spiral'}
+SIG_RE = re.compile(r'^META-INF/(MANIFEST\.MF|[^/]+\.(?:SF|RSA|DSA|EC))$', re.I)
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def enc_len8(n):
+    """Encode a ResStringPool UTF-8 length (1 or 2 bytes)."""
+    if n > 0x7fff:
+        raise ValueError(f'UTF-8 length {n} too large')
+    if n > 0x7f:
+        return bytes([0x80 | (n >> 8), n & 0xff])
+    return bytes([n])
+
+
+def enc_len16(n):
+    """Encode a ResStringPool UTF-16 length (2 or 4 bytes)."""
+    if n > 0x7fffffff:
+        raise ValueError(f'UTF-16 length {n} too large')
+    if n > 0x7fff:
+        return struct.pack('<HH', 0x8000 | (n >> 16), n & 0xffff)
+    return struct.pack('<H', n)
+
+
+def decode_one(buf, p, utf8):
+    """Return (string, end_offset_exclusive) for one pool string at p."""
+    if utf8:
+        _, p2 = _len8(buf, p)
+        blen, p3 = _len8(buf, p2)
+        end = p3 + blen + 1  # + NUL
+        if end > len(buf):
+            raise ValueError('truncated UTF-8 string')
+        return buf[p3:p3 + blen].decode('utf-8', 'replace'), end
+    n, p2 = _len16(buf, p)
+    end = p2 + 2 * n + 2  # + UTF-16 NUL
+    if end > len(buf):
+        raise ValueError('truncated UTF-16 string')
+    return buf[p2:p2 + 2 * n].decode('utf-16le', 'replace'), end
+
+
+def encode_one(s, utf8):
+    if utf8:
+        b = s.encode('utf-8')
+        clen = len(s.encode('utf-16le')) // 2
+        return enc_len8(clen) + enc_len8(len(b)) + b + b'\x00'
+    b = s.encode('utf-16le')
+    return enc_len16(len(b) // 2) + b + b'\x00\x00'
+
+
+def pool_info(buf, off):
+    t, hs, sz = struct.unpack_from('<HHI', buf, off)
+    if t != 0x0001 or hs < 28:
+        return None
+    sc, stc, flags, strstart, stylesstart = struct.unpack_from('<IIIII', buf, off + 8)
+    offs = list(struct.unpack_from(f'<{sc}I', buf, off + hs)) if sc else []
+    style_offs = list(struct.unpack_from(f'<{stc}I', buf, off + hs + 4 * sc)) if stc else []
+    return dict(t=t, hs=hs, size=sz, sc=sc, stc=stc, flags=flags,
+                strstart=strstart, stylesstart=stylesstart, offs=offs,
+                style_offs=style_offs, off=off)
+
+
+def pool_strings(buf, pi):
+    """Decode all strings in a pool (used for assertions)."""
+    start = pi['off'] + pi['strstart']
+    end = pi['off'] + (pi['stylesstart'] or pi['size']) if pi['stc'] else pi['off'] + pi['size']
+    utf8 = bool(pi['flags'] & 0x100)
+    out = []
+    for o in pi['offs']:
+        s, _ = decode_one(buf[start:end], o, utf8)
+        out.append(s)
+    return out
+
+
+def patch_first_string_pool(blob, replacements):
+    """Rebuild the first string-pool chunk with exact string replacements.
+
+    Returns (new_blob, hits). `hits` is a list of {index,before,after}.
+    Raises rather than silently corrupting unsupported pools.
+    """
+    if len(blob) < 12:
+        return blob, []
+    root_type, root_hs, root_size = struct.unpack_from('<HHI', blob, 0)
+    if root_type == 0x0003 and root_hs == 8:       # RES_XML_TYPE (AXML)
+        pool_off = 8
+    elif root_type == 0x0002 and root_hs == 12:    # RES_TABLE_TYPE (resources.arsc)
+        pool_off = 12
+    else:
+        return blob, []
+    pi = pool_info(blob, pool_off)
+    if pi is None:
+        return blob, []
+    if pi['stc'] != 0:
+        # Style spans use character indices; changing string length would need
+        # span adjustment. Refuse instead of emitting a subtly broken pool.
+        if any(s.casefold() in replacements for s in pool_strings(blob, pi)):
+            raise ValueError('refusing to patch a string pool with style spans')
+        return blob, []
+    if pi['flags'] & 1:  # SORTED_FLAG
+        if any(s.casefold() in replacements for s in pool_strings(blob, pi)):
+            raise ValueError('refusing to patch a sorted string pool')
+        return blob, []
+
+    utf8 = bool(pi['flags'] & 0x100)
+    arr_end = pool_off + pi['hs'] + 4 * (pi['sc'] + pi['stc'])
+    data_start = pool_off + pi['strstart']
+    chunk_end = pool_off + pi['size']
+    if data_start < arr_end or chunk_end > len(blob):
+        raise ValueError('invalid string-pool geometry')
+    gap = blob[arr_end:data_start]
+    str_blob = blob[data_start:chunk_end]
+    if pi['stc']:
+        raise ValueError('unexpected style count')
+    style_blob = b''
+
+    new_data = bytearray()
+    new_offs = []
+    hits = []
+    old_strings = []
+    for i, o in enumerate(pi['offs']):
+        if o > len(str_blob):
+            raise ValueError(f'string offset {o} out of range')
+        s, dec_end = decode_one(str_blob, o, utf8)
+        old_strings.append(s)
+        raw = bytes(str_blob[o:dec_end])
+        if i + 1 < len(pi['offs']):
+            nxt = pi['offs'][i + 1]
+            if dec_end > nxt:
+                raise ValueError(f'string {i} overlaps next offset')
+            # Keep any zero padding between strings (normally none).
+            raw += bytes(str_blob[dec_end:nxt])
+        key = s.casefold()
+        if key in replacements:
+            new_s = replacements[key]
+            new_raw = encode_one(new_s, utf8)
+            hits.append({'index': i, 'before': s, 'after': new_s})
+        else:
+            new_raw = raw
+        new_offs.append(len(new_data))
+        new_data += new_raw
+    # Whole string-data area must be 4-byte aligned.
+    new_data += b'\x00' * ((-len(new_data)) % 4)
+
+    new_stylesstart = 0
+    new_pool_size = pi['strstart'] + len(new_data)
+    if new_pool_size % 4:
+        raise ValueError('new pool size not aligned')
+    header = (struct.pack('<HHI', 0x0001, pi['hs'], new_pool_size) +
+              struct.pack('<IIIII', pi['sc'], pi['stc'], pi['flags'],
+                          pi['strstart'], new_stylesstart))
+    offs_bytes = struct.pack(f'<{pi["sc"]}I', *new_offs) if pi['sc'] else b''
+    style_bytes = struct.pack(f'<{pi["stc"]}I', *pi['style_offs']) if pi['stc'] else b''
+    new_pool = header + offs_bytes + style_bytes + gap + bytes(new_data) + style_blob
+    if len(new_pool) != new_pool_size:
+        raise ValueError(f'built pool {len(new_pool)} != header {new_pool_size}')
+
+    delta = new_pool_size - pi['size']
+    new_root_size = root_size + delta
+    out = bytearray(blob[:pool_off] + new_pool + blob[chunk_end:])
+    struct.pack_into('<I', out, 4, new_root_size)
+    new_blob = bytes(out)
+
+    # Structural sanity: parser must still see the same number of events.
+    if root_type == 0x0003:
+        ev0, notes0 = parse_axml(blob)
+        ev1, notes1 = parse_axml(new_blob)
+        if notes1 or len(ev1) != len(ev0):
+            raise ValueError(f'patched AXML fails to parse: {notes1}, {len(ev1)} vs {len(ev0)}')
+        # All decoded strings except the replaced ones must be identical.
+        pi1 = pool_info(new_blob, pool_off)
+        after = pool_strings(new_blob, pi1)
+        replaced = {h['index'] for h in hits}
+        for i, (a, b) in enumerate(zip(old_strings, after)):
+            if i not in replaced and a != b:
+                raise ValueError(f'string {i} changed unexpectedly: {a!r} -> {b!r}')
+    return new_blob, hits
+
+
+def find_labels(events):
+    labels = {'application': [], 'activity': []}
+    for e in events:
+        if e.get('tag') in labels and 'android:label' in e.get('attrs', {}):
+            labels[e['tag']].append(e['attrs']['android:label'])
+    return labels
+
+
+def is_signature(name):
+    return bool(SIG_RE.match(name))
+
+
+def copy_zipinfo(info):
+    new = zipfile.ZipInfo(info.filename, info.date_time)
+    new.compress_type = info.compress_type
+    new.comment = info.comment
+    new.extra = b''                       # zipalign will re-add alignment extras
+    new.create_system = info.create_system
+    new.create_version = info.create_version
+    new.extract_version = info.extract_version
+    new.flag_bits = info.flag_bits & ~0x08   # we write sizes up-front, no data descriptor
+    new.volume = info.volume
+    new.internal_attr = info.internal_attr
+    new.external_attr = info.external_attr
+    if hasattr(info, '_compresslevel'):
+        new._compresslevel = info._compresslevel
+    return new
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('apk_in')
+    ap.add_argument('apk_out')
+    ap.add_argument('--report', required=True)
+    ap.add_argument('--expected-sha256')
+    ap.add_argument('--to', default='Spiral')
+    args = ap.parse_args()
+
+    replacements = {k: args.to for k in DEFAULT_REPLACEMENTS}
+    src_sha = sha256_file(args.apk_in)
+    if args.expected_sha256 and src_sha != args.expected_sha256.lower():
+        raise SystemExit(f'expected SHA-256 {args.expected_sha256}, got {src_sha}')
+
+    zin = zipfile.ZipFile(args.apk_in, 'r')
+    infos = zin.infolist()
+    by_name = {}
+    for i in infos:
+        if i.filename in by_name:
+            raise SystemExit(f'duplicate ZIP entry {i.filename!r}; refusing to guess')
+        by_name[i.filename] = i
+
+    # 1. Patch binary XML labels + the global resources.arsc pool.
+    patched = {}
+    xml_scanned = 0
+    arsc_hits = []
+    for i in infos:
+        n = i.filename
+        if n == 'AndroidManifest.xml' or (n.endswith('.xml') and n.startswith('res/')):
+            xml_scanned += 1
+            raw = zin.read(n)
+            if raw[:4] == b'\x03\x00\x08\x00' or raw[:4] == b'\x02\x00\x0c\x00':
+                new, hits = patch_first_string_pool(raw, replacements)
+                if hits:
+                    patched[n] = (new, hits)
+        elif n == 'resources.arsc':
+            raw = zin.read(n)
+            new, hits = patch_first_string_pool(raw, replacements)
+            arsc_hits = hits
+            if hits:
+                patched[n] = (new, hits)
+
+    if 'AndroidManifest.xml' not in patched:
+        raise SystemExit('no exact Gatyo/Gato label found in AndroidManifest.xml')
+    orig_manifest = zin.read('AndroidManifest.xml')
+    new_manifest = patched['AndroidManifest.xml'][0]
+    ev0, n0 = parse_axml(orig_manifest)
+    ev1, n1 = parse_axml(new_manifest)
+    if n0 or n1:
+        raise SystemExit(f'manifest parse notes: {n0} / {n1}')
+    labels_before, labels_after = find_labels(ev0), find_labels(ev1)
+    if not any(v == args.to for v in labels_after['application']):
+        raise SystemExit(f'application label not patched: {labels_after}')
+
+    # 2. Rebuild ZIP: copy everything else byte-for-byte (by CRC/size/metadata).
+    removed_sigs = [n for n in by_name if is_signature(n)]
+    tmp_out = args.apk_out + '.tmp'
+    with zipfile.ZipFile(tmp_out, 'w', allowZip64=False) as zout:
+        zout.comment = zin.comment
+        for i in infos:
+            n = i.filename
+            if is_signature(n):
+                continue
+            data = patched[n][0] if n in patched else zin.read(n)
+            zout.writestr(copy_zipinfo(i), data)
+    os.replace(tmp_out, args.apk_out)
+
+    zout = zipfile.ZipFile(args.apk_out, 'r')
+    out_by_name = {i.filename: i for i in zout.infolist()}
+    if len(out_by_name) != len(zout.infolist()):
+        raise SystemExit('duplicate entries in output ZIP')
+
+    changed_entries = []
+    unchanged = 0
+    for n, oi in by_name.items():
+        if is_signature(n):
+            continue
+        ni = out_by_name.get(n)
+        if ni is None:
+            raise SystemExit(f'entry vanished from output: {n}')
+        if n in patched:
+            raw, hits = patched[n]
+            changed_entries.append({
+                'name': n,
+                'old_size': oi.file_size,
+                'new_size': ni.file_size,
+                'old_crc': f'{oi.CRC:08x}',
+                'new_crc': f'{ni.CRC:08x}',
+                'old_method': oi.compress_type,
+                'new_method': ni.compress_type,
+                'replacements': hits,
+            })
+            if ni.CRC == oi.CRC and ni.file_size == oi.file_size:
+                raise SystemExit(f'patched entry {n} did not change')
+        else:
+            for field in ('CRC', 'file_size', 'compress_type', 'date_time',
+                          'external_attr', 'internal_attr', 'create_system',
+                          'create_version', 'extract_version', 'comment', 'volume'):
+                if getattr(ni, field) != getattr(oi, field):
+                    raise SystemExit(f'{n} metadata changed: {field}')
+            unchanged += 1
+    extra = [n for n in out_by_name if n not in by_name]
+    if extra:
+        raise SystemExit(f'unexpected new entries: {extra[:10]}')
+
+    report = {
+        'generated_at': datetime.now(timezone.utc).isoformat(),
+        'source_apk': os.path.basename(args.apk_in),
+        'source_sha256': src_sha,
+        'source_size_bytes': os.path.getsize(args.apk_in),
+        'unsigned_apk': os.path.basename(args.apk_out),
+        'unsigned_sha256': sha256_file(args.apk_out),
+        'unsigned_size_bytes': os.path.getsize(args.apk_out),
+        'replacement_map': replacements,
+        'scanned_xml_entries': xml_scanned,
+        'resources_arsc_replacements': arsc_hits,
+        'manifest_labels_before': labels_before,
+        'manifest_labels_after': labels_after,
+        'manifest_package': next((e['attrs'].get('package') for e in ev1 if e['tag'] == 'manifest'), None),
+        'manifest_versionName': next((e['attrs'].get('android:versionName') for e in ev1 if e['tag'] == 'manifest'), None),
+        'manifest_versionCode': next((e['attrs'].get('android:versionCode') for e in ev1 if e['tag'] == 'manifest'), None),
+        'changed_entries': changed_entries,
+        'removed_signature_files': removed_sigs,
+        'entry_counts': {
+            'original_total': len(infos),
+            'output_total': len(zout.infolist()),
+            'unchanged_non_signature': unchanged,
+            'changed': len(changed_entries),
+            'removed_signatures': len(removed_sigs),
+        },
+        'note': 'Only exact display-label strings were rebuilt; DEX, native libs, assets and resource IDs are untouched. Output is unsigned.',
+    }
+    with open(args.report, 'w', encoding='utf-8') as f:
+        json.dump(report, f, indent=2)
+        f.write('\n')
+    print(json.dumps({
+        'status': 'OK',
+        'source_sha256': src_sha,
+        'unsigned_sha256': report['unsigned_sha256'],
+        'labels_before': labels_before,
+        'labels_after': labels_after,
+        'changed_entries': [c['name'] for c in changed_entries],
+        'unchanged_entries': unchanged,
+        'removed_signatures': removed_sigs,
+    }, indent=2))
+
+
+if __name__ == '__main__':
+    main()
