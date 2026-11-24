@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from datetime import datetime, timezone
 
 sys_path = os.path.dirname(os.path.abspath(__file__))
@@ -22,12 +23,22 @@ def head(text, n=25):
     return '\n'.join(lines[:n]) if lines else '(empty)'
 
 
+def verified_schemes(text):
+    out = []
+    for line in text.splitlines():
+        m = re.match(r'Verified using (v\d+(?:\.\d+)?) scheme.*:\s*true', line.strip(), re.I)
+        if m:
+            out.append(m.group(1))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--signed-apk', required=True)
     ap.add_argument('--patch-report', required=True)
     ap.add_argument('--verify-report', required=True)
     ap.add_argument('--apksigner-log', required=True)
+    ap.add_argument('--apksigner21-log', required=True)
     ap.add_argument('--unzip-log', required=True)
     ap.add_argument('--badging-log', required=True)
     ap.add_argument('--release-url', required=True)
@@ -39,6 +50,7 @@ def main():
     patch = json.load(open(args.patch_report, encoding='utf-8'))
     verify = json.load(open(args.verify_report, encoding='utf-8'))
     apk_log = open(args.apksigner_log, encoding='utf-8', errors='replace').read()
+    apk_log21 = open(args.apksigner21_log, encoding='utf-8', errors='replace').read()
     unzip_log = open(args.unzip_log, encoding='utf-8', errors='replace').read()
     badging = open(args.badging_log, encoding='utf-8', errors='replace').read()
     signed_sha = sha256_file(args.signed_apk)
@@ -50,6 +62,11 @@ def main():
     expected = next(iter(patch['replacement_map'].values()))
     repl_summary = ', '.join(f'#{r["index"]} `{r["before"]}`→`{r["after"]}`' for r in repls)
     before_values = ', '.join(sorted({f'`{r["before"]}`' for r in repls}))
+    schemes26 = verified_schemes(apk_log)
+    schemes21 = verified_schemes(apk_log21)
+    scheme_summary = ' + '.join(schemes26) if schemes26 else 'none reported'
+    v1_note = ('v1 signature files are present and verified.' if 'v1' in schemes26 else
+               'v1 signature files are present but v1 is not required/verified on Android 8+.')
 
     md = []
     A = md.append
@@ -75,8 +92,8 @@ def main():
       'exact Gatyo/Gato values found, so it was left byte-identical.')
     A(f'- Scanned `{patch["scanned_xml_entries"]}` binary/plain XML entries for exact label strings.')
     A(f'- Old signature files removed: `{", ".join(patch["removed_signature_files"])}`.')
-    A('- APK was `zipalign -p 4`-ed and re-signed with a fresh `CN=Spiral` key using '
-      '`apksigner` **v1 + v2 + v3** schemes.')
+    A(f'- APK was `zipalign -p 4`-ed and re-signed with a fresh `CN=Spiral` key. '
+      f'`apksigner` verified **{scheme_summary}** for the declared minSdk 26. {v1_note}')
     A('')
     A('## What did NOT change')
     A('')
@@ -100,11 +117,19 @@ def main():
     A(f'- AndroidManifest parse: {verify["manifest"]["events"]} events, labels '
       f'`{verify["manifest"]["labels"]}`')
     A(f'- New signature files: `{", ".join(counts["new_signature_files"])}`')
+    A(f'- Signature schemes verified for minSdk 26: `{schemes26}`.')
+    A(f'- Signature schemes verified for minSdk 21: `{schemes21}`.')
     A('')
-    A('### `apksigner verify --verbose --print-certs`')
+    A('### `apksigner verify --min-sdk-version 26`')
     A('')
     A('```')
     A(head(apk_log, 30))
+    A('```')
+    A('')
+    A('### `apksigner verify --min-sdk-version 21`')
+    A('')
+    A('```')
+    A(head(apk_log21, 30))
     A('```')
     A('')
     A('### `aapt2 dump badging` (key lines)')
@@ -138,7 +163,6 @@ def main():
              f'- [Download the re-signed Spiral APK]({args.release_url})\n'
              f'- Visible label changed from `Gatyo` to `Spiral`; all code/assets are byte-identical.\n')
     if marker in readme:
-        import re
         readme = re.sub(re.escape(marker) + r'.*?(?=\n## |\Z)', block.rstrip() + '\n',
                         readme, flags=re.S)
     else:

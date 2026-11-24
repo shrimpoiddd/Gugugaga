@@ -2,7 +2,8 @@ name: Rename Gatyo display label to Spiral
 
 # Surgical label-only repack, executed on GitHub's runner because the 315 MiB
 # release asset cannot be copied into the Arena workspace (100 MiB limit).
-# v2: normalise zipfile's zero external_attr, capture all step logs.
+# v3: normalise zipfile's zero external_attr, capture all step logs,
+# report actual verified signature schemes instead of assuming v1.
 on:
   push:
     paths:
@@ -102,6 +103,9 @@ jobs:
           {
             "$APKSIGNER" verify --verbose --print-certs --min-sdk-version 26 "$SIGNED" > /tmp/apksigner.log 2>&1
             cat /tmp/apksigner.log
+            # Diagnostic only: v1 is not needed on minSdk 26, so do not fail the job.
+            "$APKSIGNER" verify --verbose --print-certs --min-sdk-version 21 "$SIGNED" > /tmp/apksigner21.log 2>&1 || true
+            cat /tmp/apksigner21.log
             unzip -t "$SIGNED" > /tmp/unzip.log 2>&1
             tail -5 /tmp/unzip.log
             "$AAPT" dump badging "$SIGNED" > /tmp/badging-all.log 2>&1
@@ -119,6 +123,7 @@ jobs:
             --patch-report "$PATCH_REPORT" \
             --verify-report "$VERIFY_REPORT" \
             --apksigner-log /tmp/apksigner.log \
+            --apksigner21-log /tmp/apksigner21.log \
             --unzip-log /tmp/unzip.log \
             --badging-log /tmp/badging.log \
             --release-url "https://github.com/${{ github.repository }}/releases/tag/Spiral-rename" \
@@ -168,7 +173,7 @@ jobs:
           set -euo pipefail
           mkdir -p analysis/diagnostics
           find /tmp -maxdepth 1 -type f -name '*.log' -exec cp {} analysis/diagnostics/ \; || true
-          for f in /tmp/patch-report.json /tmp/verify-report.json /tmp/badging-all.log; do
+          for f in /tmp/patch-report.json /tmp/verify-report.json /tmp/badging-all.log /tmp/apksigner21.log; do
             if [ -f "$f" ]; then cp "$f" analysis/diagnostics/; fi
           done
           git config user.name "arena-agent"
