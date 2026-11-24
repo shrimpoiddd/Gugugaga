@@ -1,0 +1,67 @@
+{
+  "status": "OK",
+  "apk": "Spiral-1.21.111-b190-nukkit-dev.apk",
+  "entries": [
+    {
+      "name": "lib/arm64-v8a/libReverseSigma.so",
+      "sha256": "467a909e137469e8f8baa8ea6a04704e1bb3d5ce55359a9fec4dddbf6ea4aa1f",
+      "size": 6938624,
+      "new_segment": {
+        "index": 8,
+        "p_offset": 6815744,
+        "p_vaddr": 7208960,
+        "p_filesz": 122880,
+        "p_memsz": 122880,
+        "p_flags": 4,
+        "p_align": 16384
+      },
+      "strings_redirected": 30,
+      "code_refs_to_new_strings": 121,
+      "pointers_to_new_strings": 18,
+      "code_refs_to_old_strings": 0,
+      "pointers_to_old_strings": 0,
+      "remaining_old_name_occurrences": 107,
+      "remaining_samples": [
+        "Hits and explosions don't move it, like GatoClient's FakePlayer: it stays put to test crystals and auras.",
+        "GatoClient flight",
+        "Traps other players with obsidian (or netherite): walls, lid and an optional floor. Like SelfTrap but on the target, as GatoClient's AutoTrap.",
+        "GatyoTelemetry",
+        "GatoClient's modes plus, from Snap to HvH God, Abysm's fast rots. HvH God picks the mode by how the enemy turns; Mind also learns what works against each rival (remembered across sessions), when and who to hit and how to move. None and Strafe don't turn your head or what the server receives.",
+        "An effect where a player dies, like GatoClient's DeathEffect.",
+        "Never dies: every lethal hit pops a totem that never runs out and it comes back at full health, like in GatoClient. The pop counter still counts them.",
+        "Mueve, gira y cambia el tama\u00f1o del item o la mano que ves en pantalla, por separado para cada mano. Como el ViewModel de GatoClient."
+      ]
+    },
+    {
+      "name": "assets/assets/icu/demo.dat",
+      "sha256": "467a909e137469e8f8baa8ea6a04704e1bb3d5ce55359a9fec4dddbf6ea4aa1f",
+      "size": 6938624,
+      "new_segment": {
+        "index": 8,
+        "p_offset": 6815744,
+        "p_vaddr": 7208960,
+        "p_filesz": 122880,
+        "p_memsz": 122880,
+        "p_flags": 4,
+        "p_align": 16384
+      },
+      "strings_redirected": 30,
+      "code_refs_to_new_strings": 121,
+      "pointers_to_new_strings": 18,
+      "code_refs_to_old_strings": 0,
+      "pointers_to_old_strings": 0,
+      "remaining_old_name_occurrences": 107,
+      "remaining_samples": [
+        "Hits and explosions don't move it, like GatoClient's FakePlayer: it stays put to test crystals and auras.",
+        "GatoClient flight",
+        "Traps other players with obsidian (or netherite): walls, lid and an optional floor. Like SelfTrap but on the target, as GatoClient's AutoTrap.",
+        "GatyoTelemetry",
+        "GatoClient's modes plus, from Snap to HvH God, Abysm's fast rots. HvH God picks the mode by how the enemy turns; Mind also learns what works against each rival (remembered across sessions), when and who to hit and how to move. None and Strafe don't turn your head or what the server receives.",
+        "An effect where a player dies, like GatoClient's DeathEffect.",
+        "Never dies: every lethal hit pops a totem that never runs out and it comes back at full health, like in GatoClient. The pop counter still counts them.",
+        "Mueve, gira y cambia el tama\u00f1o del item o la mano que ves en pantalla, por separado para cada mano. Como el ViewModel de GatoClient."
+      ]
+    }
+  ],
+  "errors": []
+}
