@@ -45,6 +45,8 @@ def main():
     ap.add_argument('--native-verify-report', required=True)
     ap.add_argument('--pop-verify-report', help='optional preloaded pop-message verifier JSON')
     ap.add_argument('--chat-suffix-verify-report', help='optional chat-suffix preset verifier JSON')
+    ap.add_argument('--out-of-box-verify-report',
+                    help='optional combined import + compiled-default verifier JSON')
     ap.add_argument('--release-url', required=True)
     ap.add_argument('--run-url', required=True)
     ap.add_argument('--readme', required=True)
@@ -59,6 +61,8 @@ def main():
                   if args.pop_verify_report and os.path.exists(args.pop_verify_report) else None)
     chat_verify = (json.load(open(args.chat_suffix_verify_report, encoding='utf-8'))
                    if args.chat_suffix_verify_report and os.path.exists(args.chat_suffix_verify_report) else None)
+    out_of_box_verify = (json.load(open(args.out_of_box_verify_report, encoding='utf-8'))
+                         if args.out_of_box_verify_report and os.path.exists(args.out_of_box_verify_report) else None)
     apk_log = open(args.apksigner_log, encoding='utf-8', errors='replace').read()
     apk_log21 = open(args.apksigner21_log, encoding='utf-8', errors='replace').read()
     unzip_log = open(args.unzip_log, encoding='utf-8', errors='replace').read()
@@ -104,7 +108,14 @@ def main():
     A(f'- Original asset SHA-256: `{patch["source_sha256"]}` (matched before patching)')
     A(f'- Label: **{expected}** (was {before_values})')
     A(f'- In-game visible branding: **{len(native_strings)}** strings renamed to `{expected}` too.')
-    if chat_verify and chat_verify.get('status') == 'OK':
+    if out_of_box_verify and out_of_box_verify.get('status') == 'OK':
+        A('- **Out of box on a fresh install:** the existing native Chat and PopCounter '
+          'gates are ON, the chat suffix is `Spiral` with 12 fresh random alphanumeric '
+          'chars, and all 22 pop + 6 death messages are preloaded. No import is required '
+          'for a clean install. If an old private `config.json` overrides the compiled '
+          'defaults, use the attached `Spiral-all.config.json` / `.txt` one-file import; '
+          'see [Spiral-out-of-box.md](Spiral-out-of-box.md).')
+    elif chat_verify and chat_verify.get('status') == 'OK':
         A('- Importable chat-suffix preset: `Spiral-chat-suffix.config.json` and '
           '`Spiral-chat-suffix.txt` are attached to this release; see '
           '[Spiral-chat-suffix.md](Spiral-chat-suffix.md).')
@@ -123,8 +134,16 @@ def main():
         A(f'- `{name}`: {s.get("strings_redirected", "?")} visible branding strings '
           f'renamed, {s.get("code_references_redirected", "?")} ADRP+ADD references and '
           f'{s.get("pointers_redirected", "?")} `.data.rel.ro` pointers redirected into a new '
-          f'read-only ELF segment at `{hex(s.get("new_segment_vaddr", 0))}` '
+          f'read-only/executable ELF segment at `{hex(s.get("new_segment_vaddr", 0))}` '
           f'({s.get("appended_pages", "?")} appended 4 KiB pages).')
+    oob = patch.get('out_of_box_defaults', {})
+    if oob.get('status') == 'OK':
+        A(f'- Out-of-box defaults: enabled in {len(oob.get("entries", []))} native copies '
+          f'at stub `{hex(next((s.get("stub_vaddr") or 0 for s in native_summary), 0))}`; '
+          'Chat/PopCounter BSS gates ON, `chatClientName:"Spiral"`, '
+          '`chatSuffixLength:12`, and 22+6 heap-backed message vectors built before '
+          'config load. ClickGUI labels renamed to `Chat suffix`, `Suffix text`, '
+          '`> prefix`, `12 junk`, `Junk len` and the three junk-class toggles.')
     A(f'- Old signature files removed: `{", ".join(patch["removed_signature_files"])}`.')
     A(f'- APK was `zipalign -p 4`-ed and re-signed with a fresh `CN=Spiral` key. '
       f'`apksigner` verified **{scheme_summary}** for the declared minSdk 26. {v1_note}')
@@ -140,7 +159,7 @@ def main():
     A('')
     A(f'`Spiral` is one byte longer than `Gatyo`, so strings could not be overwritten in place '
       f'without overflowing into the next string. Each selected string was copied into its own '
-      f'new page in an appended read-only `PT_LOAD` segment; every code reference was redirected '
+      f'new page in an appended read-only/executable `PT_LOAD` segment; every code reference was redirected '
       f'by rewriting only the `ADD` immediate to `ADD xD, xN, #k, LSL #12` (the `ADRP` is left '
       f'intact, so all other strings on that page keep working), and every absolute 64-bit '
       f'pointer in `.data.rel.ro` was repointed. The old bytes were scrubbed with same-length '
@@ -166,11 +185,11 @@ def main():
     if pop.get('status') == 'OK':
         A('### 22-line pop-message rotation ("Send pop messages")')
         A('')
-        A('The in-game `Pop messages` / `Death messages` lists are config-driven: the client '
-          'reads them from `config.json` at runtime. A repacked APK cannot write into the '
-          'app\'s private data folder, so the APK build ships paste/import presets; the '
-          'web-port module has the same lists preloaded. Import or paste the preset to see '
-          'the rotation inside the APK.')
+        A('The in-game `Pop messages` / `Death messages` lists are ordinarily config-driven. '
+          'This build now constructs both vectors from an appended native initializer stub, '
+          'so a fresh install has the full 22+6 rotation **out of box**. An existing private '
+          '`config.json` can still override those lists; the attached `Spiral-all.config.json` '
+          'one-file import restores them in that case.')
         A('')
         A(f'- `{pop.get("preloaded_pop_messages", "?")}` supplied D4C-style pop messages '
           f'(normalized) and `{pop.get("preloaded_death_messages", "?")}` unchanged death '
@@ -215,9 +234,19 @@ def main():
     if chat_verify and chat_verify.get('status') == 'OK':
         A('### User-customizable chat suffix (existing native Chat module)')
         A('')
-        A('This release ships an importable preset for the APK\'s existing native Chat '
-          'module. It is **not** a web-port module and **not** a newly compiled native '
-          'module; no native code was changed for this feature.')
+        A("The new build turns on the APK's existing native Chat module **out of box** on a "
+          "clean install: `chatModule`, `chatGreenText`, `chatClientSuffix`, `chatSuffixTag`, "
+          "the three junk-character toggles, `chatClientName:\"Spiral\"` and "
+          "`chatSuffixLength:12`. The ClickGUI labels were rewritten to **Chat suffix**, "
+          "**Suffix text**, **> prefix**, **12 junk**, **Junk len**, **A-Z junk**, "
+          "**a-z junk** and **0-9 junk** so the settings are findable. No separate "
+          "\"Chat suffix\" module exists; open **Chat, commands and utilities → Chat**.")
+        A('')
+        A('This is **not** a web-port module and **not** a newly compiled native module; '
+          'it is a small initializer stub inside the existing client plus length-preserving '
+          'compiled-default/UI-label rewrites. No private `config.json` is baked into the APK. '
+          'An existing `config.json` can still override the defaults; import the combined '
+          '`Spiral-all.config.json` once in that case.')
         A('')
         A(f'- Layout: `{chat_verify.get("layout", "?")}`. The prefix is a decoded `>` '
           '(`chatGreenText`), not literal `&gt;`; both `|` separators and the custom '
@@ -226,17 +255,40 @@ def main():
           '`chatClientName` in the preset to change it. Junk: '
           f'`{chat_verify.get("junk_length", "?")}` fresh random alphanumeric characters '
           'per non-command message.')
-        A('- Preset files: `config/Spiral-chat-suffix.config.json` and '
-          '`config/Spiral-chat-suffix.txt`; both are attached to the release.')
-        A('- Static verifier: `tools/verify_chat_suffix.py` and '
-          '`tests/chatsuffix.test.js`. The preset disables Chat features that would add '
+        A('- Preset files: `Spiral-chat-suffix.config.json` / `.txt` (Chat only) and '
+          '`Spiral-all.config.json` / `.txt` (Chat + PopCounter + targeting + all 22/6 '
+          'messages); all are attached to the release.')
+        A('- Static verifier: `tools/verify_chat_suffix.py`, '
+          '`tools/verify_out_of_box.py` and `tests/chatsuffix.test.js` / '
+          '`tests/outofbox.test.js`. The presets disable Chat features that would add '
           'extra words, extra pipes, small-caps substitutions, fake names or commands.')
-        for s in chat_verify.get('static_samples', []):
-            A(f'- Sample: `{s}`')
+        for sample in chat_verify.get('static_samples', []):
+            A(f'- Sample: `{sample}`')
         A('')
-        A('> Static verification only: paste/import the preset and send a non-command chat '
-          'message on a device to confirm the visible layout. No runtime/device proof is '
-          'claimed here.')
+        A('> Static verification only: send a non-command chat message on a device to '
+          'confirm the visible layout. No runtime/device proof is claimed here.')
+        A('')
+    if out_of_box_verify and out_of_box_verify.get('status') == 'OK':
+        A('### One-file import + compiled-default report')
+        A('')
+        A(f'- Combined import verifier: **{out_of_box_verify["status"]}**, '
+          f'errors: `{out_of_box_verify["errors"]}`; '
+          f'`{out_of_box_verify.get("pop_messages", "?")}` pop + '
+          f'`{out_of_box_verify.get("death_messages", "?")}` death messages.')
+        A(f'- Clean-install import required: **{out_of_box_verify.get("fresh_install_import_required", True)}**. '
+          f'Existing-config fallback: **{out_of_box_verify.get("existing_config_import_fallback", False)}** '
+          '(import `Spiral-all.config.json` once if an old `config.json` overrides defaults).')
+        A(f'- Native initializer verified in {len(out_of_box_verify.get("native_stub_checks", []))} '
+          'ELF copies. The stub sets the BSS gates `chatModule`, `chatGreenText`, '
+          '`popCounter`, `popSendPop` and `popSendDeath`; sets the `.data` '
+          '`chatPrefixLength:1` / `chatSuffixLength:12` defaults; and builds heap-backed '
+          '`std::string` vectors from the canonical 22+6 messages before config load.')
+        A('- The appended PT_LOAD is R+X, not W+X. The stub calls only the existing '
+          '`operator new` and `memcpy` PLT entries; no new native module, web-port module, '
+          'color-code renderer or private config file was added.')
+        A('')
+        A('> Static verification only. No device/runtime proof of ClickGUI visibility, '
+          'import flow, pop-message sending or chat-suffix behavior is claimed here.')
         A('')
     A('## What did NOT change')
     A('')
@@ -254,7 +306,9 @@ def main():
       'the app’s own branding; rewriting them would change behaviour or mislead about real '
       'paths. Internal identifiers were never broadly replaced.')
     A('- No new compiled native Chat module and no web-port chat-suffix module were added; '
-      'the chat-suffix behavior is an import preset for the APK\'s existing native Chat settings.')
+      'the out-of-box behavior reuses the APK\'s existing native Chat/PopCounter modules, '
+      'with a small initializer stub for compiled defaults and heap-backed lists. '
+      'No private `config.json` is baked into the APK.')
     A('- The APK was never executed, installed, decompiled to source, or repackaged with apktool.')
     A('')
     A('## Verification results')
@@ -278,6 +332,14 @@ def main():
           f'(layout `{chat_verify.get("layout", "?")}`, '
           f'`{chat_verify.get("junk_length", "?")}` fresh random alphanumeric chars, '
           f'custom suffix `{chat_verify.get("custom_suffix", "?")}`; '
+          'static only, no runtime/device proof).')
+    if out_of_box_verify:
+        A(f'- Combined import + compiled-default verifier: '
+          f'**{out_of_box_verify["status"]}**, errors: `{out_of_box_verify["errors"]}` '
+          f'({out_of_box_verify.get("pop_messages", "?")} pop + '
+          f'{out_of_box_verify.get("death_messages", "?")} death messages; '
+          f'fresh-install import required '
+          f'`{out_of_box_verify.get("fresh_install_import_required", True)}`; '
           'static only, no runtime/device proof).')
     A(f'- AndroidManifest parse: {verify["manifest"]["events"]} events, labels '
       f'`{verify["manifest"]["labels"]}`')
@@ -335,9 +397,11 @@ def main():
              f'`Spiral`; plain pop/death fallback templates and the '
              f'`antiBot`/`popRandomMessage` defaults were patched in both native copies. '
              f'All other entries are byte-identical.\n'
-             f'- Chat suffix: see [Spiral-chat-suffix.md](Spiral-chat-suffix.md); import the '
-             f'attached `Spiral-chat-suffix.config.json` / `.txt` preset for the existing '
-             f'native Chat module.\n')
+             f'- Chat suffix + pop rotation: see [Spiral-out-of-box.md]'
+             f'(Spiral-out-of-box.md) and [Spiral-chat-suffix.md](Spiral-chat-suffix.md). '
+             f'A clean install enables the existing native Chat/PopCounter modules out of '
+             f'box; if an old `config.json` overrides them, import the attached '
+             f'`Spiral-all.config.json` / `.txt` one-file preset.\n')
     if marker in readme:
         readme = re.sub(re.escape(marker) + r'.*?(?=\n## |\Z)', block.rstrip() + '\n',
                         readme, flags=re.S)

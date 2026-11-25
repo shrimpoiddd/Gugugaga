@@ -1,11 +1,13 @@
 # Spiral — 22-line "Send pop messages" rotation
 
 The in-game **Send pop messages** / **Pop messages** module (config keys
-`popMessages` and `popDeathMessages`) is a *config-driven list*. On a fresh
-install it starts empty — the ClickGUI shows the `(empty)` placeholder — and the
-client reads the list from its `config.json` in the app's private data folder at
-runtime. A repacked APK cannot write into that private folder. The supplied
-rotation is therefore delivered as:
+`popMessages` and `popDeathMessages`) is a *config-driven list*. In the original
+client it started empty on a fresh install and read the list from its private
+`config.json` at runtime. The new `Spiral-rename` build changes that: an
+appended native initializer constructs both heap-backed `std::string` vectors
+before config load, so a clean install has all 22 pop + 6 death lines **out of
+box**. An existing private `config.json` can still override them. The supplied
+rotation is delivered as:
 
 1. **Canonical normalized lists.** [`config/spiral-pop-messages.json`](../config/spiral-pop-messages.json)
    is generated from the verbatim raw source
@@ -20,11 +22,15 @@ rotation is therefore delivered as:
    `sendpopmessages` module in [`src/modules.js`](../src/modules.js) preload the
    lists, so the browser port already shows them on first open. This is auxiliary
    sync; it is not proof of the APK's visible in-game list.
-4. **Built-in fallbacks.** Both native copies (`libReverseSigma.so` and the
-   hidden `assets/assets/icu/demo.dat`) had their two fixed-size compiled
-   fallback templates rewritten to plain Spiral text. Those short slots cannot
-   hold the longer supplied lines; the 22-line rotation itself lives in the
-   config presets.
+4. **Built-in fallbacks + compiled initializer.** Both native copies
+   (`libReverseSigma.so` and the hidden `assets/assets/icu/demo.dat`) had their
+   two fixed-size compiled fallback templates rewritten to plain Spiral text.
+   Those short slots cannot hold the longer supplied lines; the full 22-line
+   rotation is now built at startup by a small initializer stub in the existing
+   client, and the presets remain as import/override files.
+5. **One-file import fallback.** [`config/Spiral-all.config.json`](../config/Spiral-all.config.json)
+   combines Chat suffix, PopCounter, targeting and all 22/6 messages. Import it
+   once if an old `config.json` overrides the compiled out-of-box defaults.
 
 ## Exactly what changed in the supplied text
 
@@ -71,24 +77,22 @@ messages* back ON in-game only if you deliberately want random selection.
 
 ## Load them into the in-game client
 
-Use whichever matches how your client handles config:
-
-- **Paste (simplest):** open the `Pop messages` / `Death messages` boxes in the
-  module and paste the lines from
+- **Clean install:** do nothing. The new APK enables `popCounter`,
+  `popSendPop`, `popSendDeath`, sets `popRandomMessage:false` / `antiBot:false`,
+  and preloads all 22/6 lines before config load.
+- **Existing `config.json`:** use Profiles → Import on
+  [`config/Spiral-all.config.json`](../config/Spiral-all.config.json), or merge
+  its flat top-level keys into the client's private `config.json`. This is the
+  one-file fallback when a stale config overrides compiled defaults.
+- **Manual paste (optional):** open the `Pop messages` / `Death messages` boxes
+  and paste the lines from
   [`config/spiral-pop-messages.txt`](../config/spiral-pop-messages.txt) and
   [`config/spiral-death-messages.txt`](../config/spiral-death-messages.txt)
   (one message per line). Then turn on *Send pop message* / *Send death message*
   and leave *Random messages* OFF.
-- **Import preset:** [`config/Spiral-pop-messages.config.json`](../config/Spiral-pop-messages.config.json)
-  contains `popMessages`, `popDeathMessages`, `popSendPop`, `popSendDeath`,
-  `popRandomMessage:false`, and the `antiBot:false` targeting fix. Drop those
-  keys into the client's `config.json` (or use Profiles → Import) before
-  launching.
-- If the client writes its config to a `Gatyo`/`Spiral` folder on external
-  storage, place the preset there as `config.json` on first install.
-
-A stale `config.json` wins over the compiled default; import the preset on
-installs that already have one.
+- **Pop-only preset:** [`config/Spiral-pop-messages.config.json`](../config/Spiral-pop-messages.config.json)
+  still contains just `popMessages`, `popDeathMessages`, `popSendPop`,
+  `popSendDeath`, `popRandomMessage:false`, and `antiBot:false`.
 
 ## Files
 
@@ -102,7 +106,11 @@ installs that already have one.
 | `config/spiral-pop-messages.txt` | 22 pop messages, one per line (paste-ready) |
 | `config/spiral-death-messages.txt` | six death messages, one per line (paste-ready) |
 | `config/Spiral-pop-messages.config.json` | importable config preset with sequential rotation + `antiBot:false` |
+| `config/Spiral-all.config.json` / `.txt` | one-file import: Chat suffix + PopCounter + targeting + 22/6 messages |
 | `config/Spiral-targeting-fix.config.json` | separate targeting-fix preset (`antiBot:false`) |
+| `tools/spiral_native_defaults.py` | builds the appended out-of-box initializer stub from the canonical 22/6 lists |
+| `tools/patch_runtime_defaults.py` | length-preserving Chat/PopCounter default and ClickGUI-label rewrites |
+| `tools/verify_out_of_box.py` | static verifier for the combined preset and native stub reports |
 | `tools/patch_pop_messages.py` | in-place rewrite of the two fixed-size built-in fallback templates |
 | `tools/patch_targeting_defaults.py` | flip `antiBot` and `popRandomMessage` compiled defaults OFF in both native copies |
 | `tools/verify_pop_messages.py` | static verifier: normalized presets, fallback templates, both compiled defaults |
@@ -118,8 +126,11 @@ installs that already have one.
 - `tools/verify_pop_messages.py` — run by the workflow against the signed APK;
   checks both native copies for the plain fallbacks and `antiBot` /
   `popRandomMessage` OFF, plus exact preset sync.
+- `tools/verify_out_of_box.py` — rebuilds the native initializer stub from the
+  canonical 22/6 lists and checks the combined preset, native patch reports,
+  R+X PT_LOAD and final ELF SHAs.
 
-**Static only:** the APK is never installed/run here. The in-game list is
-populated from `config.json` at runtime, so a device test after importing the
-preset is needed to confirm the visible 22-line list and sequential rotation.
-No 16 KiB-page or Android-loader runtime test. `Gatyobase` is never overwritten.
+**Static only:** the APK is never installed/run here. A clean install should now
+have the visible 22-line list and sequential rotation without an import; an old
+`config.json` still needs the one-file preset. No device/runtime, 16 KiB-page or
+Android-loader test is claimed. `Gatyobase` is never overwritten.

@@ -257,6 +257,10 @@ def main():
                     help='write the full native ELF patch report as JSON')
     ap.add_argument('--no-native', action='store_true',
                     help='skip in-game native string patching (label only)')
+    ap.add_argument('--config-dir', default='config',
+                    help='canonical pop/chat config directory for out-of-box defaults')
+    ap.add_argument('--enable-out-of-box', action='store_true',
+                    help='make Chat suffix + 22-line pop rotation active on a fresh install')
     args = ap.parse_args()
 
     replacements = {k: args.to for k in DEFAULT_REPLACEMENTS}
@@ -311,6 +315,7 @@ def main():
     pop_reports = {}
     target_reports = {}
     rotation_reports = {}
+    runtime_reports = {}
     if not args.no_native:
         from patch_elf_strings import patch_elf, verify as verify_elf
         from patch_pop_messages import rewrite as rewrite_pop, verify as verify_pop
@@ -318,6 +323,14 @@ def main():
             rewrite as rewrite_targeting, verify as verify_targeting,
             rewrite_rotation, verify_rotation,
         )
+        if args.enable_out_of_box:
+            from spiral_native_defaults import build_stub
+            from patch_runtime_defaults import (
+                rewrite as rewrite_runtime, verify as verify_runtime,
+            )
+            stub_builder = lambda vaddr: build_stub(vaddr, args.config_dir)
+        else:
+            stub_builder = None
         missing = [n for n in NATIVE_ENTRIES if n not in by_name]
         if missing:
             raise SystemExit(f'missing native entries: {missing}')
@@ -325,7 +338,8 @@ def main():
         if raws[NATIVE_ENTRIES[0]] != raws[NATIVE_ENTRIES[1]]:
             raise SystemExit('native library and hidden asset copy differ; refusing')
         for n in NATIVE_ENTRIES:
-            new_blob, rep = patch_elf(raws[n], label=n)
+            new_blob, rep = patch_elf(raws[n], label=n,
+                                      stub_builder=stub_builder)
             errs = verify_elf(new_blob, rep)
             if errs:
                 raise SystemExit(f'native patch verification failed for {n}: {errs}')
@@ -351,10 +365,27 @@ def main():
             rerrs = verify_rotation(new_blob, pre_rotation, rrep)
             if rerrs:
                 raise SystemExit(f'rotation patch verification failed for {n}: {rerrs}')
+            final_sha = rrep['output_sha256']
+            runtime_rep = None
+            if args.enable_out_of_box:
+                # Out-of-box defaults: turn the existing native BSS gates ON,
+                # label the Chat suffix settings, set chatClientName/Spiral and
+                # chatSuffixLength:12, and build the 22+6 message vectors from
+                # the appended initializer stub. This is a small stub inside the
+                # existing client, not a new native module or web-port module.
+                pre_runtime = new_blob
+                stub_vaddr = rep['stub']['stub_vaddr']
+                new_blob, runtime_rep = rewrite_runtime(pre_runtime, stub_vaddr)
+                runtime_errs = verify_runtime(new_blob, pre_runtime, runtime_rep)
+                if runtime_errs:
+                    raise SystemExit(f'out-of-box default verification failed for {n}: {runtime_errs}')
+                runtime_rep['verify_errors'] = runtime_errs
+                final_sha = runtime_rep['output_sha256']
+                rep['runtime_defaults'] = runtime_rep
             # Keep the ELF report consistent with the FINAL bytes: the in-place
             # rewrites change content (and therefore the SHA) but not size.
             # verify_apk_native_strings.py checks this SHA against the APK entry.
-            rep['patched_sha256'] = rrep['output_sha256']
+            rep['patched_sha256'] = final_sha
             rep['pop_defaults_rewritten'] = [a['after'] for a in prep['replacements']]
             rep['antiBot_default_after'] = trep['after']
             rep['popRandomMessage_default_after'] = rrep['after']
@@ -363,6 +394,8 @@ def main():
             pop_reports[n] = prep
             target_reports[n] = trep
             rotation_reports[n] = rrep
+            if runtime_rep:
+                runtime_reports[n] = runtime_rep
             native_summary.append({
                 'name': n,
                 'original_size': rep['original_size'],
@@ -377,6 +410,8 @@ def main():
                 'pop_defaults_rewritten': [a['after'] for a in prep['replacements']],
                 'antiBot_default_after': trep['after'],
                 'popRandomMessage_default_after': rrep['after'],
+                'out_of_box_defaults': bool(runtime_rep),
+                'stub_vaddr': rep.get('stub', {}).get('stub_vaddr'),
             })
         # Sanity: both copies must produce identical patched bytes.
         if patched[NATIVE_ENTRIES[0]][0] != patched[NATIVE_ENTRIES[1]][0]:
@@ -469,9 +504,10 @@ def main():
             'rotation': 'sequential (popRandomMessage:false)',
             'note': ('The two fixed-size built-in pop/death fallback templates were '
                      'rewritten to plain Spiral text in place. The 22 supplied '
-                     'D4C-style lines and six death messages are config-driven and '
-                     'shipped as config/ presets (popMessages / popDeathMessages): '
-                     'paste/import them into the APK config. No color codes.'),
+                     'D4C-style lines and six death messages are now also built out '
+                     'of box by the appended native initializer; config/ presets '
+                     '(including Spiral-all.config.json) remain import/override '
+                     'fallbacks. No color codes.'),
         },
         'targeting_fix': {
             'status': 'OK' if target_reports else 'skipped (label-only)',
@@ -497,6 +533,28 @@ def main():
                      'set false in the importable preset so the 22 supplied lines '
                      'rotate sequentially instead of randomly.'),
         },
+        'out_of_box_defaults': {
+            'status': 'OK' if runtime_reports else 'not enabled',
+            'entries': [n for n in NATIVE_ENTRIES if n in runtime_reports],
+            'fresh_install_import_required': bool(not runtime_reports),
+            'existing_config_import_fallback': 'config/Spiral-all.config.json',
+            'chat_module': True,
+            'chat_green_text': True,
+            'chat_client_name': 'Spiral',
+            'chat_suffix_length': 12,
+            'pop_counter': True,
+            'pop_send_pop': True,
+            'pop_send_death': True,
+            'pop_random_message': False,
+            'anti_bot': False,
+            'note': ('A small initializer stub in the existing native client '
+                     'turns on the BSS gates and builds the 22+6 heap-backed '
+                     'message vectors. No new native module, web-port module, '
+                     'color code, or private config.json is baked into the APK. '
+                     'An existing config.json can still override compiled '
+                     'defaults, so the combined import-all preset remains the '
+                     'one-file fallback.'),
+        },
         'changed_entries': changed_entries,
         'removed_signature_files': removed_sigs,
         'entry_counts': {
@@ -508,7 +566,8 @@ def main():
         },
         'note': ('Only the AXML display-label strings, selected visible in-game '
                  'branding strings, two fixed-size pop/death fallback templates, '
-                 'and the antiBot/popRandomMessage compiled defaults in '
+                 'the antiBot/popRandomMessage compiled defaults, and (when '
+                 'enabled) the out-of-box Chat/PopCounter default initializer in '
                  'libReverseSigma.so / demo.dat were changed; DEX, all other '
                  'native libs, assets, resource IDs, package/version and internal '
                  'identifiers are untouched. Output is unsigned.'),

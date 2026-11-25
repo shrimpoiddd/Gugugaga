@@ -1,6 +1,7 @@
 // chatsuffix.test.js — the APK chat-suffix deliverable is a config preset for
-// the existing native Chat module, not a web-port module or a new native module.
-// It must produce: > message | <custom suffix> | <12 fresh random alnum chars>.
+// the existing native Chat module, now also enabled out of box. It is not a
+// web-port module or a new native module. Layout:
+// > message | <custom suffix> | <12 fresh random alnum chars>.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -45,6 +46,7 @@ test('the chat-suffix preset is a flat native config with the exact toggles', ()
   assert.equal(typeof preset._about, 'string');
   assert.match(preset._about, /chatClientName/);
   assert.match(preset._about, /Import/);
+  assert.match(preset._about, /out of box/i);
   assert.deepEqual(Object.keys(preset).sort(), [...Object.keys(EXPECTED), '_about', 'chatClientName'].sort());
   for (const [key, value] of Object.entries(EXPECTED)) {
     assert.deepEqual(preset[key], value, `${key} must be ${JSON.stringify(value)}`);

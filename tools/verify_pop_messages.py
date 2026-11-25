@@ -12,8 +12,10 @@ Checks (static only — the APK is never executed):
     and six death messages, with `popRandomMessage:false` and `antiBot:false`;
   * no legacy placeholder/junk tokens, color markers, or orphan pipes remain.
 
-The APK's editable message LISTS are config-driven, so this verifier checks the
-shipped presets and compiled defaults, not a device-side visible list.
+The APK's editable message LISTS are config-driven, but the current build also
+preloads them out of box with an appended native initializer. This verifier
+checks the shipped presets and compiled defaults, not a device-side visible
+list; `tools/verify_out_of_box.py` checks the initializer reports.
 """
 import argparse
 import json
@@ -159,10 +161,11 @@ def main():
         'color_codes': 'removed (plain text messages)',
         'rotation_fix': 'popRandomMessage default OFF in both native copies + config override; 22 lines rotate in order',
         'targeting_fix': 'antiBot default OFF in both native copies + config override',
-        'note': ('Static verification only; the in-game message list is config-driven '
-                 'and loaded from config.json at runtime. Paste/import the shipped '
-                 'preset to see the 22-line rotation. A multiplayer device test is '
-                 'still required to confirm real-player targeting and visible lists.'),
+        'note': ('Static verification only. The current build preloads the 22-line '
+                 'rotation out of box via an appended native initializer; an old '
+                 'config.json can still override it, so the combined import preset '
+                 'remains the fallback. A multiplayer device test is still required '
+                 'to confirm real-player targeting and visible lists.'),
     }
     with open(args.out, 'w', encoding='utf-8') as f:
         json.dump(report, f, indent=2)

@@ -2,7 +2,9 @@
 """Static verifier for the Spiral APK chat-suffix config preset.
 
 The user chose an APK preset for the *existing* native Chat module. No web-port
-module and no newly compiled native module are introduced. Static
+module and no new native module are introduced. The current build also enables
+these compiled defaults out of box on a clean install; the preset remains the
+override/fallback for installs with an existing config.json. Static
 reverse-engineering of the AArch64 client shows this exact composition order:
 
     chatGreenText      -> "> " at the very start
@@ -99,6 +101,17 @@ NATIVE_EVIDENCE = {
         'chatPrefixTag': 'would add an extra " | <tag> | " before the message',
         'chatCustomBefore/After/Random': 'would add spaces and phrase-list words',
         'chatFakeName': 'would replace the author name',
+    },
+    'out_of_box_defaults': {
+        'stub': 'appended initializer inside the existing client (no new native module)',
+        'bss_gates': ['chatModule 0x697f20', 'chatGreenText 0x697f24',
+                      'popCounter 0x697fa8', 'popSendPop 0x697fb4',
+                      'popSendDeath 0x697fb8'],
+        'compiled_values': ['chatClientName=Spiral', 'chatSuffixLength=12',
+                            'popRandomMessage=false', 'antiBot=false'],
+        'combined_preset': 'config/Spiral-all.config.json',
+        'clean_install_import_required': False,
+        'existing_config_import_fallback': True,
     },
 }
 
@@ -215,11 +228,17 @@ def main():
         'native_evidence': NATIVE_EVIDENCE,
         'config_sha256': sha256_text(config_raw) if config_raw else None,
         'txt_sha256': sha256_text(txt_raw) if txt_raw else None,
+        'combined_preset': 'config/Spiral-all.config.json',
+        'clean_install_import_required': False,
+        'existing_config_import_fallback': True,
         'verification': 'static only',
         'runtime_proof': False,
         'note': ('Checks the import preset and static reverse-engineering evidence only. '
-                 'Paste/import the preset on a device and send a non-command chat message '
-                 'to confirm the visible layout, custom suffix and fresh 12-char junk.'),
+                 'The new APK enables compiled defaults out of box on a clean install; '
+                 'an existing config.json can override them, so import/paste the combined '
+                 'preset once in that case. Send a non-command chat message on a device '
+                 'to confirm the visible layout, custom suffix and fresh 12-char junk. '
+                 'No runtime/device proof is claimed.'),
     }
     with open(args.out, 'w', encoding='utf-8') as f:
         json.dump(report, f, indent=2)

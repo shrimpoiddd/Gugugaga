@@ -29,7 +29,7 @@ from capstone import Cs, CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN
 from capstone.arm64 import ARM64_OP_IMM, ARM64_OP_MEM, ARM64_OP_REG
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from patch_elf_strings import PT_LOAD  # noqa: E402
+from patch_elf_strings import PF_X, PT_LOAD  # noqa: E402
 from rename_apk_label import NATIVE_ENTRIES  # noqa: E402
 
 
@@ -148,6 +148,37 @@ def main():
             errors.append(f'{n}: new PT_LOAD vaddr/offset not congruent')
         delta = p['p_vaddr'] - p['p_offset']
 
+        # Optional out-of-box default initializer stub. No W+X mapping: the
+        # whole appended PT_LOAD is R+X and contains only code and read-only
+        # pointer/string tables.
+        stub = rep.get('stub')
+        if stub:
+            if not (p['p_flags'] & PF_X):
+                errors.append(f'{n}: stub PT_LOAD is not executable')
+            if p['p_flags'] & 0x2:
+                errors.append(f'{n}: stub PT_LOAD is writable (W+X is forbidden)')
+            if rep.get('stub_pages') != 1 or rep.get('string_pages') != len(rep['strings']):
+                errors.append(f'{n}: stub/string page counts mismatch')
+            if not (p['p_vaddr'] <= stub['stub_vaddr'] < p['p_vaddr'] + p['p_filesz']):
+                errors.append(f'{n}: stub vaddr outside new PT_LOAD')
+            fo = stub['stub_vaddr'] - delta
+            if hashlib.sha256(blob[fo:fo + stub['stub_size']]).hexdigest() != stub['stub_sha256']:
+                errors.append(f'{n}: out-of-box stub SHA-256 mismatch')
+            runtime = rep.get('runtime_defaults')
+            if not runtime:
+                errors.append(f'{n}: runtime default patch report missing')
+            else:
+                if runtime.get('verify_errors'):
+                    errors.append(f'{n}: runtime default self-verification failed')
+                if runtime.get('output_sha256') != got_sha:
+                    errors.append(f'{n}: runtime default output SHA != final ELF SHA')
+                labels = {c.get('label') for c in runtime.get('changes', [])}
+                needed = {'popMessages:BL->stub', 'chatClientName:Spiral',
+                          'chatSuffixLength:12'}
+                if not needed <= labels:
+                    errors.append(f'{n}: runtime default changes incomplete: '
+                                  f'{sorted(needed - labels)}')
+
         old = {it['old_vaddr']: it for it in rep['strings']}
         new = {it['new_vaddr']: it for it in rep['strings']}
         for it in rep['strings']:
@@ -199,6 +230,11 @@ def main():
             'pointers_to_old_strings': sum(len(x) for x in ptr_old.values()),
             'remaining_old_name_occurrences': len(remaining),
             'remaining_samples': remaining[:8],
+            'out_of_box_stub': (dict(stub_vaddr=stub['stub_vaddr'],
+                                     stub_sha256=stub['stub_sha256'],
+                                     pop_messages=stub['pop_messages'],
+                                     death_messages=stub['death_messages'])
+                                if stub else None),
         })
 
     report = {

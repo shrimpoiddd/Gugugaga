@@ -22,7 +22,10 @@ filenames (``/gatyo``, ``Gatyo.json``), filesystem paths, ImGui window IDs
 ``GatoClient`` comparison descriptions.
 
 Requires pyelftools and capstone (installed by the workflow). The replacement
-ADD instruction is encoded directly, so no assembler package is needed.
+ADD instruction is encoded directly, so no assembler package is needed here.
+When ``stub_builder`` is supplied, one extra page is appended for a small
+read-only/executable out-of-box default initializer. The Android loader sees a
+single new RX PT_LOAD; no writable+executable mapping is requested.
 """
 import argparse
 import hashlib
@@ -44,6 +47,7 @@ SEG_ALIGN = 0x4000            # keep the ELF friendly to 16 KiB-page devices
 PT_LOAD = 1
 PT_NOTE = 4
 PF_R = 4
+PF_X = 1
 
 # Internal paths / identifiers / filenames / tags that must not be rebranded.
 EXACT_SKIP = {'/gatyo', 'Gatyo.json', '###GatyoMain'}
@@ -229,25 +233,37 @@ def find_code_refs(buf, layout, targets):
     return refs
 
 
-def patch_elf(buf, label='demo.dat'):
+def patch_elf(buf, label='demo.dat', stub_builder=None):
     layout = elf_layout(buf)
     items, skipped = select_strings(buf, layout)
     if not items:
         raise ValueError('no visible branding strings found')
     targets = {it['vaddr'] for it in items}
 
-    # One new page per string, with the string starting at offset 0.
+    # One new page per string, with the string starting at offset 0. An
+    # optional final page holds the out-of-box default initializer stub.
     loads = layout['loads']
     max_va_end = max(p['p_vaddr'] + p['p_memsz'] for p in loads)
     base_vaddr = align_up(max_va_end, SEG_ALIGN) + SEG_ALIGN
     base_file_off = align_up(len(buf), SEG_ALIGN)
     if (base_vaddr - base_file_off) % SEG_ALIGN:
         raise ValueError('new segment vaddr/offset not page-congruent')
-    total = len(items) * PAGE
+    strings_pages = len(items)
+    stub_pages = 1 if stub_builder else 0
+    stub_vaddr = base_vaddr + strings_pages * PAGE
+    stub_file_off = base_file_off + strings_pages * PAGE
+    stub_bytes = b''
+    stub_report = None
+    if stub_builder:
+        stub_bytes, stub_report = stub_builder(stub_vaddr)
+        if len(stub_bytes) > PAGE:
+            raise ValueError(f'stub is {len(stub_bytes)} bytes, exceeds one page')
+    total = (strings_pages + stub_pages) * PAGE
     append_end = base_file_off + total
 
     # Repurpose the PT_NOTE program header (pure metadata: the Android NDK
-    # identification note) as a read-only PT_LOAD. e_phnum stays the same.
+    # identification note) as a read-only/executable PT_LOAD. e_phnum stays
+    # the same; RX is used only when the optional code stub is present.
     note = next((p for p in layout['phdrs'] if p['p_type'] == PT_NOTE), None)
     if note is None:
         raise ValueError('no PT_NOTE program header available to repurpose')
@@ -319,9 +335,14 @@ def patch_elf(buf, label='demo.dat'):
     for it in items:
         out[it['off']:it['off'] + len(it['raw'])] = same_len_scrub(it['raw'])
 
+    # 4b. Write the optional out-of-box default initializer stub in its page.
+    if stub_builder:
+        out[stub_file_off:stub_file_off + len(stub_bytes)] = stub_bytes
+
     # 5. Install the new PT_LOAD program header.
+    flags = PF_R | PF_X if stub_builder else PF_R
     ph = note['off']
-    struct.pack_into('<II', out, ph, PT_LOAD, PF_R)
+    struct.pack_into('<II', out, ph, PT_LOAD, flags)
     struct.pack_into('<QQQQQQ', out, ph + 8,
                      base_file_off, base_vaddr, base_vaddr,
                      total, total, SEG_ALIGN)
@@ -337,12 +358,17 @@ def patch_elf(buf, label='demo.dat'):
         code_references_redirected=len(refs),
         unique_add_patches=len(patched_adds),
         pointers_redirected=len(ptr_patches),
-        appended_pages=len(items), appended_bytes=total,
+        appended_pages=strings_pages + stub_pages, appended_bytes=total,
+        string_pages=strings_pages, stub_pages=stub_pages,
         base_vaddr=base_vaddr, base_file_offset=base_file_off,
         append_end_file_offset=append_end,
         repurposed_phdr_index=note['index'],
         new_segment=dict(p_offset=base_file_off, p_vaddr=base_vaddr,
-                         p_filesz=total, p_memsz=total, p_flags=PF_R, p_align=SEG_ALIGN),
+                         p_filesz=total, p_memsz=total, p_flags=flags, p_align=SEG_ALIGN),
+        stub=(dict(stub_report,
+                   stub_vaddr=stub_vaddr,
+                   stub_file_offset=stub_file_off,
+                   stub_size=len(stub_bytes)) if stub_builder else None),
         max_existing_vaddr_end=max_va_end,
         strings=[dict(old_vaddr=it['vaddr'], new_vaddr=it['new_vaddr'],
                       old=it['s'], new=it['new'],
@@ -362,12 +388,20 @@ def verify(out, report):
     p = ph[0]
     if (p['p_offset'], p['p_filesz'], p['p_memsz'], p['p_flags'], p['p_align']) != (
             report['base_file_offset'], report['appended_bytes'],
-            report['appended_bytes'], PF_R, SEG_ALIGN):
+            report['appended_bytes'], report['new_segment']['p_flags'], SEG_ALIGN):
         errors.append('new PT_LOAD fields mismatch')
     if p['p_filesz'] > p['p_memsz'] or p['p_offset'] + p['p_filesz'] > len(out):
         errors.append('new PT_LOAD extends past end of file')
     if (p['p_vaddr'] - p['p_offset']) % p['p_align']:
         errors.append('new PT_LOAD vaddr/offset not congruent')
+    if report.get('stub'):
+        stub = report['stub']
+        delta = p['p_vaddr'] - p['p_offset']
+        fo = stub['stub_vaddr'] - delta
+        if hashlib.sha256(out[fo:fo + stub['stub_size']]).hexdigest() != stub['stub_sha256']:
+            errors.append('out-of-box stub SHA-256 mismatch')
+        if not (p['p_flags'] & PF_X):
+            errors.append('stub PT_LOAD is not executable')
     prev = -1
     for lp in lay['loads']:
         if lp['p_vaddr'] < prev:

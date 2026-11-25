@@ -6,9 +6,11 @@ Background (from reverse-engineering libReverseSigma.so / demo.dat):
 
   * The "Send pop messages" module's editable message LISTS (config keys
     ``popMessages`` / ``popDeathMessages``) live in the runtime ``config.json``
-    and start empty (the ClickGUI shows the "(empty)" placeholder). A repacked
-    APK cannot write to the app's private data dir, so those lists are
-    pre-populated with the shipped config preset in ``config/`` instead.
+    and originally started empty. The current build also appends a small native
+    initializer (see ``spiral_native_defaults.py``) that constructs both
+    heap-backed vectors before config load, so a clean install has the full
+    22+6 rotation out of box. The shipped ``config/`` presets remain as
+    import/override fallbacks for installs with an existing config.json.
   * The client ALSO compiles in two fallback pop/death message templates — the
     exact same strings the old client's ``PopCounterModule`` used as defaults:
         "@!player! just popped !pops! !totem!"
@@ -89,9 +91,9 @@ def rewrite(buf):
         'rotation': 'sequential (popRandomMessage:false)',
         'color_codes': 'removed (plain text messages)',
         'note': ('Length-preserving in-place rewrite of the two built-in fallback '
-                 'templates. The 22-line D4C-style pop rotation and six death '
-                 'messages are config-driven and shipped as config/ presets '
-                 '(popMessages / popDeathMessages).'),
+                 'templates. The full 22-line D4C-style pop rotation and six death '
+                 'messages are now also built out of box by the appended native '
+                 'initializer; config/ presets remain import/override fallbacks.'),
     }
     return new_bytes, report
 
