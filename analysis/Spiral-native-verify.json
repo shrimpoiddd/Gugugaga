@@ -4,15 +4,15 @@
   "entries": [
     {
       "name": "lib/arm64-v8a/libReverseSigma.so",
-      "sha256": "59c003630a86c11864be72e08f1ebe75d14a7587e99e146b51350668fdfa25a9",
-      "size": 6938624,
+      "sha256": "460b93396ae46e4114dd7972d2085eb9637c77c6f6c28b29681e30ac5526a0f4",
+      "size": 6942720,
       "new_segment": {
         "index": 8,
         "p_offset": 6815744,
         "p_vaddr": 7208960,
-        "p_filesz": 122880,
-        "p_memsz": 122880,
-        "p_flags": 4,
+        "p_filesz": 126976,
+        "p_memsz": 126976,
+        "p_flags": 5,
         "p_align": 16384
       },
       "strings_redirected": 30,
@@ -30,19 +30,25 @@
         "An effect where a player dies, like GatoClient's DeathEffect.",
         "Never dies: every lethal hit pops a totem that never runs out and it comes back at full health, like in GatoClient. The pop counter still counts them.",
         "Mueve, gira y cambia el tama\u00f1o del item o la mano que ves en pantalla, por separado para cada mano. Como el ViewModel de GatoClient."
-      ]
+      ],
+      "out_of_box_stub": {
+        "stub_vaddr": 7331840,
+        "stub_sha256": "c9a766d1cdeece7642d5d3daa6fda922cbb3edff2c92fb6047f9678a79b67b43",
+        "pop_messages": 22,
+        "death_messages": 6
+      }
     },
     {
       "name": "assets/assets/icu/demo.dat",
-      "sha256": "59c003630a86c11864be72e08f1ebe75d14a7587e99e146b51350668fdfa25a9",
-      "size": 6938624,
+      "sha256": "460b93396ae46e4114dd7972d2085eb9637c77c6f6c28b29681e30ac5526a0f4",
+      "size": 6942720,
       "new_segment": {
         "index": 8,
         "p_offset": 6815744,
         "p_vaddr": 7208960,
-        "p_filesz": 122880,
-        "p_memsz": 122880,
-        "p_flags": 4,
+        "p_filesz": 126976,
+        "p_memsz": 126976,
+        "p_flags": 5,
         "p_align": 16384
       },
       "strings_redirected": 30,
@@ -60,7 +66,13 @@
         "An effect where a player dies, like GatoClient's DeathEffect.",
         "Never dies: every lethal hit pops a totem that never runs out and it comes back at full health, like in GatoClient. The pop counter still counts them.",
         "Mueve, gira y cambia el tama\u00f1o del item o la mano que ves en pantalla, por separado para cada mano. Como el ViewModel de GatoClient."
-      ]
+      ],
+      "out_of_box_stub": {
+        "stub_vaddr": 7331840,
+        "stub_sha256": "c9a766d1cdeece7642d5d3daa6fda922cbb3edff2c92fb6047f9678a79b67b43",
+        "pop_messages": 22,
+        "death_messages": 6
+      }
     }
   ],
   "errors": []

@@ -18,9 +18,9 @@
   "commands_untouched": true,
   "duplicate_guard_note": "The native client skips the client-name suffix if the message already ends with exactly that suffix; avoid such suffixes.",
   "static_samples": [
-    "> hello | Spiral | jYv5c4V0Vpkz",
-    "> Spiral pop test | Spiral | EMqKWlhmQAiI",
-    "> GG | Spiral | BvCutXT9cozT"
+    "> hello | Spiral | DADpgDRukouw",
+    "> Spiral pop test | Spiral | Q0ZnHzjrQfFJ",
+    "> GG | Spiral | MqRHKUw76IlR"
   ],
   "native_evidence": {
     "format": "flat top-level config.json keys",
@@ -71,11 +71,33 @@
       "chatPrefixTag": "would add an extra \" | <tag> | \" before the message",
       "chatCustomBefore/After/Random": "would add spaces and phrase-list words",
       "chatFakeName": "would replace the author name"
+    },
+    "out_of_box_defaults": {
+      "stub": "appended initializer inside the existing client (no new native module)",
+      "bss_gates": [
+        "chatModule 0x697f20",
+        "chatGreenText 0x697f24",
+        "popCounter 0x697fa8",
+        "popSendPop 0x697fb4",
+        "popSendDeath 0x697fb8"
+      ],
+      "compiled_values": [
+        "chatClientName=Spiral",
+        "chatSuffixLength=12",
+        "popRandomMessage=false",
+        "antiBot=false"
+      ],
+      "combined_preset": "config/Spiral-all.config.json",
+      "clean_install_import_required": false,
+      "existing_config_import_fallback": true
     }
   },
-  "config_sha256": "0486f8a21e04cf7322a5d50981ee0598ca8090443b3b990b5da800f55814f914",
-  "txt_sha256": "0486f8a21e04cf7322a5d50981ee0598ca8090443b3b990b5da800f55814f914",
+  "config_sha256": "9748caee682b0d1cc323d1fd13710ad685fcc3b907f466f0f6ffb0f6d87573e1",
+  "txt_sha256": "b2cb910070084c0d9176334fc14842ca2941849129de347d601c0d2a2437bba1",
+  "combined_preset": "config/Spiral-all.config.json",
+  "clean_install_import_required": false,
+  "existing_config_import_fallback": true,
   "verification": "static only",
   "runtime_proof": false,
-  "note": "Checks the import preset and static reverse-engineering evidence only. Paste/import the preset on a device and send a non-command chat message to confirm the visible layout, custom suffix and fresh 12-char junk."
+  "note": "Checks the import preset and static reverse-engineering evidence only. The new APK enables compiled defaults out of box on a clean install; an existing config.json can override them, so import/paste the combined preset once in that case. Send a non-command chat message on a device to confirm the visible layout, custom suffix and fresh 12-char junk. No runtime/device proof is claimed."
 }

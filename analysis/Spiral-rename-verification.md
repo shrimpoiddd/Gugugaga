@@ -1,16 +1,16 @@
 # Spiral rebrand (launcher + in-game) — verification
 
-Generated 2026-11-25T17:05:29.964099+00:00 · workflow run [https://github.com/shrimpoiddd/Gugugaga/actions/runs/45660693203](https://github.com/shrimpoiddd/Gugugaga/actions/runs/45660693203).
+Generated 2026-11-25T19:56:13.247551+00:00 · workflow run [https://github.com/shrimpoiddd/Gugugaga/actions/runs/45689831368](https://github.com/shrimpoiddd/Gugugaga/actions/runs/45689831368).
 
 ## Deliverable
 
 - **[Spiral-1.21.111-b190-nukkit-dev.apk](https://github.com/shrimpoiddd/Gugugaga/releases/tag/Spiral-rename)** — published as a GitHub release asset.
-- SHA-256: `b060f751570ef0aa5a71eec73b9624abd3cc7d7fb83e85ee1cf02f0dd16f1d0b`
-- Size: 330,911,355 bytes (315.58 MiB)
+- SHA-256: `130fb8b317f8332a0a803d9681a5dd8123f3a6cac9d73a152bdc4e688d72701e`
+- Size: 330,915,451 bytes (315.59 MiB)
 - Original asset SHA-256: `297a216bdc6a277d01aefab1f3d392cb9bef3f225fcea91799ec1a687414814a` (matched before patching)
 - Label: **Spiral** (was `Gatyo`)
 - In-game visible branding: **30** strings renamed to `Spiral` too.
-- Importable chat-suffix preset: `Spiral-chat-suffix.config.json` and `Spiral-chat-suffix.txt` are attached to this release; see [Spiral-chat-suffix.md](Spiral-chat-suffix.md).
+- **Out of box on a fresh install:** the existing native Chat and PopCounter gates are ON, the chat suffix is `Spiral` with 12 fresh random alphanumeric chars, and all 22 pop + 6 death messages are preloaded. No import is required for a clean install. If an old private `config.json` overrides the compiled defaults, use the attached `Spiral-all.config.json` / `.txt` one-file import; see [Spiral-out-of-box.md](Spiral-out-of-box.md).
 
 ## What changed
 
@@ -18,8 +18,9 @@ Generated 2026-11-25T17:05:29.964099+00:00 · workflow run [https://github.com/s
 - Manifest before: `{'application': ['Gatyo'], 'activity': ['Gatyo']}`; after: `{'application': ['Spiral'], 'activity': ['Spiral']}`.
 - `resources.arsc` global string pool: **0** exact Gatyo/Gato values found, so it was left byte-identical.
 - Scanned `298` binary/plain XML entries for exact label strings.
-- `lib/arm64-v8a/libReverseSigma.so`: 30 visible branding strings renamed, 121 ADRP+ADD references and 16 `.data.rel.ro` pointers redirected into a new read-only ELF segment at `0x6e0000` (30 appended 4 KiB pages).
-- `assets/assets/icu/demo.dat`: 30 visible branding strings renamed, 121 ADRP+ADD references and 16 `.data.rel.ro` pointers redirected into a new read-only ELF segment at `0x6e0000` (30 appended 4 KiB pages).
+- `lib/arm64-v8a/libReverseSigma.so`: 30 visible branding strings renamed, 121 ADRP+ADD references and 16 `.data.rel.ro` pointers redirected into a new read-only/executable ELF segment at `0x6e0000` (31 appended 4 KiB pages).
+- `assets/assets/icu/demo.dat`: 30 visible branding strings renamed, 121 ADRP+ADD references and 16 `.data.rel.ro` pointers redirected into a new read-only/executable ELF segment at `0x6e0000` (31 appended 4 KiB pages).
+- Out-of-box defaults: enabled in 2 native copies at stub `0x6fe000`; Chat/PopCounter BSS gates ON, `chatClientName:"Spiral"`, `chatSuffixLength:12`, and 22+6 heap-backed message vectors built before config load. ClickGUI labels renamed to `Chat suffix`, `Suffix text`, `> prefix`, `12 junk`, `Junk len` and the three junk-class toggles.
 - Old signature files removed: `META-INF/ANDROIDD.SF, META-INF/ANDROIDD.RSA, META-INF/MANIFEST.MF`.
 - APK was `zipalign -p 4`-ed and re-signed with a fresh `CN=Spiral` key. `apksigner` verified **v2 + v3** for the declared minSdk 26. v1 signature files are present but v1 is not required/verified on Android 8+.
 
@@ -32,7 +33,7 @@ The HUD watermark, ClickGUI window title and welcome/intro text are drawn by the
 - `Welcome to Gatyo` / `Bienvenido a Gatyo` → `Welcome to Spiral` / `Bienvenido a Spiral`
 - `GATYO` → `SPIRAL`; welcome-screen intro paragraphs → `Spiral is a client …`; welcome chat banners `§l§d[Gatyo]§r …` → `§l§d[Spiral]§r …`
 
-`Spiral` is one byte longer than `Gatyo`, so strings could not be overwritten in place without overflowing into the next string. Each selected string was copied into its own new page in an appended read-only `PT_LOAD` segment; every code reference was redirected by rewriting only the `ADD` immediate to `ADD xD, xN, #k, LSL #12` (the `ADRP` is left intact, so all other strings on that page keep working), and every absolute 64-bit pointer in `.data.rel.ro` was repointed. The old bytes were scrubbed with same-length text. The ELF was validated with `readelf` and an independent Capstone/pyelftools scan: **121** code references and **18** pointers reach the new strings, and **0** code references / **0** pointers still target old ones.
+`Spiral` is one byte longer than `Gatyo`, so strings could not be overwritten in place without overflowing into the next string. Each selected string was copied into its own new page in an appended read-only/executable `PT_LOAD` segment; every code reference was redirected by rewriting only the `ADD` immediate to `ADD xD, xN, #k, LSL #12` (the `ADRP` is left intact, so all other strings on that page keep working), and every absolute 64-bit pointer in `.data.rel.ro` was repointed. The old bytes were scrubbed with same-length text. The ELF was validated with `readelf` and an independent Capstone/pyelftools scan: **121** code references and **18** pointers reach the new strings, and **0** code references / **0** pointers still target old ones.
 
 <details><summary>All renamed display strings</summary>
 
@@ -73,7 +74,7 @@ The HUD watermark, ClickGUI window title and welcome/intro text are drawn by the
 
 ### 22-line pop-message rotation ("Send pop messages")
 
-The in-game `Pop messages` / `Death messages` lists are config-driven: the client reads them from `config.json` at runtime. A repacked APK cannot write into the app's private data folder, so the APK build ships paste/import presets; the web-port module has the same lists preloaded. Import or paste the preset to see the rotation inside the APK.
+The in-game `Pop messages` / `Death messages` lists are ordinarily config-driven. This build now constructs both vectors from an appended native initializer stub, so a fresh install has the full 22+6 rotation **out of box**. An existing private `config.json` can still override those lists; the attached `Spiral-all.config.json` one-file import restores them in that case.
 
 - `22` supplied D4C-style pop messages (normalized) and `6` unchanged death messages, shipped as `config/spiral-pop-messages.json`, the two `.txt` paste files, and `config/Spiral-pop-messages.config.json`.
 - Only legacy syntax was changed: `@{name}`/`@name` → `!player!`, `#{count}`/`{count}` → `!pops!`, and `{junk}` plus its orphan pipes were removed. Jokes, names, tags, literal "totems"/"totem" words and spacing are otherwise kept.
@@ -94,17 +95,28 @@ Symptom: auras/target selection worked on the local **FakePlayer** test dummy bu
 
 ### User-customizable chat suffix (existing native Chat module)
 
-This release ships an importable preset for the APK's existing native Chat module. It is **not** a web-port module and **not** a newly compiled native module; no native code was changed for this feature.
+The new build turns on the APK's existing native Chat module **out of box** on a clean install: `chatModule`, `chatGreenText`, `chatClientSuffix`, `chatSuffixTag`, the three junk-character toggles, `chatClientName:"Spiral"` and `chatSuffixLength:12`. The ClickGUI labels were rewritten to **Chat suffix**, **Suffix text**, **> prefix**, **12 junk**, **Junk len**, **A-Z junk**, **a-z junk** and **0-9 junk** so the settings are findable. No separate "Chat suffix" module exists; open **Chat, commands and utilities → Chat**.
+
+This is **not** a web-port module and **not** a newly compiled native module; it is a small initializer stub inside the existing client plus length-preserving compiled-default/UI-label rewrites. No private `config.json` is baked into the APK. An existing `config.json` can still override the defaults; import the combined `Spiral-all.config.json` once in that case.
 
 - Layout: `> message | <custom suffix> | <12 fresh random alphanumeric chars>`. The prefix is a decoded `>` (`chatGreenText`), not literal `&gt;`; both `|` separators and the custom suffix come from `chatClientSuffix` / `chatClientName` and `chatSuffixTag`.
 - Custom suffix: `Spiral` — edit `chatClientName` in the preset to change it. Junk: `12` fresh random alphanumeric characters per non-command message.
-- Preset files: `config/Spiral-chat-suffix.config.json` and `config/Spiral-chat-suffix.txt`; both are attached to the release.
-- Static verifier: `tools/verify_chat_suffix.py` and `tests/chatsuffix.test.js`. The preset disables Chat features that would add extra words, extra pipes, small-caps substitutions, fake names or commands.
-- Sample: `> hello | Spiral | jYv5c4V0Vpkz`
-- Sample: `> Spiral pop test | Spiral | EMqKWlhmQAiI`
-- Sample: `> GG | Spiral | BvCutXT9cozT`
+- Preset files: `Spiral-chat-suffix.config.json` / `.txt` (Chat only) and `Spiral-all.config.json` / `.txt` (Chat + PopCounter + targeting + all 22/6 messages); all are attached to the release.
+- Static verifier: `tools/verify_chat_suffix.py`, `tools/verify_out_of_box.py` and `tests/chatsuffix.test.js` / `tests/outofbox.test.js`. The presets disable Chat features that would add extra words, extra pipes, small-caps substitutions, fake names or commands.
+- Sample: `> hello | Spiral | DADpgDRukouw`
+- Sample: `> Spiral pop test | Spiral | Q0ZnHzjrQfFJ`
+- Sample: `> GG | Spiral | MqRHKUw76IlR`
 
-> Static verification only: paste/import the preset and send a non-command chat message on a device to confirm the visible layout. No runtime/device proof is claimed here.
+> Static verification only: send a non-command chat message on a device to confirm the visible layout. No runtime/device proof is claimed here.
+
+### One-file import + compiled-default report
+
+- Combined import verifier: **OK**, errors: `[]`; `22` pop + `6` death messages.
+- Clean-install import required: **False**. Existing-config fallback: **True** (import `Spiral-all.config.json` once if an old `config.json` overrides defaults).
+- Native initializer verified in 2 ELF copies. The stub sets the BSS gates `chatModule`, `chatGreenText`, `popCounter`, `popSendPop` and `popSendDeath`; sets the `.data` `chatPrefixLength:1` / `chatSuffixLength:12` defaults; and builds heap-backed `std::string` vectors from the canonical 22+6 messages before config load.
+- The appended PT_LOAD is R+X, not W+X. The stub calls only the existing `operator new` and `memcpy` PLT entries; no new native module, web-port module, color-code renderer or private config file was added.
+
+> Static verification only. No device/runtime proof of ClickGUI visibility, import flow, pop-message sending or chat-suffix behavior is claimed here.
 
 ## What did NOT change
 
@@ -113,7 +125,7 @@ This release ships an importable preset for the APK's existing native Chat modul
 - DEX files, `libminecraftpe.so`, `libmaesdk.so`, all other native libraries, `res/`, resource IDs, package name and version are untouched.
 - Package `com.mojang.minecraftpe`, versionName `1.21.111.1`, versionCode `952111101` unchanged.
 - Deliberately preserved inside the native library: Java class names (`GatyoVideo`, …), C++ symbols, config keys and filenames (`/gatyo`, `Gatyo.json`, `gatyo_install_id`), filesystem paths and folder hints, telemetry tags, ImGui window IDs (`###GatyoMain`), and third-party `GatoClient` comparison descriptions in module tooltips. These are not the app’s own branding; rewriting them would change behaviour or mislead about real paths. Internal identifiers were never broadly replaced.
-- No new compiled native Chat module and no web-port chat-suffix module were added; the chat-suffix behavior is an import preset for the APK's existing native Chat settings.
+- No new compiled native Chat module and no web-port chat-suffix module were added; the out-of-box behavior reuses the APK's existing native Chat/PopCounter modules, with a small initializer stub for compiled defaults and heap-backed lists. No private `config.json` is baked into the APK.
 - The APK was never executed, installed, decompiled to source, or repackaged with apktool.
 
 ## Verification results
@@ -124,6 +136,7 @@ This release ships an importable preset for the APK's existing native Chat modul
 - Sequential rotation verified: `popRandomMessage default OFF in both native copies + config override; 22 lines rotate in order`.
 - Targeting fix verified: `antiBot default OFF in both native copies + config override` (antiBot default OFF in both native copies).
 - Chat-suffix preset verifier: **OK**, errors: `[]` (layout `> message | <custom suffix> | <12 fresh random alphanumeric chars>`, `12` fresh random alphanumeric chars, custom suffix `Spiral`; static only, no runtime/device proof).
+- Combined import + compiled-default verifier: **OK**, errors: `[]` (22 pop + 6 death messages; fresh-install import required `False`; static only, no runtime/device proof).
 - AndroidManifest parse: 125 events, labels `[['application', 'Spiral'], ['activity', 'Spiral']]`
 - New signature files: `META-INF/MANIFEST.MF, META-INF/SPIRAL.RSA, META-INF/SPIRAL.SF`
 - Signature schemes verified for minSdk 26: `['v2', 'v3']`.
@@ -146,14 +159,14 @@ Verified using v4 scheme (APK Signature Scheme v4): false
 Verified for SourceStamp: false
 Number of signers: 1
 V3.0 Signer: certificate DN: CN=Spiral, O=Spiral, C=US
-V3.0 Signer: certificate SHA-256 digest: f5074ace297db01db63f64a938eaacfcf62db2305d11a58324bd3a2a827cc550
-V3.0 Signer: certificate SHA-1 digest: 6ecec48f5b39f063aeb6601158564d12d4f53052
-V3.0 Signer: certificate MD5 digest: 7f79b63aaf718939f0c54fd23de0cac4
+V3.0 Signer: certificate SHA-256 digest: 8050c0120da0a15b3bbc82dd3070fe2dace90d3440af40a179839fcd8e49358f
+V3.0 Signer: certificate SHA-1 digest: 795527bdfc354d5300f01a3a3dfc777547cdda20
+V3.0 Signer: certificate MD5 digest: cc4eae4089784a611f74dfcb96d668f1
 V3.0 Signer: key algorithm: RSA
 V3.0 Signer: key size (bits): 2048
-V3.0 Signer: public key SHA-256 digest: 99dfbd88b418f4d3e4c47ead861ae295d6d61e1da632c85bcd08ff1657173b0b
-V3.0 Signer: public key SHA-1 digest: d1de02b9dde90d26a40b9e246e14723e4e4bb0f9
-V3.0 Signer: public key MD5 digest: 034c0ef5e77c51d16c1e024117c8f439
+V3.0 Signer: public key SHA-256 digest: a7fe3dfe2b13c4bc4f563c5dc5a7055ada5f5c3bf2be663a5920ee75ef725318
+V3.0 Signer: public key SHA-1 digest: d7097b198828a6826f7342a2c2529c6405763c5d
+V3.0 Signer: public key MD5 digest: f32a29825409b6f2f239453c0c858413
 ```
 
 ### `apksigner verify --min-sdk-version 21`
@@ -173,14 +186,14 @@ Verified using v4 scheme (APK Signature Scheme v4): false
 Verified for SourceStamp: false
 Number of signers: 1
 V3.0 Signer: certificate DN: CN=Spiral, O=Spiral, C=US
-V3.0 Signer: certificate SHA-256 digest: f5074ace297db01db63f64a938eaacfcf62db2305d11a58324bd3a2a827cc550
-V3.0 Signer: certificate SHA-1 digest: 6ecec48f5b39f063aeb6601158564d12d4f53052
-V3.0 Signer: certificate MD5 digest: 7f79b63aaf718939f0c54fd23de0cac4
+V3.0 Signer: certificate SHA-256 digest: 8050c0120da0a15b3bbc82dd3070fe2dace90d3440af40a179839fcd8e49358f
+V3.0 Signer: certificate SHA-1 digest: 795527bdfc354d5300f01a3a3dfc777547cdda20
+V3.0 Signer: certificate MD5 digest: cc4eae4089784a611f74dfcb96d668f1
 V3.0 Signer: key algorithm: RSA
 V3.0 Signer: key size (bits): 2048
-V3.0 Signer: public key SHA-256 digest: 99dfbd88b418f4d3e4c47ead861ae295d6d61e1da632c85bcd08ff1657173b0b
-V3.0 Signer: public key SHA-1 digest: d1de02b9dde90d26a40b9e246e14723e4e4bb0f9
-V3.0 Signer: public key MD5 digest: 034c0ef5e77c51d16c1e024117c8f439
+V3.0 Signer: public key SHA-256 digest: a7fe3dfe2b13c4bc4f563c5dc5a7055ada5f5c3bf2be663a5920ee75ef725318
+V3.0 Signer: public key SHA-1 digest: d7097b198828a6826f7342a2c2529c6405763c5d
+V3.0 Signer: public key MD5 digest: f32a29825409b6f2f239453c0c858413
 WARNING: META-INF/androidx.savedstate_savedstate.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
 WARNING: META-INF/androidx.browser_browser.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
 WARNING: META-INF/androidx.emoji2_emoji2.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
