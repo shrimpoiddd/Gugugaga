@@ -1,7 +1,11 @@
-name: Rebrand Gatyo to Spiral (launcher + in-game + pop messages)
+name: Rebrand Gatyo to Spiral (launcher + in-game + presets)
 
 # Surgical repack executed on GitHub's runner because the 315 MiB release asset
 # cannot be copied into the Arena workspace (100 MiB limit).
+# v7: ship an importable chat-suffix preset for the existing native Chat
+# module: decoded "> " prefix, user-changeable client-name suffix, and 12
+# fresh random alphanumeric chars after a second pipe. No web-port module and
+# no new compiled native module; static verifier and release assets added.
 # v6: rotate the 22 supplied D4C-style pop messages in order. Legacy name/count
 # placeholders are normalized, {junk} is removed, and the compiled
 # popRandomMessage + config defaults are flipped OFF. The in-game message LISTS
@@ -41,6 +45,7 @@ jobs:
       VERIFY_REPORT: /tmp/verify-report.json
       NATIVE_VERIFY_REPORT: /tmp/native-verify.json
       POP_VERIFY_REPORT: /tmp/pop-verify.json
+      CHAT_SUFFIX_VERIFY_REPORT: /tmp/chat-suffix-verify.json
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -81,11 +86,13 @@ jobs:
           python3 -m pip install --quiet pyelftools capstone
           python3 -c 'import elftools,capstone;print("pyelftools",elftools.__version__,"capstone",capstone.__version__)'
 
-      - name: Validate normalized pop rotation and JS tests
+      - name: Validate presets and JS tests
         run: |
           set -euo pipefail
           python3 tools/normalize_pop_messages.py --check
-          python3 -m py_compile tools/normalize_pop_messages.py tools/patch_pop_messages.py tools/patch_targeting_defaults.py tools/verify_pop_messages.py tools/rename_apk_label.py tools/make_spiral_report.py
+          python3 -m py_compile tools/normalize_pop_messages.py tools/patch_pop_messages.py tools/patch_targeting_defaults.py tools/verify_pop_messages.py tools/verify_chat_suffix.py tools/rename_apk_label.py tools/make_spiral_report.py
+          python3 tools/verify_chat_suffix.py --config-dir config --out "$CHAT_SUFFIX_VERIFY_REPORT"
+          python3 -c 'import json,sys; d=json.load(open("/tmp/chat-suffix-verify.json")); sys.exit(0 if d["status"]=="OK" and not d["errors"] else 1)'
           node --version
           npm test
 
@@ -169,6 +176,7 @@ jobs:
             --native-report "$NATIVE_REPORT" \
             --native-verify-report "$NATIVE_VERIFY_REPORT" \
             --pop-verify-report "$POP_VERIFY_REPORT" \
+            --chat-suffix-verify-report "$CHAT_SUFFIX_VERIFY_REPORT" \
             --apksigner-log /tmp/apksigner.log \
             --apksigner21-log /tmp/apksigner21.log \
             --unzip-log /tmp/unzip.log \
@@ -179,6 +187,7 @@ jobs:
             --out analysis/Spiral-rename-verification.md 2>&1 | tee /tmp/report-step.log
           cp "$NATIVE_VERIFY_REPORT" analysis/Spiral-native-verify.json
           cp "$POP_VERIFY_REPORT" analysis/Spiral-pop-verify.json
+          cp "$CHAT_SUFFIX_VERIFY_REPORT" analysis/Spiral-chat-suffix-verify.json
           head -25 analysis/Spiral-rename-verification.md | tee -a /tmp/report-step.log
 
       - name: Publish re-signed APK as a release asset
@@ -190,10 +199,12 @@ jobs:
           set -euo pipefail
           {
             if gh release view Spiral-rename --repo "$REPO" >/dev/null 2>&1; then
-              gh release upload Spiral-rename "$SIGNED" --clobber --repo "$REPO"
+              gh release upload Spiral-rename "$SIGNED" config/Spiral-chat-suffix.config.json config/Spiral-chat-suffix.txt --clobber --repo "$REPO"
               gh release edit Spiral-rename --notes-file analysis/Spiral-rename-verification.md --repo "$REPO"
             else
               gh release create Spiral-rename "$SIGNED" \
+                config/Spiral-chat-suffix.config.json \
+                config/Spiral-chat-suffix.txt \
                 --repo "$REPO" \
                 --target "$GH_SHA" \
                 --title "Spiral — launcher + in-game rebrand" \
@@ -209,7 +220,7 @@ jobs:
           set -euo pipefail
           git config user.name "arena-agent"
           git config user.email "arena-agent@users.noreply.github.com"
-          git add analysis/Spiral-rename-verification.md analysis/Spiral-native-verify.json analysis/Spiral-pop-verify.json analysis/README.md
+          git add analysis/Spiral-rename-verification.md analysis/Spiral-native-verify.json analysis/Spiral-pop-verify.json analysis/Spiral-chat-suffix-verify.json analysis/README.md
           if git diff --cached --quiet; then echo "no report changes"; exit 0; fi
           git commit -m "Add Spiral launcher + in-game rebrand verification report"
           git push origin "HEAD:${{ github.ref_name }}"
@@ -222,7 +233,7 @@ jobs:
           set -euo pipefail
           mkdir -p analysis/diagnostics
           find /tmp -maxdepth 1 -type f -name '*.log' -exec cp {} analysis/diagnostics/ \; || true
-          for f in /tmp/patch-report.json /tmp/verify-report.json /tmp/native-report.json /tmp/native-verify.json /tmp/pop-verify.json /tmp/badging-all.log /tmp/apksigner21.log /tmp/readelf.log; do
+          for f in /tmp/patch-report.json /tmp/verify-report.json /tmp/native-report.json /tmp/native-verify.json /tmp/pop-verify.json /tmp/chat-suffix-verify.json /tmp/badging-all.log /tmp/apksigner21.log /tmp/readelf.log; do
             if [ -f "$f" ]; then cp "$f" analysis/diagnostics/; fi
           done
           git config user.name "arena-agent"

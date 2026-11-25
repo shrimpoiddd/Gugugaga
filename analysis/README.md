@@ -70,6 +70,33 @@ See [Spiral-pop-messages.md](Spiral-pop-messages.md).
 - Patch/verify: `tools/patch_targeting_defaults.py`, `tools/verify_pop_messages.py`
 - [Machine-readable pop verification](Spiral-pop-verify.json)
 
+## User-customizable chat suffix (APK preset)
+
+The user chose an APK preset for the **existing native Chat module** — no
+web-port module and no newly compiled native module. Importing
+[`Spiral-chat-suffix.config.json`](../config/Spiral-chat-suffix.config.json) or
+[`Spiral-chat-suffix.txt`](../config/Spiral-chat-suffix.txt) produces:
+
+```text
+> message | <custom suffix> | <12 fresh random alphanumeric chars>
+```
+
+The prefix is a decoded `>` (`chatGreenText`), the custom suffix is the
+user-editable `chatClientName` (`chatClientSuffix`), and the 12 junk chars are
+generated fresh per non-command message from `A-Z`/`a-z`/`0-9`
+(`chatSuffixTag` + `chatSuffixLength:12` + all class toggles). Both `|`
+separators come from the native client. See
+[Spiral-chat-suffix.md](Spiral-chat-suffix.md) for the exact keys, native
+evidence, customization instructions and caveats.
+
+- Preset/verifier: `config/Spiral-chat-suffix.*`, `tools/verify_chat_suffix.py`
+- Static test: [`tests/chatsuffix.test.js`](../tests/chatsuffix.test.js)
+- [Machine-readable chat-suffix verification](Spiral-chat-suffix-verify.json)
+- The two config files are also attached to the `Spiral-rename` release.
+
+Static verification only: paste/import the preset on a device to confirm the
+visible layout; no runtime/device proof is claimed.
+
 ## Fix: real multiplayer players not targetable
 
 `antiBot` was ON by default and ignores players "in the list, the ESP and the

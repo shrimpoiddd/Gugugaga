@@ -1,0 +1,81 @@
+{
+  "status": "OK",
+  "errors": [],
+  "target": "apk_preset",
+  "module": "existing native Chat module only (no new compiled native module, no web-port module)",
+  "layout": "> message | <custom suffix> | <12 fresh random alphanumeric chars>",
+  "decoded_gt_prefix": true,
+  "separators": [
+    " | ",
+    " | "
+  ],
+  "custom_suffix_key": "chatClientName",
+  "custom_suffix": "Spiral",
+  "customizable": true,
+  "junk_length": 12,
+  "junk_alphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",
+  "fresh_junk_per_message": "native chatSuffixTag generator is called once per non-command chat message",
+  "commands_untouched": true,
+  "duplicate_guard_note": "The native client skips the client-name suffix if the message already ends with exactly that suffix; avoid such suffixes.",
+  "static_samples": [
+    "> hello | Spiral | hurQ703PtEl8",
+    "> Spiral pop test | Spiral | 3IvVbfsF6zhg",
+    "> GG | Spiral | g3ECmm0WTaFn"
+  ],
+  "native_evidence": {
+    "format": "flat top-level config.json keys",
+    "green_text": {
+      "key": "chatGreenText",
+      "value_ptr": "0x697f24",
+      "literal": "> ",
+      "literal_vaddr": "0x55001",
+      "prepend_code": "0x2f8d54-0x2f8d9c",
+      "help": "Adds \"> \" at the start of the message."
+    },
+    "client_suffix": {
+      "key": "chatClientSuffix",
+      "value_ptr": "0x551dd8",
+      "separator": " | ",
+      "separator_vaddr": "0x6c704",
+      "custom_text_key": "chatClientName",
+      "custom_text_bss": "0x697f50",
+      "append_code": "0x2f89cc-0x2f8ac4",
+      "help": "Adds \" | Gatyo\" (or your own name) at the end of the message."
+    },
+    "random_tag": {
+      "key": "chatSuffixTag",
+      "value_ptr": "0x551de4",
+      "length_key": "chatSuffixLength",
+      "length_ptr": "0x551df8",
+      "class_keys": [
+        "chatSuffixUpper",
+        "chatSuffixLower",
+        "chatSuffixNums"
+      ],
+      "generator": "0x383ee8",
+      "alphabet_vaddrs": [
+        "0x825b8",
+        "0x5944d",
+        "0x3ea2a"
+      ],
+      "append_code": "0x2f8ac4-0x2f8b28",
+      "help": "Adds random characters after the message."
+    },
+    "config_io": {
+      "save": "0x29a8bc-0x29a954",
+      "load": "0x2aab58-0x2aabec",
+      "string_type": "nlohmann JSON string type 3"
+    },
+    "excluded_features": {
+      "chatFancy": "Unicode small-caps substitution at 0x2f8b2c",
+      "chatPrefixTag": "would add an extra \" | <tag> | \" before the message",
+      "chatCustomBefore/After/Random": "would add spaces and phrase-list words",
+      "chatFakeName": "would replace the author name"
+    }
+  },
+  "config_sha256": "0486f8a21e04cf7322a5d50981ee0598ca8090443b3b990b5da800f55814f914",
+  "txt_sha256": "0486f8a21e04cf7322a5d50981ee0598ca8090443b3b990b5da800f55814f914",
+  "verification": "static only",
+  "runtime_proof": false,
+  "note": "Checks the import preset and static reverse-engineering evidence only. Paste/import the preset on a device and send a non-command chat message to confirm the visible layout, custom suffix and fresh 12-char junk."
+}

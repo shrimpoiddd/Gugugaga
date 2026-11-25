@@ -44,6 +44,7 @@ def main():
     ap.add_argument('--native-report', required=True)
     ap.add_argument('--native-verify-report', required=True)
     ap.add_argument('--pop-verify-report', help='optional preloaded pop-message verifier JSON')
+    ap.add_argument('--chat-suffix-verify-report', help='optional chat-suffix preset verifier JSON')
     ap.add_argument('--release-url', required=True)
     ap.add_argument('--run-url', required=True)
     ap.add_argument('--readme', required=True)
@@ -56,6 +57,8 @@ def main():
     native_verify = json.load(open(args.native_verify_report, encoding='utf-8'))
     pop_verify = (json.load(open(args.pop_verify_report, encoding='utf-8'))
                   if args.pop_verify_report and os.path.exists(args.pop_verify_report) else None)
+    chat_verify = (json.load(open(args.chat_suffix_verify_report, encoding='utf-8'))
+                   if args.chat_suffix_verify_report and os.path.exists(args.chat_suffix_verify_report) else None)
     apk_log = open(args.apksigner_log, encoding='utf-8', errors='replace').read()
     apk_log21 = open(args.apksigner21_log, encoding='utf-8', errors='replace').read()
     unzip_log = open(args.unzip_log, encoding='utf-8', errors='replace').read()
@@ -101,6 +104,10 @@ def main():
     A(f'- Original asset SHA-256: `{patch["source_sha256"]}` (matched before patching)')
     A(f'- Label: **{expected}** (was {before_values})')
     A(f'- In-game visible branding: **{len(native_strings)}** strings renamed to `{expected}` too.')
+    if chat_verify and chat_verify.get('status') == 'OK':
+        A('- Importable chat-suffix preset: `Spiral-chat-suffix.config.json` and '
+          '`Spiral-chat-suffix.txt` are attached to this release; see '
+          '[Spiral-chat-suffix.md](Spiral-chat-suffix.md).')
     A('')
     A('## What changed')
     A('')
@@ -205,6 +212,32 @@ def main():
         A('> Static fix only: the APK is not run here. A multiplayer device test is still '
           'required to confirm real-player targeting.')
         A('')
+    if chat_verify and chat_verify.get('status') == 'OK':
+        A('### User-customizable chat suffix (existing native Chat module)')
+        A('')
+        A('This release ships an importable preset for the APK\'s existing native Chat '
+          'module. It is **not** a web-port module and **not** a newly compiled native '
+          'module; no native code was changed for this feature.')
+        A('')
+        A(f'- Layout: `{chat_verify.get("layout", "?")}`. The prefix is a decoded `>` '
+          '(`chatGreenText`), not literal `&gt;`; both `|` separators and the custom '
+          'suffix come from `chatClientSuffix` / `chatClientName` and `chatSuffixTag`.')
+        A(f'- Custom suffix: `{chat_verify.get("custom_suffix", "?")}` — edit '
+          '`chatClientName` in the preset to change it. Junk: '
+          f'`{chat_verify.get("junk_length", "?")}` fresh random alphanumeric characters '
+          'per non-command message.')
+        A('- Preset files: `config/Spiral-chat-suffix.config.json` and '
+          '`config/Spiral-chat-suffix.txt`; both are attached to the release.')
+        A('- Static verifier: `tools/verify_chat_suffix.py` and '
+          '`tests/chatsuffix.test.js`. The preset disables Chat features that would add '
+          'extra words, extra pipes, small-caps substitutions, fake names or commands.')
+        for s in chat_verify.get('static_samples', []):
+            A(f'- Sample: `{s}`')
+        A('')
+        A('> Static verification only: paste/import the preset and send a non-command chat '
+          'message on a device to confirm the visible layout. No runtime/device proof is '
+          'claimed here.')
+        A('')
     A('## What did NOT change')
     A('')
     A(f'- **{counts["unchanged_non_signature"]:,} non-signature ZIP entries are byte-identical** '
@@ -220,6 +253,8 @@ def main():
       'and third-party `GatoClient` comparison descriptions in module tooltips. These are not '
       'the app’s own branding; rewriting them would change behaviour or mislead about real '
       'paths. Internal identifiers were never broadly replaced.')
+    A('- No new compiled native Chat module and no web-port chat-suffix module were added; '
+      'the chat-suffix behavior is an import preset for the APK\'s existing native Chat settings.')
     A('- The APK was never executed, installed, decompiled to source, or repackaged with apktool.')
     A('')
     A('## Verification results')
@@ -237,6 +272,13 @@ def main():
         A(f'- Sequential rotation verified: `{pop_verify.get("rotation_fix", "?")}`.')
         A(f'- Targeting fix verified: `{pop_verify.get("targeting_fix", "?")}` '
           '(antiBot default OFF in both native copies).')
+    if chat_verify:
+        A(f'- Chat-suffix preset verifier: **{chat_verify["status"]}**, '
+          f'errors: `{chat_verify["errors"]}` '
+          f'(layout `{chat_verify.get("layout", "?")}`, '
+          f'`{chat_verify.get("junk_length", "?")}` fresh random alphanumeric chars, '
+          f'custom suffix `{chat_verify.get("custom_suffix", "?")}`; '
+          'static only, no runtime/device proof).')
     A(f'- AndroidManifest parse: {verify["manifest"]["events"]} events, labels '
       f'`{verify["manifest"]["labels"]}`')
     A(f'- New signature files: `{", ".join(counts["new_signature_files"])}`')
@@ -292,7 +334,10 @@ def main():
              f'- Launcher label and visible in-game branding changed from `Gatyo`/`gato` to '
              f'`Spiral`; plain pop/death fallback templates and the '
              f'`antiBot`/`popRandomMessage` defaults were patched in both native copies. '
-             f'All other entries are byte-identical.\n')
+             f'All other entries are byte-identical.\n'
+             f'- Chat suffix: see [Spiral-chat-suffix.md](Spiral-chat-suffix.md); import the '
+             f'attached `Spiral-chat-suffix.config.json` / `.txt` preset for the existing '
+             f'native Chat module.\n')
     if marker in readme:
         readme = re.sub(re.escape(marker) + r'.*?(?=\n## |\Z)', block.rstrip() + '\n',
                         readme, flags=re.S)
