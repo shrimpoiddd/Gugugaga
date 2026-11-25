@@ -40,6 +40,7 @@ never executed, installed, decompiled to Java/source, or repackaged.
 - [Verification report](Spiral-rename-verification.md)
 - [Download the re-signed Spiral APK](https://github.com/shrimpoiddd/Gugugaga/releases/tag/Spiral-rename)
 - Launcher label and visible in-game branding changed from `Gatyo`/`gato` to `Spiral`; plain pop/death fallback templates and the `antiBot`/`popRandomMessage` defaults were patched in both native copies. All other entries are byte-identical.
+- Chat suffix: see [Spiral-chat-suffix.md](Spiral-chat-suffix.md); import the attached `Spiral-chat-suffix.config.json` / `.txt` preset for the existing native Chat module.
 
 ## Spiral in-game UI strings
 

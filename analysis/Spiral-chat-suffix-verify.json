@@ -18,9 +18,9 @@
   "commands_untouched": true,
   "duplicate_guard_note": "The native client skips the client-name suffix if the message already ends with exactly that suffix; avoid such suffixes.",
   "static_samples": [
-    "> hello | Spiral | hurQ703PtEl8",
-    "> Spiral pop test | Spiral | 3IvVbfsF6zhg",
-    "> GG | Spiral | g3ECmm0WTaFn"
+    "> hello | Spiral | jYv5c4V0Vpkz",
+    "> Spiral pop test | Spiral | EMqKWlhmQAiI",
+    "> GG | Spiral | BvCutXT9cozT"
   ],
   "native_evidence": {
     "format": "flat top-level config.json keys",

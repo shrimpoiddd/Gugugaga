@@ -1,15 +1,16 @@
 # Spiral rebrand (launcher + in-game) — verification
 
-Generated 2026-11-24T18:16:12.487436+00:00 · workflow run [https://github.com/shrimpoiddd/Gugugaga/actions/runs/45457296724](https://github.com/shrimpoiddd/Gugugaga/actions/runs/45457296724).
+Generated 2026-11-25T17:05:29.964099+00:00 · workflow run [https://github.com/shrimpoiddd/Gugugaga/actions/runs/45660693203](https://github.com/shrimpoiddd/Gugugaga/actions/runs/45660693203).
 
 ## Deliverable
 
 - **[Spiral-1.21.111-b190-nukkit-dev.apk](https://github.com/shrimpoiddd/Gugugaga/releases/tag/Spiral-rename)** — published as a GitHub release asset.
-- SHA-256: `ff5554a337f4faccd4d8ecec97644da49b364c1c97e446ffa18716e8618c0225`
+- SHA-256: `b060f751570ef0aa5a71eec73b9624abd3cc7d7fb83e85ee1cf02f0dd16f1d0b`
 - Size: 330,911,355 bytes (315.58 MiB)
 - Original asset SHA-256: `297a216bdc6a277d01aefab1f3d392cb9bef3f225fcea91799ec1a687414814a` (matched before patching)
 - Label: **Spiral** (was `Gatyo`)
 - In-game visible branding: **30** strings renamed to `Spiral` too.
+- Importable chat-suffix preset: `Spiral-chat-suffix.config.json` and `Spiral-chat-suffix.txt` are attached to this release; see [Spiral-chat-suffix.md](Spiral-chat-suffix.md).
 
 ## What changed
 
@@ -91,6 +92,20 @@ Symptom: auras/target selection worked on the local **FakePlayer** test dummy bu
 
 > Static fix only: the APK is not run here. A multiplayer device test is still required to confirm real-player targeting.
 
+### User-customizable chat suffix (existing native Chat module)
+
+This release ships an importable preset for the APK's existing native Chat module. It is **not** a web-port module and **not** a newly compiled native module; no native code was changed for this feature.
+
+- Layout: `> message | <custom suffix> | <12 fresh random alphanumeric chars>`. The prefix is a decoded `>` (`chatGreenText`), not literal `&gt;`; both `|` separators and the custom suffix come from `chatClientSuffix` / `chatClientName` and `chatSuffixTag`.
+- Custom suffix: `Spiral` — edit `chatClientName` in the preset to change it. Junk: `12` fresh random alphanumeric characters per non-command message.
+- Preset files: `config/Spiral-chat-suffix.config.json` and `config/Spiral-chat-suffix.txt`; both are attached to the release.
+- Static verifier: `tools/verify_chat_suffix.py` and `tests/chatsuffix.test.js`. The preset disables Chat features that would add extra words, extra pipes, small-caps substitutions, fake names or commands.
+- Sample: `> hello | Spiral | jYv5c4V0Vpkz`
+- Sample: `> Spiral pop test | Spiral | EMqKWlhmQAiI`
+- Sample: `> GG | Spiral | BvCutXT9cozT`
+
+> Static verification only: paste/import the preset and send a non-command chat message on a device to confirm the visible layout. No runtime/device proof is claimed here.
+
 ## What did NOT change
 
 - **33,391 non-signature ZIP entries are byte-identical** to the original by CRC, uncompressed size, compression method and ZIP metadata.
@@ -98,6 +113,7 @@ Symptom: auras/target selection worked on the local **FakePlayer** test dummy bu
 - DEX files, `libminecraftpe.so`, `libmaesdk.so`, all other native libraries, `res/`, resource IDs, package name and version are untouched.
 - Package `com.mojang.minecraftpe`, versionName `1.21.111.1`, versionCode `952111101` unchanged.
 - Deliberately preserved inside the native library: Java class names (`GatyoVideo`, …), C++ symbols, config keys and filenames (`/gatyo`, `Gatyo.json`, `gatyo_install_id`), filesystem paths and folder hints, telemetry tags, ImGui window IDs (`###GatyoMain`), and third-party `GatoClient` comparison descriptions in module tooltips. These are not the app’s own branding; rewriting them would change behaviour or mislead about real paths. Internal identifiers were never broadly replaced.
+- No new compiled native Chat module and no web-port chat-suffix module were added; the chat-suffix behavior is an import preset for the APK's existing native Chat settings.
 - The APK was never executed, installed, decompiled to source, or repackaged with apktool.
 
 ## Verification results
@@ -107,6 +123,7 @@ Symptom: auras/target selection worked on the local **FakePlayer** test dummy bu
 - Pop-message verifier: **OK**, errors: `[]` (22 normalized pop + 6 death messages, color codes removed (plain text messages); plain fallback templates present in both native copies).
 - Sequential rotation verified: `popRandomMessage default OFF in both native copies + config override; 22 lines rotate in order`.
 - Targeting fix verified: `antiBot default OFF in both native copies + config override` (antiBot default OFF in both native copies).
+- Chat-suffix preset verifier: **OK**, errors: `[]` (layout `> message | <custom suffix> | <12 fresh random alphanumeric chars>`, `12` fresh random alphanumeric chars, custom suffix `Spiral`; static only, no runtime/device proof).
 - AndroidManifest parse: 125 events, labels `[['application', 'Spiral'], ['activity', 'Spiral']]`
 - New signature files: `META-INF/MANIFEST.MF, META-INF/SPIRAL.RSA, META-INF/SPIRAL.SF`
 - Signature schemes verified for minSdk 26: `['v2', 'v3']`.
@@ -129,14 +146,14 @@ Verified using v4 scheme (APK Signature Scheme v4): false
 Verified for SourceStamp: false
 Number of signers: 1
 V3.0 Signer: certificate DN: CN=Spiral, O=Spiral, C=US
-V3.0 Signer: certificate SHA-256 digest: 719063cc999a2fd26b4ca30ed1a0d24a8bd9ac53f4aa8fa789d7c23398037a63
-V3.0 Signer: certificate SHA-1 digest: 10410583d8d210e1022321862f6e81ab157fa712
-V3.0 Signer: certificate MD5 digest: 890403ee157808ad28d065a93a5ed5bd
+V3.0 Signer: certificate SHA-256 digest: f5074ace297db01db63f64a938eaacfcf62db2305d11a58324bd3a2a827cc550
+V3.0 Signer: certificate SHA-1 digest: 6ecec48f5b39f063aeb6601158564d12d4f53052
+V3.0 Signer: certificate MD5 digest: 7f79b63aaf718939f0c54fd23de0cac4
 V3.0 Signer: key algorithm: RSA
 V3.0 Signer: key size (bits): 2048
-V3.0 Signer: public key SHA-256 digest: dee2246fdb536708257705d3846be760325986935e5e031d2638d5f5c565c765
-V3.0 Signer: public key SHA-1 digest: bc2118dabbf646fa23d5b8c62e779f222b1b83bc
-V3.0 Signer: public key MD5 digest: 81a14806e1ade2043fe9ba97896140cb
+V3.0 Signer: public key SHA-256 digest: 99dfbd88b418f4d3e4c47ead861ae295d6d61e1da632c85bcd08ff1657173b0b
+V3.0 Signer: public key SHA-1 digest: d1de02b9dde90d26a40b9e246e14723e4e4bb0f9
+V3.0 Signer: public key MD5 digest: 034c0ef5e77c51d16c1e024117c8f439
 ```
 
 ### `apksigner verify --min-sdk-version 21`
@@ -156,14 +173,14 @@ Verified using v4 scheme (APK Signature Scheme v4): false
 Verified for SourceStamp: false
 Number of signers: 1
 V3.0 Signer: certificate DN: CN=Spiral, O=Spiral, C=US
-V3.0 Signer: certificate SHA-256 digest: 719063cc999a2fd26b4ca30ed1a0d24a8bd9ac53f4aa8fa789d7c23398037a63
-V3.0 Signer: certificate SHA-1 digest: 10410583d8d210e1022321862f6e81ab157fa712
-V3.0 Signer: certificate MD5 digest: 890403ee157808ad28d065a93a5ed5bd
+V3.0 Signer: certificate SHA-256 digest: f5074ace297db01db63f64a938eaacfcf62db2305d11a58324bd3a2a827cc550
+V3.0 Signer: certificate SHA-1 digest: 6ecec48f5b39f063aeb6601158564d12d4f53052
+V3.0 Signer: certificate MD5 digest: 7f79b63aaf718939f0c54fd23de0cac4
 V3.0 Signer: key algorithm: RSA
 V3.0 Signer: key size (bits): 2048
-V3.0 Signer: public key SHA-256 digest: dee2246fdb536708257705d3846be760325986935e5e031d2638d5f5c565c765
-V3.0 Signer: public key SHA-1 digest: bc2118dabbf646fa23d5b8c62e779f222b1b83bc
-V3.0 Signer: public key MD5 digest: 81a14806e1ade2043fe9ba97896140cb
+V3.0 Signer: public key SHA-256 digest: 99dfbd88b418f4d3e4c47ead861ae295d6d61e1da632c85bcd08ff1657173b0b
+V3.0 Signer: public key SHA-1 digest: d1de02b9dde90d26a40b9e246e14723e4e4bb0f9
+V3.0 Signer: public key MD5 digest: 034c0ef5e77c51d16c1e024117c8f439
 WARNING: META-INF/androidx.savedstate_savedstate.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
 WARNING: META-INF/androidx.browser_browser.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
 WARNING: META-INF/androidx.emoji2_emoji2.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
