@@ -18,9 +18,9 @@
   "commands_untouched": true,
   "duplicate_guard_note": "The native client skips the client-name suffix if the message already ends with exactly that suffix; avoid such suffixes.",
   "static_samples": [
-    "> hello | Spiral | DADpgDRukouw",
-    "> Spiral pop test | Spiral | Q0ZnHzjrQfFJ",
-    "> GG | Spiral | MqRHKUw76IlR"
+    "> hello | Spiral | m4H4gqHEs5tY",
+    "> Spiral pop test | Spiral | rZfx5u7oyoi1",
+    "> GG | Spiral | LDNZGc2Huv5h"
   ],
   "native_evidence": {
     "format": "flat top-level config.json keys",
@@ -87,6 +87,7 @@
         "popRandomMessage=false",
         "antiBot=false"
       ],
+      "pointer_table": "PC-relative offsets (ET_DYN/ASLR safe; no absolute vaddr qwords)",
       "combined_preset": "config/Spiral-all.config.json",
       "clean_install_import_required": false,
       "existing_config_import_fallback": true
@@ -99,5 +100,5 @@
   "existing_config_import_fallback": true,
   "verification": "static only",
   "runtime_proof": false,
-  "note": "Checks the import preset and static reverse-engineering evidence only. The new APK enables compiled defaults out of box on a clean install; an existing config.json can override them, so import/paste the combined preset once in that case. Send a non-command chat message on a device to confirm the visible layout, custom suffix and fresh 12-char junk. No runtime/device proof is claimed."
+  "note": "Checks the import preset and static reverse-engineering evidence only. The new APK enables compiled defaults out of box on a clean install; the native stub uses ET_DYN/ASLR-safe PC-relative offsets. An existing config.json can override them, so import/paste the combined preset once in that case. Send a non-command chat message on a device to confirm the visible layout, custom suffix and fresh 12-char junk. No runtime/device proof is claimed."
 }

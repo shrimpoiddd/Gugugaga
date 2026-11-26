@@ -4,7 +4,7 @@
   "entries": [
     {
       "name": "lib/arm64-v8a/libReverseSigma.so",
-      "sha256": "460b93396ae46e4114dd7972d2085eb9637c77c6f6c28b29681e30ac5526a0f4",
+      "sha256": "2318201e456b5d2e7ec5899800cac04ae4bb1712ac9b2c7a72157850c97010de",
       "size": 6942720,
       "new_segment": {
         "index": 8,
@@ -33,14 +33,15 @@
       ],
       "out_of_box_stub": {
         "stub_vaddr": 7331840,
-        "stub_sha256": "c9a766d1cdeece7642d5d3daa6fda922cbb3edff2c92fb6047f9678a79b67b43",
+        "stub_sha256": "ff6abbb7d6b4044531962f1b894ed10f3c7951d291654b32fce33ca918443110",
+        "pointer_table": "PC-relative offsets from each table entry (ET_DYN/ASLR safe)",
         "pop_messages": 22,
         "death_messages": 6
       }
     },
     {
       "name": "assets/assets/icu/demo.dat",
-      "sha256": "460b93396ae46e4114dd7972d2085eb9637c77c6f6c28b29681e30ac5526a0f4",
+      "sha256": "2318201e456b5d2e7ec5899800cac04ae4bb1712ac9b2c7a72157850c97010de",
       "size": 6942720,
       "new_segment": {
         "index": 8,
@@ -69,7 +70,8 @@
       ],
       "out_of_box_stub": {
         "stub_vaddr": 7331840,
-        "stub_sha256": "c9a766d1cdeece7642d5d3daa6fda922cbb3edff2c92fb6047f9678a79b67b43",
+        "stub_sha256": "ff6abbb7d6b4044531962f1b894ed10f3c7951d291654b32fce33ca918443110",
+        "pointer_table": "PC-relative offsets from each table entry (ET_DYN/ASLR safe)",
         "pop_messages": 22,
         "death_messages": 6
       }

@@ -1,11 +1,11 @@
 # Spiral rebrand (launcher + in-game) — verification
 
-Generated 2026-11-25T19:56:13.247551+00:00 · workflow run [https://github.com/shrimpoiddd/Gugugaga/actions/runs/45689831368](https://github.com/shrimpoiddd/Gugugaga/actions/runs/45689831368).
+Generated 2026-11-26T06:30:05.198882+00:00 · workflow run [https://github.com/shrimpoiddd/Gugugaga/actions/runs/45768404078](https://github.com/shrimpoiddd/Gugugaga/actions/runs/45768404078).
 
 ## Deliverable
 
 - **[Spiral-1.21.111-b190-nukkit-dev.apk](https://github.com/shrimpoiddd/Gugugaga/releases/tag/Spiral-rename)** — published as a GitHub release asset.
-- SHA-256: `130fb8b317f8332a0a803d9681a5dd8123f3a6cac9d73a152bdc4e688d72701e`
+- SHA-256: `97ba8cd7d9d7ea1466a0bf0390337cd89613e179130a1b047c27cc4fb422a02d`
 - Size: 330,915,451 bytes (315.59 MiB)
 - Original asset SHA-256: `297a216bdc6a277d01aefab1f3d392cb9bef3f225fcea91799ec1a687414814a` (matched before patching)
 - Label: **Spiral** (was `Gatyo`)
@@ -103,9 +103,9 @@ This is **not** a web-port module and **not** a newly compiled native module; it
 - Custom suffix: `Spiral` — edit `chatClientName` in the preset to change it. Junk: `12` fresh random alphanumeric characters per non-command message.
 - Preset files: `Spiral-chat-suffix.config.json` / `.txt` (Chat only) and `Spiral-all.config.json` / `.txt` (Chat + PopCounter + targeting + all 22/6 messages); all are attached to the release.
 - Static verifier: `tools/verify_chat_suffix.py`, `tools/verify_out_of_box.py` and `tests/chatsuffix.test.js` / `tests/outofbox.test.js`. The presets disable Chat features that would add extra words, extra pipes, small-caps substitutions, fake names or commands.
-- Sample: `> hello | Spiral | DADpgDRukouw`
-- Sample: `> Spiral pop test | Spiral | Q0ZnHzjrQfFJ`
-- Sample: `> GG | Spiral | MqRHKUw76IlR`
+- Sample: `> hello | Spiral | m4H4gqHEs5tY`
+- Sample: `> Spiral pop test | Spiral | rZfx5u7oyoi1`
+- Sample: `> GG | Spiral | LDNZGc2Huv5h`
 
 > Static verification only: send a non-command chat message on a device to confirm the visible layout. No runtime/device proof is claimed here.
 
@@ -115,6 +115,7 @@ This is **not** a web-port module and **not** a newly compiled native module; it
 - Clean-install import required: **False**. Existing-config fallback: **True** (import `Spiral-all.config.json` once if an old `config.json` overrides defaults).
 - Native initializer verified in 2 ELF copies. The stub sets the BSS gates `chatModule`, `chatGreenText`, `popCounter`, `popSendPop` and `popSendDeath`; sets the `.data` `chatPrefixLength:1` / `chatSuffixLength:12` defaults; and builds heap-backed `std::string` vectors from the canonical 22+6 messages before config load.
 - The appended PT_LOAD is R+X, not W+X. The stub calls only the existing `operator new` and `memcpy` PLT entries; no new native module, web-port module, color-code renderer or private config file was added.
+- Crash fix: the injected library is `ET_DYN`, so the stub stores PC-relative offsets to its strings instead of absolute virtual-address qwords. An earlier absolute-pointer table would be invalid after ASLR and could auto-close the app at startup; the verifier now rejects it.
 
 > Static verification only. No device/runtime proof of ClickGUI visibility, import flow, pop-message sending or chat-suffix behavior is claimed here.
 
@@ -159,14 +160,14 @@ Verified using v4 scheme (APK Signature Scheme v4): false
 Verified for SourceStamp: false
 Number of signers: 1
 V3.0 Signer: certificate DN: CN=Spiral, O=Spiral, C=US
-V3.0 Signer: certificate SHA-256 digest: 8050c0120da0a15b3bbc82dd3070fe2dace90d3440af40a179839fcd8e49358f
-V3.0 Signer: certificate SHA-1 digest: 795527bdfc354d5300f01a3a3dfc777547cdda20
-V3.0 Signer: certificate MD5 digest: cc4eae4089784a611f74dfcb96d668f1
+V3.0 Signer: certificate SHA-256 digest: 85a82719b53c06bd79ef3df109d3e6092c17c859b420d685506a02b906278339
+V3.0 Signer: certificate SHA-1 digest: 6b702fd032cb00abe3755b0f8451d63a05371ff3
+V3.0 Signer: certificate MD5 digest: 1f575f1d04a01ce6fef8a89ca59789d4
 V3.0 Signer: key algorithm: RSA
 V3.0 Signer: key size (bits): 2048
-V3.0 Signer: public key SHA-256 digest: a7fe3dfe2b13c4bc4f563c5dc5a7055ada5f5c3bf2be663a5920ee75ef725318
-V3.0 Signer: public key SHA-1 digest: d7097b198828a6826f7342a2c2529c6405763c5d
-V3.0 Signer: public key MD5 digest: f32a29825409b6f2f239453c0c858413
+V3.0 Signer: public key SHA-256 digest: bcce43e99100b171e2e7c86abcc8fc503e7633424aa8de2d47053f70abd47ca4
+V3.0 Signer: public key SHA-1 digest: 3acbe7b233a69067ea2b923b8855dd5be3d1e30b
+V3.0 Signer: public key MD5 digest: ab9b9df328139afa344d82142e482e10
 ```
 
 ### `apksigner verify --min-sdk-version 21`
@@ -186,14 +187,14 @@ Verified using v4 scheme (APK Signature Scheme v4): false
 Verified for SourceStamp: false
 Number of signers: 1
 V3.0 Signer: certificate DN: CN=Spiral, O=Spiral, C=US
-V3.0 Signer: certificate SHA-256 digest: 8050c0120da0a15b3bbc82dd3070fe2dace90d3440af40a179839fcd8e49358f
-V3.0 Signer: certificate SHA-1 digest: 795527bdfc354d5300f01a3a3dfc777547cdda20
-V3.0 Signer: certificate MD5 digest: cc4eae4089784a611f74dfcb96d668f1
+V3.0 Signer: certificate SHA-256 digest: 85a82719b53c06bd79ef3df109d3e6092c17c859b420d685506a02b906278339
+V3.0 Signer: certificate SHA-1 digest: 6b702fd032cb00abe3755b0f8451d63a05371ff3
+V3.0 Signer: certificate MD5 digest: 1f575f1d04a01ce6fef8a89ca59789d4
 V3.0 Signer: key algorithm: RSA
 V3.0 Signer: key size (bits): 2048
-V3.0 Signer: public key SHA-256 digest: a7fe3dfe2b13c4bc4f563c5dc5a7055ada5f5c3bf2be663a5920ee75ef725318
-V3.0 Signer: public key SHA-1 digest: d7097b198828a6826f7342a2c2529c6405763c5d
-V3.0 Signer: public key MD5 digest: f32a29825409b6f2f239453c0c858413
+V3.0 Signer: public key SHA-256 digest: bcce43e99100b171e2e7c86abcc8fc503e7633424aa8de2d47053f70abd47ca4
+V3.0 Signer: public key SHA-1 digest: 3acbe7b233a69067ea2b923b8855dd5be3d1e30b
+V3.0 Signer: public key MD5 digest: ab9b9df328139afa344d82142e482e10
 WARNING: META-INF/androidx.savedstate_savedstate.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
 WARNING: META-INF/androidx.browser_browser.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
 WARNING: META-INF/androidx.emoji2_emoji2.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
