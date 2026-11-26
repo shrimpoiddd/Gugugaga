@@ -2,6 +2,10 @@ name: Rebrand Gatyo to Spiral (launcher + in-game + presets)
 
 # Surgical repack executed on GitHub's runner because the 315 MiB release asset
 # cannot be copied into the Arena workspace (100 MiB limit).
+# v9: startup-crash fix. The injected library is ET_DYN, so the out-of-box
+# stub's string table now uses PC-relative offsets instead of absolute vaddr
+# qwords that would be invalid after ASLR/load bias. Verifiers reject absolute
+# string-table pointers and rebuild/compare the corrected stub.
 # v8: fix "not sending pop messages / can't find the chat suffix" by enabling
 # the existing native Chat + PopCounter gates and the 22+6 message vectors OUT
 # OF BOX on a clean install, renaming the ClickGUI labels, and attaching one

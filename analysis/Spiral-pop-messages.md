@@ -128,7 +128,7 @@ messages* back ON in-game only if you deliberately want random selection.
   `popRandomMessage` OFF, plus exact preset sync.
 - `tools/verify_out_of_box.py` — rebuilds the native initializer stub from the
   canonical 22/6 lists and checks the combined preset, native patch reports,
-  R+X PT_LOAD and final ELF SHAs.
+  R+X PT_LOAD, ET_DYN-safe PC-relative string offsets and final ELF SHAs.
 
 **Static only:** the APK is never installed/run here. A clean install should now
 have the visible 22-line list and sequential rotation without an import; an old

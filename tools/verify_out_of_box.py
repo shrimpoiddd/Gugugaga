@@ -154,6 +154,13 @@ def main():
                 errors.append(f'{name}: exactly one stub page required')
             if rep.get('string_pages') != len(rep.get('strings', [])):
                 errors.append(f'{name}: string page count does not match relocated strings')
+            if 'ET_DYN' not in stub.get('pointer_table', ''):
+                errors.append(f'{name}: stub must use ET_DYN-safe PC-relative offsets')
+            rels = stub.get('table_relative_offsets')
+            if (not isinstance(rels, list) or len(rels) != 28 or
+                    any(not isinstance(r, int) or not 0 <= r < stub.get('page_size', 4096)
+                        for r in rels)):
+                errors.append(f'{name}: stub string table is not PC-relative')
             if rep.get('new_segment', {}).get('p_flags') != 5:
                 errors.append(f'{name}: appended PT_LOAD must be R+X, not W+X')
             if not runtime:
@@ -178,6 +185,8 @@ def main():
                     errors.append(f'{name}: recomputed stub SHA-256 mismatch')
                 if rebuilt_report['canonical_messages_sha256'] != stub.get('canonical_messages_sha256'):
                     errors.append(f'{name}: canonical message digest mismatch')
+                if rebuilt_report['pointer_table'] != stub.get('pointer_table'):
+                    errors.append(f'{name}: recomputed stub pointer-table mode mismatch')
                 if len(rebuilt) != stub.get('stub_size'):
                     errors.append(f'{name}: recomputed stub size mismatch')
             except Exception as e:
@@ -190,6 +199,7 @@ def main():
                 'canonical_messages_sha256': stub.get('canonical_messages_sha256'),
                 'pop_messages': stub.get('pop_messages'),
                 'death_messages': stub.get('death_messages'),
+                'pointer_table': stub.get('pointer_table'),
                 'runtime_changes': len((runtime or {}).get('changes', [])),
             })
         if len(all_shas) != 1:
@@ -222,10 +232,11 @@ def main():
         'verification': 'static only',
         'runtime_proof': False,
         'note': ('Checks the combined import preset and static native patch '
-                 'reports only. The new APK enables the existing Chat and '
-                 'PopCounter gates out of box on a fresh install; an existing '
-                 'private config.json can override them, so import/paste the '
-                 'one-file preset once in that case. No device/runtime proof.'),
+                 'reports only, including ET_DYN/ASLR-safe PC-relative string '
+                 'tables. The new APK enables the existing Chat and PopCounter '
+                 'gates out of box on a fresh install; an existing private '
+                 'config.json can override them, so import/paste the one-file '
+                 'preset once in that case. No device/runtime proof.'),
     }
     Path(args.out).write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({k: report[k] for k in

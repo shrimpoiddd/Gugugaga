@@ -74,11 +74,22 @@ private `config.json`). This single preset includes Chat suffix, PopCounter,
 targeting, and all 22/6 messages. The standalone Chat-only and pop-only presets
 remain attached for reference.
 
-## 5. What is and is not proven
+## 5. Why the first out-of-box build could auto-close
+
+`libReverseSigma.so` is `ET_DYN`, so Android loads it with an ASLR load bias.
+The first out-of-box stub stored absolute virtual addresses in its appended
+string table. That page has no dynamic relocations, so those pointers would
+become invalid once the library was relocated — a concrete startup-crash cause.
+The corrected build stores **PC-relative offsets** from each table entry to its
+string and verifies that no absolute vaddr qwords remain. Use the latest
+`Spiral-rename` asset, not the earlier `130fb8b3…` build.
+
+## 6. What is and is not proven
 
 Static verifiers rebuild the native initializer, check both ELF copies, check
 the combined preset against the canonical 22/6 lists and standalone Chat
-preset, and confirm the appended PT_LOAD is R+X (not W+X). See
+preset, confirm the appended PT_LOAD is R+X (not W+X), and reject absolute
+string-table pointers. See
 [`Spiral-out-of-box-verify.json`](Spiral-out-of-box-verify.json) and
 [`Spiral-rename-verification.md`](Spiral-rename-verification.md).
 

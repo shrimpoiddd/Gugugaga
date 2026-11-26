@@ -102,6 +102,8 @@ evidence, customization instructions and caveats.
 - [Machine-readable chat-suffix verification](Spiral-chat-suffix-verify.json),
   [out-of-box verification](Spiral-out-of-box-verify.json)
 - The combined and standalone config files are attached to the `Spiral-rename` release.
+- Crash fix: the `ET_DYN` native stub now uses PC-relative string offsets, not
+  absolute vaddr qwords that would be invalid after ASLR/load bias.
 
 Static verification only: send a non-command chat message on a device to
 confirm the visible layout; no runtime/device proof is claimed. See

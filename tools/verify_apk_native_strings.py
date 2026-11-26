@@ -150,7 +150,7 @@ def main():
 
         # Optional out-of-box default initializer stub. No W+X mapping: the
         # whole appended PT_LOAD is R+X and contains only code and read-only
-        # pointer/string tables.
+        # PC-relative offset/string tables (no unrelocated absolute vaddrs).
         stub = rep.get('stub')
         if stub:
             if not (p['p_flags'] & PF_X):
@@ -162,8 +162,29 @@ def main():
             if not (p['p_vaddr'] <= stub['stub_vaddr'] < p['p_vaddr'] + p['p_filesz']):
                 errors.append(f'{n}: stub vaddr outside new PT_LOAD')
             fo = stub['stub_vaddr'] - delta
-            if hashlib.sha256(blob[fo:fo + stub['stub_size']]).hexdigest() != stub['stub_sha256']:
+            stub_page = blob[fo:fo + stub['stub_size']]
+            if hashlib.sha256(stub_page).hexdigest() != stub['stub_sha256']:
                 errors.append(f'{n}: out-of-box stub SHA-256 mismatch')
+            # ET_DYN/ASLR safety: the appended PT_LOAD has no dynamic relocations.
+            # Every table qword must be a small PC-relative offset, never an
+            # absolute vaddr that would become invalid under a load bias.
+            if 'ET_DYN' not in stub.get('pointer_table', ''):
+                errors.append(f'{n}: stub pointer table is not ET_DYN-safe')
+            t_start, t_end = stub.get('pop_table_offset'), stub.get('strings_offset')
+            lengths = stub.get('message_lengths', [])
+            rels = stub.get('table_relative_offsets', [])
+            if (t_start is None or t_end is None or not lengths or len(rels) != len(lengths)
+                    or (t_end - t_start) != 16 * len(lengths)):
+                errors.append(f'{n}: stub relative-offset table metadata incomplete')
+            else:
+                for idx, j in enumerate(range(t_start, t_end, 16)):
+                    off, ln = struct.unpack_from('<QQ', stub_page, j)
+                    if (off != rels[idx] or ln != lengths[idx]
+                            or off >= stub.get('page_size', 0x1000)
+                            or p['p_vaddr'] <= off < p['p_vaddr'] + p['p_filesz']):
+                        errors.append(f'{n}: stub table entry {idx} is not a safe '
+                                      f'PC-relative offset/length')
+                        break
             runtime = rep.get('runtime_defaults')
             if not runtime:
                 errors.append(f'{n}: runtime default patch report missing')
@@ -232,6 +253,7 @@ def main():
             'remaining_samples': remaining[:8],
             'out_of_box_stub': (dict(stub_vaddr=stub['stub_vaddr'],
                                      stub_sha256=stub['stub_sha256'],
+                                     pointer_table=stub.get('pointer_table'),
                                      pop_messages=stub['pop_messages'],
                                      death_messages=stub['death_messages'])
                                 if stub else None),

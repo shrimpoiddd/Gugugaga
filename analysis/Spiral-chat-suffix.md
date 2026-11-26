@@ -110,7 +110,7 @@ Static reverse-engineering of the AArch64 native library:
 | Second separator plus 12 junk chars | `chatSuffixTag:true`, `chatSuffixLength:12`, upper/lower/nums `true` | Generator `0x383ee8` builds from `A-Z` (`0x825b8`), `a-z` (`0x5944d`) and `0-9` (`0x3ea2a`); append code at `0x2f8ac4`–`0x2f8b28`. `.data 0x551df8` default `8 → 12`. |
 | Flat config keys | `chatClientName`, `chatSuffixLength`, … | Save `0x29a8bc`–`0x29a954`; load `0x2aab58`–`0x2aabec`. `chatClientName` is a JSON string (type 3). |
 | Out-of-box gates | BSS `chatModule 0x697f20`, `chatGreenText 0x697f24`, `popCounter 0x697fa8`, `popSendPop 0x697fb4`, `popSendDeath 0x697fb8` | The appended initializer writes `1` to each gate before config load. Those addresses are BSS and cannot be patched as file-backed bytes; the stub uses real instructions instead. |
-| Preloaded 22+6 vectors | BSS `popMessages 0x697fc0`, `popDeathMessages 0x697fd8` | The stub allocates `count*24` bytes with the existing `operator new` PLT and builds long libc++ `std::string` objects with `memcpy`, matching the native helper at `0x27be60`. |
+| Preloaded 22+6 vectors | BSS `popMessages 0x697fc0`, `popDeathMessages 0x697fd8` | The stub allocates `count*24` bytes with the existing `operator new` PLT and builds long libc++ `std::string` objects with `memcpy`, matching the native helper at `0x27be60`. String-table entries are PC-relative offsets, not absolute vaddrs, so the `ET_DYN` library stays valid under ASLR/load bias. |
 
 The native client has a duplicate guard: if a message already ends with the exact
 `chatClientName` suffix, it omits the client-name suffix. Choose a suffix that
@@ -130,6 +130,9 @@ both ELF copies.
 against a real server in this environment. No device/runtime proof is claimed
 for ClickGUI visibility, the import flow, pop-message sending, or the visible
 chat suffix. The previous release only shipped import presets; this build adds
-compiled out-of-box defaults and the one-file fallback. If it still does not
-behave on your device, that is a runtime issue requiring a device log, not
-something the static verifiers can prove here.
+compiled out-of-box defaults and the one-file fallback. A later rebuild also
+replaced absolute string-table pointers with PC-relative offsets after finding
+they would be invalid under the `ET_DYN` library's ASLR load bias and could
+auto-close the app. If it still does not behave on your device, that is a
+runtime issue requiring a device log, not something the static verifiers can
+prove here.

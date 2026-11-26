@@ -109,6 +109,7 @@ NATIVE_EVIDENCE = {
                       'popSendDeath 0x697fb8'],
         'compiled_values': ['chatClientName=Spiral', 'chatSuffixLength=12',
                             'popRandomMessage=false', 'antiBot=false'],
+        'pointer_table': 'PC-relative offsets (ET_DYN/ASLR safe; no absolute vaddr qwords)',
         'combined_preset': 'config/Spiral-all.config.json',
         'clean_install_import_required': False,
         'existing_config_import_fallback': True,
@@ -235,9 +236,10 @@ def main():
         'runtime_proof': False,
         'note': ('Checks the import preset and static reverse-engineering evidence only. '
                  'The new APK enables compiled defaults out of box on a clean install; '
-                 'an existing config.json can override them, so import/paste the combined '
-                 'preset once in that case. Send a non-command chat message on a device '
-                 'to confirm the visible layout, custom suffix and fresh 12-char junk. '
+                 'the native stub uses ET_DYN/ASLR-safe PC-relative offsets. An existing '
+                 'config.json can override them, so import/paste the combined preset '
+                 'once in that case. Send a non-command chat message on a device to '
+                 'confirm the visible layout, custom suffix and fresh 12-char junk. '
                  'No runtime/device proof is claimed.'),
     }
     with open(args.out, 'w', encoding='utf-8') as f:

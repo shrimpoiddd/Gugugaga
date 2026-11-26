@@ -12,6 +12,8 @@ constructor, before config load, and:
   * heap-allocates the 22 pop + 6 death message vectors with real
     libc++ std::string objects (long-string layout), so no static BSS bytes
     need to be invented;
+  * uses PC-relative data offsets, NOT absolute virtual addresses, because the
+    injected library is ET_DYN and receives an ASLR load bias at runtime;
   * leaves the existing native Chat/PopCounter modules and handlers in place.
 
 It does NOT add a new native module, a web-port module, or a color-code
@@ -114,7 +116,9 @@ start:
   add sp, sp, #0x20
   ret
 
-// x0=vector*, x1=table*, w2=count. Table entries: string pointer + byte length.
+// x0=vector*, x1=table*, w2=count. Table entries: PC-relative offset from
+// the table entry to its string + byte length. No absolute vaddrs are stored:
+// the ELF is ET_DYN, so an ASLR load bias would make raw pointers crash.
 // Allocates count*24 bytes and constructs long libc++ std::string objects:
 //   +0 ((length|7)+1)|1, +8 size, +16 heap char buffer. This mirrors the
 //   native std::string copy helper at 0x27be60 (csinc + orr), so the existing
@@ -141,8 +145,9 @@ build_vector:
 loop:
   cmp w25, w21
   b.ge done
-  ldr x26, [x24]            // string pointer
+  ldr x26, [x24]            // PC-relative offset to string
   ldr x27, [x24, #8]        // byte length
+  add x26, x26, x24         // runtime string pointer (table entry + offset)
   orr x28, x27, #7          // size | 7
   add x28, x28, #1           // native csinc: (size | 7) + 1
   mov x0, x28
@@ -222,7 +227,10 @@ def build_stub(stub_vaddr, config_dir):
     page = bytearray(PAGE)
     page[:len(code)] = code
 
-    # String blob and pointer/length tables.
+    # String blob and PC-relative offset/length tables. The ELF is ET_DYN:
+    # absolute vaddr qwords would not be relocated in the appended PT_LOAD and
+    # would become invalid after ASLR. Each entry stores (string_off -
+    # table_entry_off), which stays correct at any load bias.
     blob = bytearray()
     offsets = []
     for s in pop + death:
@@ -232,9 +240,14 @@ def build_stub(stub_vaddr, config_dir):
     if strings_off + len(blob) > PAGE:
         raise ValueError(f'stub data exceeds one page: {strings_off + len(blob):#x}')
     page[strings_off:strings_off + len(blob)] = blob
+    relative_offsets = []
     for i, (s, off) in enumerate(zip(pop + death, offsets)):
-        entry = struct.pack('<QQ', stub_vaddr + off, len(s.encode('utf-8')))
         table_off = pop_off + i * 16 if i < 22 else death_off + (i - 22) * 16
+        rel = off - table_off
+        if not 0 <= rel < PAGE:
+            raise ValueError(f'string table relative offset out of page: {rel:#x}')
+        relative_offsets.append(rel)
+        entry = struct.pack('<QQ', rel, len(s.encode('utf-8')))
         page[table_off:table_off + 16] = entry
 
     # Static disassembly sanity: adr start, the two build_vector calls and the
@@ -267,7 +280,9 @@ def build_stub(stub_vaddr, config_dir):
             separators=(',', ':'), ensure_ascii=False).encode('utf-8')).hexdigest(),
         'message_lengths': [len(s.encode('utf-8')) for s in pop + death],
         'libcxx_long_string_layout': '+0 ((size|7)+1)|1, +8 size, +16 heap char buffer',
+        'pointer_table': 'PC-relative offsets from each table entry (ET_DYN/ASLR safe)',
         'string_offsets': offsets,
+        'table_relative_offsets': relative_offsets,
         'pop_vector_vaddr': POP_VECTOR_VADDR,
         'death_vector_vaddr': DEATH_VECTOR_VADDR,
         'operator_new_plt': ZNWM_PLT,
@@ -282,9 +297,11 @@ def build_stub(stub_vaddr, config_dir):
         'stub_sha256': hashlib.sha256(bytes(page)).hexdigest(),
         'verification': 'static only',
         'runtime_proof': False,
-        'note': ('The stub is called from the existing global constructor and uses '
-                 'operator new / memcpy to build real heap-backed std::string '
-                 'vectors. No device execution or import/UI test is performed.'),
+        'note': ('The stub is called from the existing global constructor, uses '
+                 'PC-relative offsets for its string table, and calls operator new / '
+                 'memcpy to build real heap-backed std::string vectors. No absolute '
+                 'virtual-address qwords are stored in the ET_DYN appended segment. '
+                 'No device execution or import/UI test is performed.'),
     }
     return bytes(page), report
 

@@ -286,6 +286,10 @@ def main():
         A('- The appended PT_LOAD is R+X, not W+X. The stub calls only the existing '
           '`operator new` and `memcpy` PLT entries; no new native module, web-port module, '
           'color-code renderer or private config file was added.')
+        A('- Crash fix: the injected library is `ET_DYN`, so the stub stores '
+          'PC-relative offsets to its strings instead of absolute virtual-address '
+          'qwords. An earlier absolute-pointer table would be invalid after ASLR '
+          'and could auto-close the app at startup; the verifier now rejects it.')
         A('')
         A('> Static verification only. No device/runtime proof of ClickGUI visibility, '
           'import flow, pop-message sending or chat-suffix behavior is claimed here.')
@@ -400,7 +404,8 @@ def main():
              f'- Chat suffix + pop rotation: see [Spiral-out-of-box.md]'
              f'(Spiral-out-of-box.md) and [Spiral-chat-suffix.md](Spiral-chat-suffix.md). '
              f'A clean install enables the existing native Chat/PopCounter modules out of '
-             f'box; if an old `config.json` overrides them, import the attached '
+             f'box; the `ET_DYN` stub uses PC-relative offsets to avoid ASLR startup '
+             f'crashes. If an old `config.json` overrides them, import the attached '
              f'`Spiral-all.config.json` / `.txt` one-file preset.\n')
     if marker in readme:
         readme = re.sub(re.escape(marker) + r'.*?(?=\n## |\Z)', block.rstrip() + '\n',

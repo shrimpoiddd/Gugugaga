@@ -549,9 +549,10 @@ def main():
             'anti_bot': False,
             'note': ('A small initializer stub in the existing native client '
                      'turns on the BSS gates and builds the 22+6 heap-backed '
-                     'message vectors. No new native module, web-port module, '
-                     'color code, or private config.json is baked into the APK. '
-                     'An existing config.json can still override compiled '
+                     'message vectors using ET_DYN-safe PC-relative string '
+                     'offsets. No new native module, web-port module, color '
+                     'code, or private config.json is baked into the APK. An '
+                     'existing config.json can still override compiled '
                      'defaults, so the combined import-all preset remains the '
                      'one-file fallback.'),
         },
