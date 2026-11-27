@@ -1,0 +1,59 @@
+name: Probe Minecraft native input paths (static, one-off)
+
+on:
+  push:
+    paths:
+      - '.github/workflows/probe-minecraft.yml'
+      - 'analysis/probe-trigger.txt'
+      - 'analysis/probe_minecraft.py'
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: minecraft-native-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Install Python ELF tools
+        run: |
+          set -euo pipefail
+          python3 -m pip install --user pyelftools capstone
+
+      - name: Download Gatyobase APK
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/gatyo
+          gh release download Gatyobase --repo "${{ github.repository }}" --pattern '*.apk' --dir /tmp/gatyo --clobber
+          test -f /tmp/gatyo/Gatyo-1.21.111-b190-nukkit-dev.apk
+
+      - name: Generate static native/DEX input probe
+        run: |
+          set -euo pipefail
+          python3 analysis/probe_minecraft.py
+          test -s analysis/minecraft-native-probe.md
+
+      - name: Commit probe report
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add analysis/minecraft-native-probe.md
+          if git diff --cached --quiet; then
+            echo 'No report change'
+          else
+            git commit -m 'Add static libminecraftpe input-path probe report'
+            git push origin HEAD:${{ github.ref_name }}
+          fi
