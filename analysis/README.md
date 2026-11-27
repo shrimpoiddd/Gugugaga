@@ -41,7 +41,7 @@ never executed, installed, decompiled to Java/source, or repackaged.
 - [Download the re-signed Spiral APK](https://github.com/shrimpoiddd/Gugugaga/releases/tag/Spiral-rename)
 - Launcher label and visible in-game branding changed from `Gatyo`/`gato` to `Spiral`; plain pop/death fallback templates and the `antiBot`/`popRandomMessage` defaults were patched in both native copies. All other entries are byte-identical.
 - Chat suffix + pop rotation: see [Spiral-out-of-box.md](Spiral-out-of-box.md) and [Spiral-chat-suffix.md](Spiral-chat-suffix.md). A clean install enables the existing native Chat/PopCounter modules out of box; the `ET_DYN` stub uses PC-relative offsets to avoid ASLR startup crashes. If an old `config.json` overrides them, import the attached `Spiral-all.config.json` / `.txt` one-file preset.
-- Movement → `jetpack`: see [Spiral-jetpack.md](Spiral-jetpack.md). Forces the joystick fully forward while ON, no sprint flag, OFF by default.
+- Movement → `jetpack`: see [Spiral-jetpack.md](Spiral-jetpack.md). Forces the joystick fully forward while ON, no sprint flag, OFF by default; optional `Spiral-jetpack.*` presets are attached.
 
 ## Spiral in-game UI strings
 

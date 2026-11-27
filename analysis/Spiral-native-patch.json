@@ -5,7 +5,7 @@
     "original_size": 6804944,
     "patched_size": 6942720,
     "original_sha256": "12ab609dde72b0443c0d438ef46f6ced524e85cc58da252c60a0011ce6e59cc5",
-    "patched_sha256": "2318201e456b5d2e7ec5899800cac04ae4bb1712ac9b2c7a72157850c97010de",
+    "patched_sha256": "219975076bd03c6434a3005e8a8a4bbd450aa59565e139d84ba91959be8e76ed",
     "new_name": "Spiral",
     "strings_redirected": 30,
     "skipped_occurrences": 16833,
@@ -32,7 +32,7 @@
       "kind": "out_of_box_native_defaults_stub",
       "stub_vaddr": 7331840,
       "page_size": 4096,
-      "code_size": 348,
+      "code_size": 464,
       "code_size_aligned": 512,
       "data_offset": 512,
       "pop_table_offset": 512,
@@ -133,6 +133,40 @@
         2038,
         2084
       ],
+      "jetpack_input_offset": 352,
+      "jetpack_input_vaddr": 7332192,
+      "jetpack_gate_vaddr": 6912944,
+      "jetpack_axis_x_field": 3664,
+      "jetpack_axis_y_field": 3668,
+      "jetpack_axis_x_value": 0,
+      "jetpack_axis_y_value": 1065353216,
+      "jetpack_get_axis_plt": 5373312,
+      "jetpack_module_replacements": [
+        {
+          "before": "alwaysSprinting",
+          "after": "jetpack"
+        },
+        {
+          "before": "Correr siempre",
+          "after": "jetpack"
+        },
+        {
+          "before": "Always sprint",
+          "after": "jetpack"
+        },
+        {
+          "before": "Mantiene el sprint activo sin tocar el bot\u00f3n de correr.",
+          "after": "Joystick siempre al frente, sin correr."
+        },
+        {
+          "before": "Keeps you sprinting without holding the sprint button.",
+          "after": "Forces joystick fully forward; no sprint."
+        }
+      ],
+      "jetpack_no_sprint": {
+        "start_vaddr": 3393568,
+        "end_vaddr": 3393608
+      },
       "pop_vector_vaddr": 6913984,
       "death_vector_vaddr": 6914008,
       "operator_new_plt": 5373280,
@@ -209,10 +243,10 @@
         "new_hex": "a10f00f021403d9188018052690a8e5228000039288c8d52294dae72e00314aae20313aa291000b8285000b8e0fb0194",
         "sso_string": "Spiral"
       },
-      "stub_sha256": "ff6abbb7d6b4044531962f1b894ed10f3c7951d291654b32fce33ca918443110",
+      "stub_sha256": "910a94ffedfc085ff52951c6f7a4536c89d82ec2728ac3b4d865a0ae7ae72eff",
       "verification": "static only",
       "runtime_proof": false,
-      "note": "The stub is called from the existing global constructor, uses PC-relative offsets for its string table, and calls operator new / memcpy to build real heap-backed std::string vectors. No absolute virtual-address qwords are stored in the ET_DYN appended segment. No device execution or import/UI test is performed.",
+      "note": "The out-of-box initializer is called from the existing global constructor, uses PC-relative offsets for its string table, and calls operator new / memcpy to build heap-backed std::string vectors. The jetpack input stub is called from the existing Android input handler and forces axis (0.0, 1.0) while the renamed BSS gate is ON; the old setSprinting(true) call is removed. No absolute virtual-address qwords are stored in the ET_DYN appended segment. No device execution, import/UI test, or runtime proof is performed.",
       "stub_file_offset": 6938624,
       "stub_size": 4096
     },
@@ -1392,10 +1426,19 @@
     ],
     "runtime_defaults": {
       "input_size": 6942720,
-      "input_sha256": "49c0f515e53625ac01912b03bb8ebe4e233498e3d2a12856e8d47985e3b7a2ac",
+      "input_sha256": "677030051d67d7ac2a0a63e3748ac1fba9414c903b7354988ad038452665118a",
       "output_size": 6942720,
-      "output_sha256": "2318201e456b5d2e7ec5899800cac04ae4bb1712ac9b2c7a72157850c97010de",
+      "output_sha256": "219975076bd03c6434a3005e8a8a4bbd450aa59565e139d84ba91959be8e76ed",
       "stub_vaddr": 7331840,
+      "jetpack_vaddr": 7332192,
+      "jetpack_module": {
+        "name": "jetpack",
+        "category": "Movement",
+        "behavior": "always full-forward joystick, no sprint",
+        "axis_x": 0.0,
+        "axis_y": 1.0,
+        "bss_gate_vaddr": 6912944
+      },
       "changes": [
         {
           "label": "ui:Client name suffix->Chat suffix",
@@ -1555,11 +1598,57 @@
           "vaddr": 4853440,
           "old_hex": "1f0800f9",
           "new_hex": "1f2003d5"
+        },
+        {
+          "label": "jetpack:string:alwaysSprinting->jetpack",
+          "file_offset": 327271,
+          "old_hex": "616c77617973537072696e74696e6700",
+          "new_hex": "6a65747061636b000000000000000000"
+        },
+        {
+          "label": "jetpack:string:Correr siempre->jetpack",
+          "file_offset": 364244,
+          "old_hex": "436f72726572207369656d70726500",
+          "new_hex": "6a65747061636b0000000000000000"
+        },
+        {
+          "label": "jetpack:string:Always sprint->jetpack",
+          "file_offset": 305040,
+          "old_hex": "416c7761797320737072696e7400",
+          "new_hex": "6a65747061636b00000000000000"
+        },
+        {
+          "label": "jetpack:string:Mantiene el sprint activo sin tocar el bot\u00f3n de correr.->Joystick siempre al frente, sin correr.",
+          "file_offset": 263468,
+          "old_hex": "4d616e7469656e6520656c20737072696e742061637469766f2073696e20746f63617220656c20626f74c3b36e20646520636f727265722e00",
+          "new_hex": "4a6f79737469636b207369656d70726520616c206672656e74652c2073696e20636f727265722e000000000000000000000000000000000000"
+        },
+        {
+          "label": "jetpack:string:Keeps you sprinting without holding the sprint button.->Forces joystick fully forward; no sprint.",
+          "file_offset": 416911,
+          "old_hex": "4b6565707320796f7520737072696e74696e6720776974686f757420686f6c64696e672074686520737072696e7420627574746f6e2e00",
+          "new_hex": "466f72636573206a6f79737469636b2066756c6c7920666f72776172643b206e6f20737072696e742e0000000000000000000000000000"
+        },
+        {
+          "label": "jetpack:no-sprint",
+          "file_offset": 3393568,
+          "vaddr": 3393568,
+          "old_hex": "e81c009008412191f31c009008fddf0848000037ee4d0014682644f9e08b40f92100805200013fd6",
+          "new_hex": "1f2003d51f2003d51f2003d51f2003d51f2003d51f2003d51f2003d51f2003d51f2003d51f2003d5"
+        },
+        {
+          "label": "jetpack:input-BL->stub",
+          "file_offset": 2117388,
+          "vaddr": 2117388,
+          "old_hex": "e00315aa21018052e20313aa9a6b0c94e00315aa41018052e20313aa80520ebd956b0c942000805280560ebd26000014",
+          "new_hex": "95e41394300000141f2003d51f2003d51f2003d51f2003d51f2003d51f2003d51f2003d51f2003d51f2003d51f2003d5",
+          "target_vaddr": 7332192,
+          "exit_vaddr": 2117584
         }
       ],
       "verification": "static only",
       "runtime_proof": false,
-      "note": "Length-preserving .rodata/.text/.data rewrites plus a BL to the appended initializer stub. No BSS bytes were made file-backed and no section headers were moved.",
+      "note": "Length-preserving .rodata/.text/.data rewrites plus BLs to the appended initializer and jetpack input stubs. The old setSprinting(true) call is NOPed. No BSS bytes were made file-backed and no section headers were moved.",
       "verify_errors": []
     },
     "pop_defaults_rewritten": [
@@ -1575,7 +1664,7 @@
     "original_size": 6804944,
     "patched_size": 6942720,
     "original_sha256": "12ab609dde72b0443c0d438ef46f6ced524e85cc58da252c60a0011ce6e59cc5",
-    "patched_sha256": "2318201e456b5d2e7ec5899800cac04ae4bb1712ac9b2c7a72157850c97010de",
+    "patched_sha256": "219975076bd03c6434a3005e8a8a4bbd450aa59565e139d84ba91959be8e76ed",
     "new_name": "Spiral",
     "strings_redirected": 30,
     "skipped_occurrences": 16833,
@@ -1602,7 +1691,7 @@
       "kind": "out_of_box_native_defaults_stub",
       "stub_vaddr": 7331840,
       "page_size": 4096,
-      "code_size": 348,
+      "code_size": 464,
       "code_size_aligned": 512,
       "data_offset": 512,
       "pop_table_offset": 512,
@@ -1703,6 +1792,40 @@
         2038,
         2084
       ],
+      "jetpack_input_offset": 352,
+      "jetpack_input_vaddr": 7332192,
+      "jetpack_gate_vaddr": 6912944,
+      "jetpack_axis_x_field": 3664,
+      "jetpack_axis_y_field": 3668,
+      "jetpack_axis_x_value": 0,
+      "jetpack_axis_y_value": 1065353216,
+      "jetpack_get_axis_plt": 5373312,
+      "jetpack_module_replacements": [
+        {
+          "before": "alwaysSprinting",
+          "after": "jetpack"
+        },
+        {
+          "before": "Correr siempre",
+          "after": "jetpack"
+        },
+        {
+          "before": "Always sprint",
+          "after": "jetpack"
+        },
+        {
+          "before": "Mantiene el sprint activo sin tocar el bot\u00f3n de correr.",
+          "after": "Joystick siempre al frente, sin correr."
+        },
+        {
+          "before": "Keeps you sprinting without holding the sprint button.",
+          "after": "Forces joystick fully forward; no sprint."
+        }
+      ],
+      "jetpack_no_sprint": {
+        "start_vaddr": 3393568,
+        "end_vaddr": 3393608
+      },
       "pop_vector_vaddr": 6913984,
       "death_vector_vaddr": 6914008,
       "operator_new_plt": 5373280,
@@ -1779,10 +1902,10 @@
         "new_hex": "a10f00f021403d9188018052690a8e5228000039288c8d52294dae72e00314aae20313aa291000b8285000b8e0fb0194",
         "sso_string": "Spiral"
       },
-      "stub_sha256": "ff6abbb7d6b4044531962f1b894ed10f3c7951d291654b32fce33ca918443110",
+      "stub_sha256": "910a94ffedfc085ff52951c6f7a4536c89d82ec2728ac3b4d865a0ae7ae72eff",
       "verification": "static only",
       "runtime_proof": false,
-      "note": "The stub is called from the existing global constructor, uses PC-relative offsets for its string table, and calls operator new / memcpy to build real heap-backed std::string vectors. No absolute virtual-address qwords are stored in the ET_DYN appended segment. No device execution or import/UI test is performed.",
+      "note": "The out-of-box initializer is called from the existing global constructor, uses PC-relative offsets for its string table, and calls operator new / memcpy to build heap-backed std::string vectors. The jetpack input stub is called from the existing Android input handler and forces axis (0.0, 1.0) while the renamed BSS gate is ON; the old setSprinting(true) call is removed. No absolute virtual-address qwords are stored in the ET_DYN appended segment. No device execution, import/UI test, or runtime proof is performed.",
       "stub_file_offset": 6938624,
       "stub_size": 4096
     },
@@ -2962,10 +3085,19 @@
     ],
     "runtime_defaults": {
       "input_size": 6942720,
-      "input_sha256": "49c0f515e53625ac01912b03bb8ebe4e233498e3d2a12856e8d47985e3b7a2ac",
+      "input_sha256": "677030051d67d7ac2a0a63e3748ac1fba9414c903b7354988ad038452665118a",
       "output_size": 6942720,
-      "output_sha256": "2318201e456b5d2e7ec5899800cac04ae4bb1712ac9b2c7a72157850c97010de",
+      "output_sha256": "219975076bd03c6434a3005e8a8a4bbd450aa59565e139d84ba91959be8e76ed",
       "stub_vaddr": 7331840,
+      "jetpack_vaddr": 7332192,
+      "jetpack_module": {
+        "name": "jetpack",
+        "category": "Movement",
+        "behavior": "always full-forward joystick, no sprint",
+        "axis_x": 0.0,
+        "axis_y": 1.0,
+        "bss_gate_vaddr": 6912944
+      },
       "changes": [
         {
           "label": "ui:Client name suffix->Chat suffix",
@@ -3125,11 +3257,57 @@
           "vaddr": 4853440,
           "old_hex": "1f0800f9",
           "new_hex": "1f2003d5"
+        },
+        {
+          "label": "jetpack:string:alwaysSprinting->jetpack",
+          "file_offset": 327271,
+          "old_hex": "616c77617973537072696e74696e6700",
+          "new_hex": "6a65747061636b000000000000000000"
+        },
+        {
+          "label": "jetpack:string:Correr siempre->jetpack",
+          "file_offset": 364244,
+          "old_hex": "436f72726572207369656d70726500",
+          "new_hex": "6a65747061636b0000000000000000"
+        },
+        {
+          "label": "jetpack:string:Always sprint->jetpack",
+          "file_offset": 305040,
+          "old_hex": "416c7761797320737072696e7400",
+          "new_hex": "6a65747061636b00000000000000"
+        },
+        {
+          "label": "jetpack:string:Mantiene el sprint activo sin tocar el bot\u00f3n de correr.->Joystick siempre al frente, sin correr.",
+          "file_offset": 263468,
+          "old_hex": "4d616e7469656e6520656c20737072696e742061637469766f2073696e20746f63617220656c20626f74c3b36e20646520636f727265722e00",
+          "new_hex": "4a6f79737469636b207369656d70726520616c206672656e74652c2073696e20636f727265722e000000000000000000000000000000000000"
+        },
+        {
+          "label": "jetpack:string:Keeps you sprinting without holding the sprint button.->Forces joystick fully forward; no sprint.",
+          "file_offset": 416911,
+          "old_hex": "4b6565707320796f7520737072696e74696e6720776974686f757420686f6c64696e672074686520737072696e7420627574746f6e2e00",
+          "new_hex": "466f72636573206a6f79737469636b2066756c6c7920666f72776172643b206e6f20737072696e742e0000000000000000000000000000"
+        },
+        {
+          "label": "jetpack:no-sprint",
+          "file_offset": 3393568,
+          "vaddr": 3393568,
+          "old_hex": "e81c009008412191f31c009008fddf0848000037ee4d0014682644f9e08b40f92100805200013fd6",
+          "new_hex": "1f2003d51f2003d51f2003d51f2003d51f2003d51f2003d51f2003d51f2003d51f2003d51f2003d5"
+        },
+        {
+          "label": "jetpack:input-BL->stub",
+          "file_offset": 2117388,
+          "vaddr": 2117388,
+          "old_hex": "e00315aa21018052e20313aa9a6b0c94e00315aa41018052e20313aa80520ebd956b0c942000805280560ebd26000014",
+          "new_hex": "95e41394300000141f2003d51f2003d51f2003d51f2003d51f2003d51f2003d51f2003d51f2003d51f2003d51f2003d5",
+          "target_vaddr": 7332192,
+          "exit_vaddr": 2117584
         }
       ],
       "verification": "static only",
       "runtime_proof": false,
-      "note": "Length-preserving .rodata/.text/.data rewrites plus a BL to the appended initializer stub. No BSS bytes were made file-backed and no section headers were moved.",
+      "note": "Length-preserving .rodata/.text/.data rewrites plus BLs to the appended initializer and jetpack input stubs. The old setSprinting(true) call is NOPed. No BSS bytes were made file-backed and no section headers were moved.",
       "verify_errors": []
     },
     "pop_defaults_rewritten": [

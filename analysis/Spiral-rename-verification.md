@@ -1,16 +1,17 @@
 # Spiral rebrand (launcher + in-game) — verification
 
-Generated 2026-11-26T06:30:05.198882+00:00 · workflow run [https://github.com/shrimpoiddd/Gugugaga/actions/runs/45768404078](https://github.com/shrimpoiddd/Gugugaga/actions/runs/45768404078).
+Generated 2026-11-27T13:38:08.820262+00:00 · workflow run [https://github.com/shrimpoiddd/Gugugaga/actions/runs/46008514114](https://github.com/shrimpoiddd/Gugugaga/actions/runs/46008514114).
 
 ## Deliverable
 
 - **[Spiral-1.21.111-b190-nukkit-dev.apk](https://github.com/shrimpoiddd/Gugugaga/releases/tag/Spiral-rename)** — published as a GitHub release asset.
-- SHA-256: `97ba8cd7d9d7ea1466a0bf0390337cd89613e179130a1b047c27cc4fb422a02d`
+- SHA-256: `96aaf839a46c2d4acd419d307d2bb03d3e5d73cc288c90d3e8c8cba774fc051a`
 - Size: 330,915,451 bytes (315.59 MiB)
 - Original asset SHA-256: `297a216bdc6a277d01aefab1f3d392cb9bef3f225fcea91799ec1a687414814a` (matched before patching)
 - Label: **Spiral** (was `Gatyo`)
 - In-game visible branding: **30** strings renamed to `Spiral` too.
 - **Out of box on a fresh install:** the existing native Chat and PopCounter gates are ON, the chat suffix is `Spiral` with 12 fresh random alphanumeric chars, and all 22 pop + 6 death messages are preloaded. No import is required for a clean install. If an old private `config.json` overrides the compiled defaults, use the attached `Spiral-all.config.json` / `.txt` one-file import; see [Spiral-out-of-box.md](Spiral-out-of-box.md).
+- **Movement → `jetpack`:** forces the joystick fully forward while enabled, with no sprint flag. OFF by default; see [Spiral-jetpack.md](Spiral-jetpack.md). Optional `Spiral-jetpack.config.json` / `.txt` (`jetpack:true`) presets are attached.
 
 ## What changed
 
@@ -103,9 +104,9 @@ This is **not** a web-port module and **not** a newly compiled native module; it
 - Custom suffix: `Spiral` — edit `chatClientName` in the preset to change it. Junk: `12` fresh random alphanumeric characters per non-command message.
 - Preset files: `Spiral-chat-suffix.config.json` / `.txt` (Chat only) and `Spiral-all.config.json` / `.txt` (Chat + PopCounter + targeting + all 22/6 messages); all are attached to the release.
 - Static verifier: `tools/verify_chat_suffix.py`, `tools/verify_out_of_box.py` and `tests/chatsuffix.test.js` / `tests/outofbox.test.js`. The presets disable Chat features that would add extra words, extra pipes, small-caps substitutions, fake names or commands.
-- Sample: `> hello | Spiral | m4H4gqHEs5tY`
-- Sample: `> Spiral pop test | Spiral | rZfx5u7oyoi1`
-- Sample: `> GG | Spiral | LDNZGc2Huv5h`
+- Sample: `> hello | Spiral | F9xaYDqKerLz`
+- Sample: `> Spiral pop test | Spiral | 2i9Ms1929Bf3`
+- Sample: `> GG | Spiral | yKTUOfUpLycQ`
 
 > Static verification only: send a non-command chat message on a device to confirm the visible layout. No runtime/device proof is claimed here.
 
@@ -114,10 +115,11 @@ This is **not** a web-port module and **not** a newly compiled native module; it
 - Combined import verifier: **OK**, errors: `[]`; `22` pop + `6` death messages.
 - Clean-install import required: **False**. Existing-config fallback: **True** (import `Spiral-all.config.json` once if an old `config.json` overrides defaults).
 - Native initializer verified in 2 ELF copies. The stub sets the BSS gates `chatModule`, `chatGreenText`, `popCounter`, `popSendPop` and `popSendDeath`; sets the `.data` `chatPrefixLength:1` / `chatSuffixLength:12` defaults; and builds heap-backed `std::string` vectors from the canonical 22+6 messages before config load.
-- The appended PT_LOAD is R+X, not W+X. The stub calls only the existing `operator new` and `memcpy` PLT entries; no new native module, web-port module, color-code renderer or private config file was added.
+- Movement → **`jetpack`**: forces the joystick fully forward while the module is ON, with **no sprint flag**. It is OFF by default; toggle it in **ClickGUI → Movement → jetpack**. The old `setSprinting(true)` call is removed and the Android input handler is routed to a PC-relative axis stub. See [Spiral-jetpack.md](Spiral-jetpack.md).
+- The appended PT_LOAD is R+X, not W+X. The initializer calls only the existing `operator new` and `memcpy` PLT entries; the jetpack stub calls only the existing `AMotionEvent_getAxisValue` PLT. No standalone native `.so`, web-port Chat module, color-code renderer or private config file was added.
 - Crash fix: the injected library is `ET_DYN`, so the stub stores PC-relative offsets to its strings instead of absolute virtual-address qwords. An earlier absolute-pointer table would be invalid after ASLR and could auto-close the app at startup; the verifier now rejects it.
 
-> Static verification only. No device/runtime proof of ClickGUI visibility, import flow, pop-message sending or chat-suffix behavior is claimed here.
+> Static verification only. No device/runtime proof of ClickGUI visibility, import flow, pop-message sending, chat-suffix behavior, or jetpack axis direction/speed is claimed here.
 
 ## What did NOT change
 
@@ -126,7 +128,7 @@ This is **not** a web-port module and **not** a newly compiled native module; it
 - DEX files, `libminecraftpe.so`, `libmaesdk.so`, all other native libraries, `res/`, resource IDs, package name and version are untouched.
 - Package `com.mojang.minecraftpe`, versionName `1.21.111.1`, versionCode `952111101` unchanged.
 - Deliberately preserved inside the native library: Java class names (`GatyoVideo`, …), C++ symbols, config keys and filenames (`/gatyo`, `Gatyo.json`, `gatyo_install_id`), filesystem paths and folder hints, telemetry tags, ImGui window IDs (`###GatyoMain`), and third-party `GatoClient` comparison descriptions in module tooltips. These are not the app’s own branding; rewriting them would change behaviour or mislead about real paths. Internal identifiers were never broadly replaced.
-- No new compiled native Chat module and no web-port chat-suffix module were added; the out-of-box behavior reuses the APK's existing native Chat/PopCounter modules, with a small initializer stub for compiled defaults and heap-backed lists. No private `config.json` is baked into the APK.
+- No new compiled native Chat module, no standalone native `.so`, and no web-port chat-suffix module were added. The out-of-box behavior reuses the APK's existing native Chat/PopCounter modules with a small initializer stub; `jetpack` reuses the existing Movement `alwaysSprinting` descriptor and input path with a small axis stub. No private `config.json` is baked into the APK.
 - The APK was never executed, installed, decompiled to source, or repackaged with apktool.
 
 ## Verification results
@@ -137,7 +139,7 @@ This is **not** a web-port module and **not** a newly compiled native module; it
 - Sequential rotation verified: `popRandomMessage default OFF in both native copies + config override; 22 lines rotate in order`.
 - Targeting fix verified: `antiBot default OFF in both native copies + config override` (antiBot default OFF in both native copies).
 - Chat-suffix preset verifier: **OK**, errors: `[]` (layout `> message | <custom suffix> | <12 fresh random alphanumeric chars>`, `12` fresh random alphanumeric chars, custom suffix `Spiral`; static only, no runtime/device proof).
-- Combined import + compiled-default verifier: **OK**, errors: `[]` (22 pop + 6 death messages; fresh-install import required `False`; static only, no runtime/device proof).
+- Combined import + compiled-default verifier: **OK**, errors: `[]` (22 pop + 6 death messages; jetpack `jetpack` / `always full-forward joystick, no sprint`; fresh-install import required `False`; static only, no runtime/device proof).
 - AndroidManifest parse: 125 events, labels `[['application', 'Spiral'], ['activity', 'Spiral']]`
 - New signature files: `META-INF/MANIFEST.MF, META-INF/SPIRAL.RSA, META-INF/SPIRAL.SF`
 - Signature schemes verified for minSdk 26: `['v2', 'v3']`.
@@ -160,14 +162,14 @@ Verified using v4 scheme (APK Signature Scheme v4): false
 Verified for SourceStamp: false
 Number of signers: 1
 V3.0 Signer: certificate DN: CN=Spiral, O=Spiral, C=US
-V3.0 Signer: certificate SHA-256 digest: 85a82719b53c06bd79ef3df109d3e6092c17c859b420d685506a02b906278339
-V3.0 Signer: certificate SHA-1 digest: 6b702fd032cb00abe3755b0f8451d63a05371ff3
-V3.0 Signer: certificate MD5 digest: 1f575f1d04a01ce6fef8a89ca59789d4
+V3.0 Signer: certificate SHA-256 digest: dd97e3c30de8dcbb2202fe4a737c38ff59ac13d0a14a5a977b01911a73f27258
+V3.0 Signer: certificate SHA-1 digest: cd1de8afac20fe85047bf238f9e3d702ab356fc5
+V3.0 Signer: certificate MD5 digest: 8f6132a622c6a777f8b79144ed378434
 V3.0 Signer: key algorithm: RSA
 V3.0 Signer: key size (bits): 2048
-V3.0 Signer: public key SHA-256 digest: bcce43e99100b171e2e7c86abcc8fc503e7633424aa8de2d47053f70abd47ca4
-V3.0 Signer: public key SHA-1 digest: 3acbe7b233a69067ea2b923b8855dd5be3d1e30b
-V3.0 Signer: public key MD5 digest: ab9b9df328139afa344d82142e482e10
+V3.0 Signer: public key SHA-256 digest: 678b65b0f39fb2cb454b9471f238b2f16c235b5623b2e440db086a08157b1a53
+V3.0 Signer: public key SHA-1 digest: c3f88799515248c84b08cecac333f7ab475618d7
+V3.0 Signer: public key MD5 digest: f0dd9b24f599b0f427dcfb7f00c96116
 ```
 
 ### `apksigner verify --min-sdk-version 21`
@@ -187,14 +189,14 @@ Verified using v4 scheme (APK Signature Scheme v4): false
 Verified for SourceStamp: false
 Number of signers: 1
 V3.0 Signer: certificate DN: CN=Spiral, O=Spiral, C=US
-V3.0 Signer: certificate SHA-256 digest: 85a82719b53c06bd79ef3df109d3e6092c17c859b420d685506a02b906278339
-V3.0 Signer: certificate SHA-1 digest: 6b702fd032cb00abe3755b0f8451d63a05371ff3
-V3.0 Signer: certificate MD5 digest: 1f575f1d04a01ce6fef8a89ca59789d4
+V3.0 Signer: certificate SHA-256 digest: dd97e3c30de8dcbb2202fe4a737c38ff59ac13d0a14a5a977b01911a73f27258
+V3.0 Signer: certificate SHA-1 digest: cd1de8afac20fe85047bf238f9e3d702ab356fc5
+V3.0 Signer: certificate MD5 digest: 8f6132a622c6a777f8b79144ed378434
 V3.0 Signer: key algorithm: RSA
 V3.0 Signer: key size (bits): 2048
-V3.0 Signer: public key SHA-256 digest: bcce43e99100b171e2e7c86abcc8fc503e7633424aa8de2d47053f70abd47ca4
-V3.0 Signer: public key SHA-1 digest: 3acbe7b233a69067ea2b923b8855dd5be3d1e30b
-V3.0 Signer: public key MD5 digest: ab9b9df328139afa344d82142e482e10
+V3.0 Signer: public key SHA-256 digest: 678b65b0f39fb2cb454b9471f238b2f16c235b5623b2e440db086a08157b1a53
+V3.0 Signer: public key SHA-1 digest: c3f88799515248c84b08cecac333f7ab475618d7
+V3.0 Signer: public key MD5 digest: f0dd9b24f599b0f427dcfb7f00c96116
 WARNING: META-INF/androidx.savedstate_savedstate.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
 WARNING: META-INF/androidx.browser_browser.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.
 WARNING: META-INF/androidx.emoji2_emoji2.version not protected by signature. Unauthorized modifications to this JAR entry will not be detected. Delete or move the entry outside of META-INF/.

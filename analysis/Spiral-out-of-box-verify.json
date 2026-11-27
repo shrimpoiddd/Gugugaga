@@ -12,26 +12,33 @@
   "death_messages": 6,
   "rotation": "sequential (popRandomMessage:false)",
   "anti_bot": false,
+  "jetpack_module": "jetpack",
+  "jetpack_behavior": "always full-forward joystick, no sprint",
+  "jetpack_default_enabled": false,
   "native_stub_checks": [
     {
       "name": "lib/arm64-v8a/libReverseSigma.so",
       "stub_vaddr": 7331840,
-      "stub_sha256": "ff6abbb7d6b4044531962f1b894ed10f3c7951d291654b32fce33ca918443110",
+      "stub_sha256": "910a94ffedfc085ff52951c6f7a4536c89d82ec2728ac3b4d865a0ae7ae72eff",
       "canonical_messages_sha256": "66b36db4267e26cdeb186fe1e56cc3905671629cead181d5f6d82bf18a05f804",
       "pop_messages": 22,
       "death_messages": 6,
       "pointer_table": "PC-relative offsets from each table entry (ET_DYN/ASLR safe)",
-      "runtime_changes": 25
+      "jetpack_input_vaddr": 7332192,
+      "jetpack_behavior": "always full-forward joystick, no sprint",
+      "runtime_changes": 32
     },
     {
       "name": "assets/assets/icu/demo.dat",
       "stub_vaddr": 7331840,
-      "stub_sha256": "ff6abbb7d6b4044531962f1b894ed10f3c7951d291654b32fce33ca918443110",
+      "stub_sha256": "910a94ffedfc085ff52951c6f7a4536c89d82ec2728ac3b4d865a0ae7ae72eff",
       "canonical_messages_sha256": "66b36db4267e26cdeb186fe1e56cc3905671629cead181d5f6d82bf18a05f804",
       "pop_messages": 22,
       "death_messages": 6,
       "pointer_table": "PC-relative offsets from each table entry (ET_DYN/ASLR safe)",
-      "runtime_changes": 25
+      "jetpack_input_vaddr": 7332192,
+      "jetpack_behavior": "always full-forward joystick, no sprint",
+      "runtime_changes": 32
     }
   ],
   "static_samples": [
@@ -39,9 +46,9 @@
     "> Spiral pop test | Spiral | A1b2C3d4E5f6",
     "> GG | Spiral | A1b2C3d4E5f6"
   ],
-  "config_sha256": "509cd29cc29194bc47bf452c23c8f393e1b1e76b640f71aefef80c0169890bef",
-  "txt_sha256": "5b620c718faeefc41d94bc2b0d2669af45c790c1353027306cd3a7524685f5d7",
+  "config_sha256": "d5786402314ae9eb26fc6b084f1748cdf8b38c086b7df7ee85003c3d599f134a",
+  "txt_sha256": "afce70f0a669ac36cc8e3ff3f4af1bafa458f846b45ef412383aef0f08445d0e",
   "verification": "static only",
   "runtime_proof": false,
-  "note": "Checks the combined import preset and static native patch reports only, including ET_DYN/ASLR-safe PC-relative string tables. The new APK enables the existing Chat and PopCounter gates out of box on a fresh install; an existing private config.json can override them, so import/paste the one-file preset once in that case. No device/runtime proof."
+  "note": "Checks the combined import preset and static native patch reports only, including ET_DYN/ASLR-safe PC-relative string tables and the jetpack Movement module. The new APK enables the existing Chat and PopCounter gates out of box on a fresh install and exposes \"jetpack\" (OFF by default) in Movement; an existing private config.json can override compiled defaults, so import/paste the one-file preset once in that case. No device/runtime proof."
 }
