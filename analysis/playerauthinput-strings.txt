@@ -1,0 +1,10 @@
+0xa772288 -> 0x28eacc6: "Player's Head Rotation"
+0xa77228c -> 0x2672245: 'Effectively the same as the Y component of Player Rotation'
+0xa7722b4 -> 0x293cf7b: 'Input Mode'
+0xa7722d4 -> 0x2905b55: 'Play Mode'
+0xa7722f4 -> 0x280ea54: 'New Interaction Model'
+0xa772350 -> 0x27a12b1: 'Input tick'
+0xa7723f4 -> 0x268dbc2: 'ItemUseTransaction and PerformItemInteraction bit set'
+0xa772438 -> 0x2716efd: 'ItemStackRequest and PerformItemStackRequest bit set'
+0xa772488 -> 0x28cd5f7: 'PerformBlockActions bit set'
+0xa7724c8 -> 0x2732d00: 'IsInClientPredictedVehicle bit set'
