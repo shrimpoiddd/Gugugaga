@@ -40,12 +40,14 @@ jobs:
           test -f /tmp/gatyo/Gatyo-1.21.111-b190-nukkit-dev.apk
 
       - name: Generate static native/DEX input probe
+        continue-on-error: true
         run: |
           set -euo pipefail
           python3 analysis/probe_minecraft.py
           test -s analysis/minecraft-native-probe.md
 
       - name: Commit probe report
+        if: always()
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'

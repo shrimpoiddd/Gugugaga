@@ -6,9 +6,9 @@ copied into the Arena sandbox. It writes a compact Markdown report; it does not
 modify any shipped artifact or release asset. Static analysis only.
 """
 import io
-import os
 import re
 import subprocess
+import traceback
 import zipfile
 from pathlib import Path
 
@@ -41,11 +41,6 @@ NEEDLES = re.compile(
 )
 
 
-def run(cmd, *, capture=True, check=True):
-    return subprocess.run(cmd, shell=True, text=True, capture_output=capture,
-                          check=check)
-
-
 def va_to_off(elf, va):
     for seg in elf.iter_segments():
         if seg['p_type'] == 'PT_LOAD':
@@ -65,9 +60,36 @@ def sec_for_va(elf, va):
     return '?'
 
 
+def ascii_strings(blob, min_len=6):
+    """Pure-Python fallback for `strings -a -t x`."""
+    out = []
+    start = None
+    for i, b in enumerate(blob):
+        if 32 <= b < 127:
+            if start is None:
+                start = i
+        else:
+            if start is not None and i - start >= min_len:
+                out.append(f'{start:x} ' + blob[start:i].decode('ascii', 'replace'))
+            start = None
+    if start is not None and len(blob) - start >= min_len:
+        out.append(f'{start:x} ' + blob[start:].decode('ascii', 'replace'))
+    return out
+
+
+def string_hits(blob):
+    try:
+        p = subprocess.run(
+            ['strings', '-a', '-t', 'x', '-'],
+            input=blob, capture_output=True, check=True, timeout=120,
+        )
+        lines = p.stdout.decode('utf-8', 'replace').splitlines()
+    except Exception:
+        lines = ascii_strings(blob)
+    return [l for l in lines if NEEDLES.search(l)]
+
+
 def main():
-    if not APK.exists():
-        raise SystemExit(f'missing {APK}')
     with zipfile.ZipFile(APK) as z:
         LIB.write_bytes(z.read('lib/arm64-v8a/libminecraftpe.so'))
     data = LIB.read_bytes()
@@ -80,6 +102,7 @@ def main():
     lines.append(f'- ELF type: `{elf.header.e_type}`')
     lines.append(f'- Machine: `{elf.header.e_machine}`')
     lines.append('')
+
     lines.append('## Relevant dynamic symbols')
     lines.append('')
     syms = []
@@ -88,13 +111,12 @@ def main():
         if not sec:
             continue
         try:
-            it = sec.iter_symbols()
-        except Exception:
-            continue
-        for sym in it:
-            n = sym.name or ''
-            if n and NEEDLES.search(n):
-                syms.append((name, n, sym.entry['st_value'], sym.entry['st_size']))
+            for sym in sec.iter_symbols():
+                n = sym.name or ''
+                if n and NEEDLES.search(n):
+                    syms.append((name, n, sym.entry['st_value'], sym.entry['st_size']))
+        except Exception as e:
+            lines.append(f'- symbol scan `{name}` failed: `{e}`')
     for secname, n, value, size in syms[:200]:
         lines.append(f'- `{secname}` `{n}` @ `{value:#x}` size `{size:#x}`')
     lines.append(f'- matched symbols: `{len(syms)}`')
@@ -103,11 +125,7 @@ def main():
     lines.append('## Relevant ASCII strings (ELF, capped)')
     lines.append('')
     try:
-        p = subprocess.run(
-            ['strings', '-a', '-t', 'x', str(LIB)],
-            text=True, capture_output=True, check=True,
-        )
-        hits = [l for l in p.stdout.splitlines() if NEEDLES.search(l)]
+        hits = string_hits(data)
         for line in hits[:250]:
             lines.append('    ' + line[:220])
         lines.append(f'- matched strings: `{len(hits)}`')
@@ -119,17 +137,16 @@ def main():
     lines.append('')
     with zipfile.ZipFile(APK) as z:
         dex_names = [n for n in z.namelist() if re.fullmatch(r'classes\d*\.dex', n)]
-    for name in dex_names[:6]:
-        raw = subprocess.run(
-            ['strings', '-a', '-t', 'x'],
-            input=z.read(name), capture_output=True, check=True,
-        )
-        hits = [l for l in raw.stdout.decode('utf-8', 'replace').splitlines()
-                if NEEDLES.search(l)]
-        lines.append(f'### `{name}` ({len(hits)} hits)')
-        for line in hits[:80]:
-            lines.append('    ' + line[:220])
-        lines.append('')
+        for name in dex_names[:6]:
+            try:
+                hits = string_hits(z.read(name))
+            except Exception as e:
+                lines.append(f'### `{name}` failed: `{e}`')
+                continue
+            lines.append(f'### `{name}` ({len(hits)} hits)')
+            for line in hits[:80]:
+                lines.append('    ' + line[:220])
+            lines.append('')
 
     lines.append('## Disassembly around known 1.21.111 offsets')
     lines.append('')
@@ -142,7 +159,6 @@ def main():
             lines.append('- not file-backed')
             lines.append('')
             continue
-        # 120 instructions before and 220 after, from a 4 KiB-aligned window.
         base = max(0, va - 0x400)
         base_off = va_to_off(elf, base) or 0
         chunk = data[base_off:base_off + 0x1800]
@@ -159,4 +175,11 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except Exception:
+        OUT.parent.mkdir(parents=True, exist_ok=True)
+        OUT.write_text('# Probe failed\n\n```\n' + traceback.format_exc() + '\n```\n',
+                       encoding='utf-8')
+        print(traceback.format_exc())
+        raise
