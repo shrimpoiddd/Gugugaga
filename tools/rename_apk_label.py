@@ -370,12 +370,16 @@ def main():
             if args.enable_out_of_box:
                 # Out-of-box defaults: turn the existing native BSS gates ON,
                 # label the Chat suffix settings, set chatClientName/Spiral and
-                # chatSuffixLength:12, and build the 22+6 message vectors from
-                # the appended initializer stub. This is a small stub inside the
-                # existing client, not a new native module or web-port module.
+                # chatSuffixLength:12, build the 22+6 message vectors, and add
+                # the "jetpack" Movement module by renaming the existing
+                # alwaysSprinting descriptor and routing its input path. These
+                # are small stubs inside the existing native client, not a new
+                # standalone .so or private config.json.
                 pre_runtime = new_blob
                 stub_vaddr = rep['stub']['stub_vaddr']
-                new_blob, runtime_rep = rewrite_runtime(pre_runtime, stub_vaddr)
+                jetpack_vaddr = rep['stub']['jetpack_input_vaddr']
+                new_blob, runtime_rep = rewrite_runtime(pre_runtime, stub_vaddr,
+                                                        jetpack_vaddr)
                 runtime_errs = verify_runtime(new_blob, pre_runtime, runtime_rep)
                 if runtime_errs:
                     raise SystemExit(f'out-of-box default verification failed for {n}: {runtime_errs}')
@@ -411,6 +415,7 @@ def main():
                 'antiBot_default_after': trep['after'],
                 'popRandomMessage_default_after': rrep['after'],
                 'out_of_box_defaults': bool(runtime_rep),
+                'jetpack_module': bool(runtime_rep and runtime_rep.get('jetpack_module')),
                 'stub_vaddr': rep.get('stub', {}).get('stub_vaddr'),
             })
         # Sanity: both copies must produce identical patched bytes.
@@ -547,14 +552,17 @@ def main():
             'pop_send_death': True,
             'pop_random_message': False,
             'anti_bot': False,
-            'note': ('A small initializer stub in the existing native client '
-                     'turns on the BSS gates and builds the 22+6 heap-backed '
-                     'message vectors using ET_DYN-safe PC-relative string '
-                     'offsets. No new native module, web-port module, color '
-                     'code, or private config.json is baked into the APK. An '
-                     'existing config.json can still override compiled '
-                     'defaults, so the combined import-all preset remains the '
-                     'one-file fallback.'),
+            'jetpack_module': 'jetpack' if runtime_reports else None,
+            'jetpack_behavior': 'always full-forward joystick, no sprint',
+            'note': ('Small initializer and input stubs inside the existing '
+                     'native client turn on the BSS gates, build the 22+6 '
+                     'heap-backed message vectors using ET_DYN-safe '
+                     'PC-relative string offsets, and expose the "jetpack" '
+                     'Movement module. No standalone native .so, web-port '
+                     'Chat module, color code, or private config.json is baked '
+                     'into the APK. An existing config.json can still override '
+                     'compiled defaults, so the combined import-all preset '
+                     'remains the one-file fallback.'),
         },
         'changed_entries': changed_entries,
         'removed_signature_files': removed_sigs,

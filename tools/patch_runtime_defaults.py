@@ -11,11 +11,14 @@ byte changes:
   * sets chatPrefixLength:1 / chatSuffixLength:12 compiled .data defaults;
   * replaces the popMessages vector constructor call with a BL to the appended
     out-of-box stub, NOPs the death-vector constructor, and NOPs the four
-    vector-zeroing stores that would otherwise wipe the stub's work.
+    vector-zeroing stores that would otherwise wipe the stub's work;
+  * renames the existing Movement "alwaysSprinting" descriptor to "jetpack",
+    removes its setSprinting(true) call, and routes the Android input handler
+    to the appended jetpack axis-override stub (full forward, no sprint flag).
 
-No BSS bytes are invented, no section headers are moved, no new native module
-or web-port module is added, and no color codes are introduced. Static-only:
-the APK is not executed here.
+No BSS bytes are invented, no section headers are moved, no standalone native
+.so or color-code renderer is added, and no private config.json is baked in.
+Static-only: the APK is not executed here.
 """
 import argparse
 import hashlib
@@ -31,7 +34,10 @@ from capstone.arm64 import ARM64_OP_IMM
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from spiral_native_defaults import (  # noqa: E402
-    INIT_NEW, INIT_OLD, UI_LABEL_REPLACEMENTS, encode_bl,
+    INIT_NEW, INIT_OLD, UI_LABEL_REPLACEMENTS, encode_bl, encode_b,
+    JETPACK_MODULE_REPLACEMENTS, JETPACK_INPUT_HANDLER_VADDR,
+    JETPACK_INPUT_EXIT_VADDR, JETPACK_INPUT_PATCH_SIZE,
+    JETPACK_NO_SPRINT_START, JETPACK_NO_SPRINT_END,
 )
 
 NOP = bytes.fromhex('1f2003d5')
@@ -45,6 +51,20 @@ ORIGINAL_BLS = bytes.fromhex('8fc3ff97')      # bl 0x491c80 at 0x4a0e44
 ORIGINAL_BLS2 = bytes.fromhex('6cc3ff97')     # bl 0x491c80 at 0x4a0ed0
 DATA_PREFIX_LENGTH_VADDR = 0x551DF4
 DATA_SUFFIX_LENGTH_VADDR = 0x551DF8
+
+# Exact bytes from the unpatched 1.21.111 ELF at the Android SCROLL input
+# branch and at the old alwaysSprinting -> setSprinting(true) call. Guarding
+# these prevents silent damage if the base APK changes.
+JETPACK_ORIGINAL_INPUT = bytes.fromhex(
+    'e00315aa21018052e20313aa9a6b0c94'
+    'e00315aa41018052e20313aa80520ebd956b0c94'
+    '2000805280560ebd26000014'
+)
+JETPACK_ORIGINAL_SPRINT = bytes.fromhex(
+    'e81c009008412191f31c009008fddf08'
+    '48000037ee4d0014682644f9e08b40f92100805200013fd6'
+)
+JETPACK_NO_SPRINT_SIZE = JETPACK_NO_SPRINT_END - JETPACK_NO_SPRINT_START
 
 
 def sha256(data):
@@ -70,7 +90,17 @@ def replace_once(out, old, new, label):
     return {'label': label, 'file_offset': off, 'old_hex': old.hex(), 'new_hex': new.hex()}
 
 
-def rewrite(buf, stub_vaddr):
+def rewrite_nul_string(out, before, after, label):
+    """Length-preserving .rodata string rewrite with NUL padding."""
+    old = before.encode('utf-8') + b'\x00'
+    new = after.encode('utf-8') + b'\x00'
+    if len(new) > len(old):
+        raise ValueError(f'{label}: {after!r} is longer than {before!r}')
+    new += b'\x00' * (len(old) - len(new))
+    return replace_once(out, old, new, label)
+
+
+def rewrite(buf, stub_vaddr, jetpack_vaddr):
     out = bytearray(buf)
     changes = []
 
@@ -130,6 +160,42 @@ def rewrite(buf, stub_vaddr):
         changes.append({'label': label, 'file_offset': off, 'vaddr': vaddr,
                         'old_hex': old.hex(), 'new_hex': NOP.hex()})
 
+    # 6. Rename the existing Movement descriptor to "jetpack". Reusing the
+    #    same string slots keeps all .data.rel.ro relocations unchanged.
+    for before, after in JETPACK_MODULE_REPLACEMENTS:
+        label = f'jetpack:string:{before}->{after}'
+        changes.append(rewrite_nul_string(out, before, after, label))
+
+    # 7. Remove the old alwaysSprinting -> setSprinting(true) call so the
+    #    renamed module never sets a sprint flag.
+    sprint_off = vaddr_to_off(buf, JETPACK_NO_SPRINT_START)
+    old_sprint = bytes(out[sprint_off:sprint_off + JETPACK_NO_SPRINT_SIZE])
+    if old_sprint != JETPACK_ORIGINAL_SPRINT:
+        raise ValueError('jetpack: old setSprinting call bytes do not match base APK')
+    sprint_new = NOP * (JETPACK_NO_SPRINT_SIZE // 4)
+    out[sprint_off:sprint_off + JETPACK_NO_SPRINT_SIZE] = sprint_new
+    changes.append({'label': 'jetpack:no-sprint', 'file_offset': sprint_off,
+                    'vaddr': JETPACK_NO_SPRINT_START,
+                    'old_hex': old_sprint.hex(), 'new_hex': sprint_new.hex()})
+
+    # 8. Route the Android SCROLL input branch to the jetpack axis stub. The
+    #    stub returns w0=1, then the B at +4 jumps to the original epilogue.
+    input_off = vaddr_to_off(buf, JETPACK_INPUT_HANDLER_VADDR)
+    old_input = bytes(out[input_off:input_off + JETPACK_INPUT_PATCH_SIZE])
+    if old_input != JETPACK_ORIGINAL_INPUT:
+        raise ValueError('jetpack: Android input handler bytes do not match base APK')
+    bl_jetpack = encode_bl(JETPACK_INPUT_HANDLER_VADDR, jetpack_vaddr)
+    b_exit = encode_b(JETPACK_INPUT_HANDLER_VADDR + 4, JETPACK_INPUT_EXIT_VADDR)
+    input_new = bl_jetpack + b_exit + NOP * ((JETPACK_INPUT_PATCH_SIZE - 8) // 4)
+    if len(input_new) != JETPACK_INPUT_PATCH_SIZE:
+        raise ValueError('jetpack: input patch has wrong size')
+    out[input_off:input_off + JETPACK_INPUT_PATCH_SIZE] = input_new
+    changes.append({'label': 'jetpack:input-BL->stub', 'file_offset': input_off,
+                    'vaddr': JETPACK_INPUT_HANDLER_VADDR,
+                    'old_hex': old_input.hex(), 'new_hex': input_new.hex(),
+                    'target_vaddr': jetpack_vaddr,
+                    'exit_vaddr': JETPACK_INPUT_EXIT_VADDR})
+
     new_bytes = bytes(out)
     report = {
         'input_size': len(buf),
@@ -137,11 +203,21 @@ def rewrite(buf, stub_vaddr):
         'output_size': len(new_bytes),
         'output_sha256': sha256(new_bytes),
         'stub_vaddr': stub_vaddr,
+        'jetpack_vaddr': jetpack_vaddr,
+        'jetpack_module': {
+            'name': 'jetpack',
+            'category': 'Movement',
+            'behavior': 'always full-forward joystick, no sprint',
+            'axis_x': 0.0,
+            'axis_y': 1.0,
+            'bss_gate_vaddr': 0x697BB0,
+        },
         'changes': changes,
         'verification': 'static only',
         'runtime_proof': False,
-        'note': ('Length-preserving .rodata/.text/.data rewrites plus a BL to '
-                 'the appended initializer stub. No BSS bytes were made '
+        'note': ('Length-preserving .rodata/.text/.data rewrites plus BLs to '
+                 'the appended initializer and jetpack input stubs. The old '
+                 'setSprinting(true) call is NOPed. No BSS bytes were made '
                  'file-backed and no section headers were moved.'),
     }
     return new_bytes, report
@@ -182,6 +258,31 @@ def verify(new_buf, original, report):
     if not ins or ins.mnemonic != 'bl' or ins.operands[0].type != ARM64_OP_IMM \
             or ins.operands[0].imm != report['stub_vaddr']:
         errors.append('popMessages BL does not target the out-of-box stub')
+    # Jetpack: BL to axis stub, B to original epilogue, NOP padding, and no
+    # surviving setSprinting(true) call.
+    jcall = next((c for c in report['changes']
+                  if c['label'] == 'jetpack:input-BL->stub'), None)
+    if not jcall:
+        errors.append('jetpack input patch report missing')
+    else:
+        off = jcall['file_offset']
+        jbl = next(md.disasm(new_buf[off:off + 4], jcall.get('vaddr', off)), None)
+        if (not jbl or jbl.mnemonic != 'bl' or jbl.operands[0].type != ARM64_OP_IMM
+                or jbl.operands[0].imm != report['jetpack_vaddr']):
+            errors.append('jetpack input BL does not target the jetpack stub')
+        jb = next(md.disasm(new_buf[off + 4:off + 8], jcall.get('vaddr', off) + 4), None)
+        if (not jb or jb.mnemonic != 'b' or jb.operands[0].type != ARM64_OP_IMM
+                or jb.operands[0].imm != jcall['exit_vaddr']):
+            errors.append('jetpack input B does not return to the original epilogue')
+        tail = new_buf[off + 8:off + JETPACK_INPUT_PATCH_SIZE]
+        if tail != NOP * ((JETPACK_INPUT_PATCH_SIZE - 8) // 4):
+            errors.append('jetpack input patch tail is not NOP-padded')
+    sprint = next((c for c in report['changes']
+                   if c['label'] == 'jetpack:no-sprint'), None)
+    if not sprint or bytes.fromhex(sprint['new_hex']) != NOP * (JETPACK_NO_SPRINT_SIZE // 4):
+        errors.append('jetpack no-sprint patch is missing or incomplete')
+    if report.get('jetpack_module', {}).get('behavior') != 'always full-forward joystick, no sprint':
+        errors.append('jetpack module behavior report is wrong')
     return errors
 
 
@@ -190,10 +291,11 @@ def main():
     ap.add_argument('elf_in')
     ap.add_argument('elf_out')
     ap.add_argument('--stub-vaddr', required=True, type=lambda x: int(x, 0))
+    ap.add_argument('--jetpack-vaddr', required=True, type=lambda x: int(x, 0))
     ap.add_argument('--report', required=True)
     args = ap.parse_args()
     buf = Path(args.elf_in).read_bytes()
-    out, report = rewrite(buf, args.stub_vaddr)
+    out, report = rewrite(buf, args.stub_vaddr, args.jetpack_vaddr)
     errors = verify(out, buf, report)
     report['verify_errors'] = errors
     Path(args.report).write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')

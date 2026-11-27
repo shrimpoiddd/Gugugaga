@@ -185,6 +185,15 @@ def main():
                         errors.append(f'{n}: stub table entry {idx} is not a safe '
                                       f'PC-relative offset/length')
                         break
+            jv = stub.get('jetpack_input_vaddr')
+            jo = stub.get('jetpack_input_offset')
+            if (jv is None or jo is None or jv != stub['stub_vaddr'] + jo
+                    or not (stub['stub_vaddr'] <= jv < stub['stub_vaddr'] + stub['stub_size'])):
+                errors.append(f'{n}: jetpack input stub vaddr is missing or outside the RX page')
+            if len(stub.get('jetpack_module_replacements', [])) != 5:
+                errors.append(f'{n}: jetpack module descriptor rewrite list is incomplete')
+            if stub.get('jetpack_axis_x_value') != 0 or stub.get('jetpack_axis_y_value') != 0x3F800000:
+                errors.append(f'{n}: jetpack axis values are not full-forward (0.0, 1.0)')
             runtime = rep.get('runtime_defaults')
             if not runtime:
                 errors.append(f'{n}: runtime default patch report missing')
@@ -195,10 +204,15 @@ def main():
                     errors.append(f'{n}: runtime default output SHA != final ELF SHA')
                 labels = {c.get('label') for c in runtime.get('changes', [])}
                 needed = {'popMessages:BL->stub', 'chatClientName:Spiral',
-                          'chatSuffixLength:12'}
+                          'chatSuffixLength:12', 'jetpack:input-BL->stub',
+                          'jetpack:no-sprint'}
                 if not needed <= labels:
                     errors.append(f'{n}: runtime default changes incomplete: '
                                   f'{sorted(needed - labels)}')
+                if runtime.get('jetpack_vaddr') != stub.get('jetpack_input_vaddr'):
+                    errors.append(f'{n}: runtime jetpack BL target != stub jetpack entry')
+                if runtime.get('jetpack_module', {}).get('behavior') != 'always full-forward joystick, no sprint':
+                    errors.append(f'{n}: runtime jetpack behavior is wrong')
 
         old = {it['old_vaddr']: it for it in rep['strings']}
         new = {it['new_vaddr']: it for it in rep['strings']}
@@ -254,6 +268,8 @@ def main():
             'out_of_box_stub': (dict(stub_vaddr=stub['stub_vaddr'],
                                      stub_sha256=stub['stub_sha256'],
                                      pointer_table=stub.get('pointer_table'),
+                                     jetpack_input_vaddr=stub.get('jetpack_input_vaddr'),
+                                     jetpack_behavior='always full-forward joystick, no sprint',
                                      pop_messages=stub['pop_messages'],
                                      death_messages=stub['death_messages'])
                                 if stub else None),

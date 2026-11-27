@@ -115,6 +115,9 @@ def main():
           'for a clean install. If an old private `config.json` overrides the compiled '
           'defaults, use the attached `Spiral-all.config.json` / `.txt` one-file import; '
           'see [Spiral-out-of-box.md](Spiral-out-of-box.md).')
+        A('- **Movement → `jetpack`:** forces the joystick fully forward while enabled, '
+          'with no sprint flag. OFF by default; see [Spiral-jetpack.md](Spiral-jetpack.md). '
+          'Optional `Spiral-jetpack.config.json` / `.txt` (`jetpack:true`) presets are attached.')
     elif chat_verify and chat_verify.get('status') == 'OK':
         A('- Importable chat-suffix preset: `Spiral-chat-suffix.config.json` and '
           '`Spiral-chat-suffix.txt` are attached to this release; see '
@@ -283,16 +286,23 @@ def main():
           '`popCounter`, `popSendPop` and `popSendDeath`; sets the `.data` '
           '`chatPrefixLength:1` / `chatSuffixLength:12` defaults; and builds heap-backed '
           '`std::string` vectors from the canonical 22+6 messages before config load.')
-        A('- The appended PT_LOAD is R+X, not W+X. The stub calls only the existing '
-          '`operator new` and `memcpy` PLT entries; no new native module, web-port module, '
-          'color-code renderer or private config file was added.')
+        A('- Movement → **`jetpack`**: forces the joystick fully forward while the module '
+          'is ON, with **no sprint flag**. It is OFF by default; toggle it in '
+          '**ClickGUI → Movement → jetpack**. The old `setSprinting(true)` call is '
+          'removed and the Android input handler is routed to a PC-relative axis stub. '
+          'See [Spiral-jetpack.md](Spiral-jetpack.md).')
+        A('- The appended PT_LOAD is R+X, not W+X. The initializer calls only the existing '
+          '`operator new` and `memcpy` PLT entries; the jetpack stub calls only the existing '
+          '`AMotionEvent_getAxisValue` PLT. No standalone native `.so`, web-port Chat '
+          'module, color-code renderer or private config file was added.')
         A('- Crash fix: the injected library is `ET_DYN`, so the stub stores '
           'PC-relative offsets to its strings instead of absolute virtual-address '
           'qwords. An earlier absolute-pointer table would be invalid after ASLR '
           'and could auto-close the app at startup; the verifier now rejects it.')
         A('')
         A('> Static verification only. No device/runtime proof of ClickGUI visibility, '
-          'import flow, pop-message sending or chat-suffix behavior is claimed here.')
+          'import flow, pop-message sending, chat-suffix behavior, or jetpack axis '
+          'direction/speed is claimed here.')
         A('')
     A('## What did NOT change')
     A('')
@@ -309,10 +319,11 @@ def main():
       'and third-party `GatoClient` comparison descriptions in module tooltips. These are not '
       'the app’s own branding; rewriting them would change behaviour or mislead about real '
       'paths. Internal identifiers were never broadly replaced.')
-    A('- No new compiled native Chat module and no web-port chat-suffix module were added; '
-      'the out-of-box behavior reuses the APK\'s existing native Chat/PopCounter modules, '
-      'with a small initializer stub for compiled defaults and heap-backed lists. '
-      'No private `config.json` is baked into the APK.')
+    A('- No new compiled native Chat module, no standalone native `.so`, and no web-port '
+      'chat-suffix module were added. The out-of-box behavior reuses the APK\'s existing '
+      'native Chat/PopCounter modules with a small initializer stub; `jetpack` reuses the '
+      'existing Movement `alwaysSprinting` descriptor and input path with a small axis '
+      'stub. No private `config.json` is baked into the APK.')
     A('- The APK was never executed, installed, decompiled to source, or repackaged with apktool.')
     A('')
     A('## Verification results')
@@ -342,6 +353,8 @@ def main():
           f'**{out_of_box_verify["status"]}**, errors: `{out_of_box_verify["errors"]}` '
           f'({out_of_box_verify.get("pop_messages", "?")} pop + '
           f'{out_of_box_verify.get("death_messages", "?")} death messages; '
+          f'jetpack `{out_of_box_verify.get("jetpack_module", "?")}` / '
+          f'`{out_of_box_verify.get("jetpack_behavior", "?")}`; '
           f'fresh-install import required '
           f'`{out_of_box_verify.get("fresh_install_import_required", True)}`; '
           'static only, no runtime/device proof).')
@@ -406,7 +419,10 @@ def main():
              f'A clean install enables the existing native Chat/PopCounter modules out of '
              f'box; the `ET_DYN` stub uses PC-relative offsets to avoid ASLR startup '
              f'crashes. If an old `config.json` overrides them, import the attached '
-             f'`Spiral-all.config.json` / `.txt` one-file preset.\n')
+             f'`Spiral-all.config.json` / `.txt` one-file preset.\n'
+             f'- Movement → `jetpack`: see [Spiral-jetpack.md](Spiral-jetpack.md). '
+             f'Forces the joystick fully forward while ON, no sprint flag, OFF by default; '
+             f'optional `Spiral-jetpack.*` presets are attached.\n')
     if marker in readme:
         readme = re.sub(re.escape(marker) + r'.*?(?=\n## |\Z)', block.rstrip() + '\n',
                         readme, flags=re.S)

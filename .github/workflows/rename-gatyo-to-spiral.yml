@@ -2,6 +2,11 @@ name: Rebrand Gatyo to Spiral (launcher + in-game + presets)
 
 # Surgical repack executed on GitHub's runner because the 315 MiB release asset
 # cannot be copied into the Arena workspace (100 MiB limit).
+# v10: add the "jetpack" Movement module in both the APK and browser preview.
+# It reuses the existing alwaysSprinting descriptor/BSS gate, removes the
+# setSprinting(true) call, and routes the Android SCROLL input handler through
+# an axis stub that forces full forward (x=0.0, y=1.0) while ON, with no sprint
+# flag. OFF by default; static verifiers only.
 # v9: startup-crash fix. The injected library is ET_DYN, so the out-of-box
 # stub's string table now uses PC-relative offsets instead of absolute vaddr
 # qwords that would be invalid after ASLR/load bias. Verifiers reject absolute
@@ -11,8 +16,8 @@ name: Rebrand Gatyo to Spiral (launcher + in-game + presets)
 # OF BOX on a clean install, renaming the ClickGUI labels, and attaching one
 # combined Spiral-all import preset for installs with an old config.json. A
 # small initializer stub inside the existing client reuses its own operator
-# new / memcpy PLT entries. No new native module, web-port module, private
-# config.json, or color-code renderer is added; static verifiers only.
+# new / memcpy PLT entries. No standalone native module, web-port Chat module,
+# private config.json, or color-code renderer is added; static verifiers only.
 # v7: ship an importable chat-suffix preset for the existing native Chat
 # module: decoded "> " prefix, user-changeable client-name suffix, and 12
 # fresh random alphanumeric chars after a second pipe. No web-port module and
@@ -227,6 +232,7 @@ jobs:
               gh release upload Spiral-rename "$SIGNED" \
                 config/Spiral-all.config.json config/Spiral-all.txt \
                 config/Spiral-chat-suffix.config.json config/Spiral-chat-suffix.txt \
+                config/Spiral-jetpack.config.json config/Spiral-jetpack.txt \
                 --clobber --repo "$REPO"
               gh release edit Spiral-rename --notes-file analysis/Spiral-rename-verification.md --repo "$REPO"
             else
@@ -234,6 +240,7 @@ jobs:
                 config/Spiral-all.config.json config/Spiral-all.txt \
                 config/Spiral-chat-suffix.config.json \
                 config/Spiral-chat-suffix.txt \
+                config/Spiral-jetpack.config.json config/Spiral-jetpack.txt \
                 --repo "$REPO" \
                 --target "$GH_SHA" \
                 --title "Spiral — launcher + in-game rebrand" \
@@ -254,7 +261,7 @@ jobs:
             analysis/Spiral-pop-verify.json analysis/Spiral-chat-suffix-verify.json \
             analysis/Spiral-out-of-box-verify.json analysis/README.md
           if git diff --cached --quiet; then echo "no report changes"; exit 0; fi
-          git commit -m "Add Spiral out-of-box verifier report"
+          git commit -m "Add Spiral jetpack + out-of-box verifier report"
           git push origin "HEAD:${{ github.ref_name }}"
 
       - name: Save diagnostics on failure

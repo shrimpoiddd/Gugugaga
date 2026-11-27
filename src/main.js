@@ -16,6 +16,8 @@ import { pickMessage, renderMessage } from './popMessages.js';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
+const joystickKnob = $('joystick-knob');
+const joystickLabel = $('joystick-label');
 const state = createState();
 const store = new ConfigStore();
 const input = new Input(window, document);
@@ -203,6 +205,21 @@ function frame(ts) {
     markDirty();
   }
 
+  // Movement -> jetpack: preview the Android joystick being pushed fully
+  // forward. No sprint flag or speed slider exists in either implementation.
+  const jetpackOn = !!findModule(state, 'jetpack')?.enabled;
+  app.classList.toggle('jetpack-on', jetpackOn);
+  if (joystickKnob) {
+    joystickKnob.style.transform = jetpackOn
+      ? 'translate(-50%, -50%) translate(0px, -30px)'
+      : 'translate(-50%, -50%)';
+  }
+  if (joystickLabel) {
+    joystickLabel.textContent = jetpackOn
+      ? 'jetpack · full forward · no sprint'
+      : 'joystick · centered';
+  }
+
   const stats = {
     fps,
     lCps: input.clicksPerSecond(1),
@@ -216,9 +233,10 @@ function frame(ts) {
   if (ts - lastStatus > 250) {
     lastStatus = ts;
     const on = state.modules.filter((m) => m.canToggle && m.enabled).length;
+    const jetpackNote = jetpackOn ? ' · jetpack FULL' : '';
     $('status-text').textContent = input.menuOpen
-      ? `menu abierto · ${on} modulos activos · ${Math.round(fps)} FPS`
-      : `en partida · ${Math.round(fps)} FPS · ${stats.lCps}|${stats.rCps} CPS · ${on} modulos activos`;
+      ? `menu abierto · ${on} modulos activos · ${Math.round(fps)} FPS${jetpackNote}`
+      : `en partida · ${Math.round(fps)} FPS · ${stats.lCps}|${stats.rCps} CPS · ${on} modulos activos${jetpackNote}`;
   }
   requestAnimationFrame(frame);
 }

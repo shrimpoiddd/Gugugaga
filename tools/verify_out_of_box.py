@@ -3,7 +3,7 @@
 
 Checks:
   * `Spiral-all.config.json` / `.txt` are identical flat-import JSON with the
-    exact Chat suffix, PopCounter, targeting and 22+6 message keys;
+    exact Chat suffix, PopCounter, targeting, jetpack and 22+6 message keys;
   * every pop/death line matches the canonical normalized presets exactly;
   * the raw native patch report contains the appended initializer stub in both
     native copies, with the same recomputed stub SHA and message digest;
@@ -58,6 +58,7 @@ EXPECTED = {
     'popSendDeath': True,
     'popRandomMessage': False,
     'antiBot': False,
+    'jetpack': False,
 }
 EXPECTED_KEYS = set(EXPECTED) | {'_about', 'popMessages', 'popDeathMessages'}
 
@@ -156,6 +157,16 @@ def main():
                 errors.append(f'{name}: string page count does not match relocated strings')
             if 'ET_DYN' not in stub.get('pointer_table', ''):
                 errors.append(f'{name}: stub must use ET_DYN-safe PC-relative offsets')
+            jv = stub.get('jetpack_input_vaddr')
+            jo = stub.get('jetpack_input_offset')
+            if (jv is None or jo is None or jv != stub.get('stub_vaddr', -1) + jo
+                    or not (stub.get('stub_vaddr', 0) <= jv
+                            < stub.get('stub_vaddr', 0) + stub.get('stub_size', 0))):
+                errors.append(f'{name}: jetpack input stub entry is missing or outside the RX page')
+            if len(stub.get('jetpack_module_replacements', [])) != 5:
+                errors.append(f'{name}: jetpack descriptor rewrite list is incomplete')
+            if stub.get('jetpack_axis_x_value') != 0 or stub.get('jetpack_axis_y_value') != 0x3F800000:
+                errors.append(f'{name}: jetpack axis values are not full-forward (0.0, 1.0)')
             rels = stub.get('table_relative_offsets')
             if (not isinstance(rels, list) or len(rels) != 28 or
                     any(not isinstance(r, int) or not 0 <= r < stub.get('page_size', 4096)
@@ -171,11 +182,16 @@ def main():
                 errors.append(f'{name}: runtime default self-verification errors')
             if runtime and runtime.get('stub_vaddr') != stub.get('stub_vaddr'):
                 errors.append(f'{name}: BL target does not match stub vaddr')
+            if runtime and runtime.get('jetpack_vaddr') != stub.get('jetpack_input_vaddr'):
+                errors.append(f'{name}: jetpack BL target does not match jetpack stub entry')
+            if runtime and runtime.get('jetpack_module', {}).get('behavior') != 'always full-forward joystick, no sprint':
+                errors.append(f'{name}: runtime jetpack behavior is wrong')
             labels = {c.get('label') for c in (runtime or {}).get('changes', [])}
             needed = {'ui:Client name suffix->Chat suffix', 'ui:Client name->Suffix text',
                       'ui:Green text->> prefix', 'ui:Tag after->12 junk',
                       'chatClientName:Spiral', 'chatSuffixLength:12',
-                      'popMessages:BL->stub'}
+                      'popMessages:BL->stub', 'jetpack:input-BL->stub',
+                      'jetpack:no-sprint'}
             if not needed <= labels:
                 errors.append(f'{name}: required runtime default changes missing: '
                               f'{sorted(needed - labels)}')
@@ -200,6 +216,8 @@ def main():
                 'pop_messages': stub.get('pop_messages'),
                 'death_messages': stub.get('death_messages'),
                 'pointer_table': stub.get('pointer_table'),
+                'jetpack_input_vaddr': stub.get('jetpack_input_vaddr'),
+                'jetpack_behavior': 'always full-forward joystick, no sprint',
                 'runtime_changes': len((runtime or {}).get('changes', [])),
             })
         if len(all_shas) != 1:
@@ -225,6 +243,9 @@ def main():
         'death_messages': len(cfg.get('popDeathMessages') or []) if cfg else None,
         'rotation': 'sequential (popRandomMessage:false)',
         'anti_bot': False,
+        'jetpack_module': 'jetpack',
+        'jetpack_behavior': 'always full-forward joystick, no sprint',
+        'jetpack_default_enabled': False,
         'native_stub_checks': stub_checks,
         'static_samples': samples,
         'config_sha256': sha256_text(raw_json) if raw_json else None,
@@ -233,16 +254,19 @@ def main():
         'runtime_proof': False,
         'note': ('Checks the combined import preset and static native patch '
                  'reports only, including ET_DYN/ASLR-safe PC-relative string '
-                 'tables. The new APK enables the existing Chat and PopCounter '
-                 'gates out of box on a fresh install; an existing private '
-                 'config.json can override them, so import/paste the one-file '
-                 'preset once in that case. No device/runtime proof.'),
+                 'tables and the jetpack Movement module. The new APK enables '
+                 'the existing Chat and PopCounter gates out of box on a fresh '
+                 'install and exposes "jetpack" (OFF by default) in Movement; '
+                 'an existing private config.json can override compiled '
+                 'defaults, so import/paste the one-file preset once in that '
+                 'case. No device/runtime proof.'),
     }
     Path(args.out).write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({k: report[k] for k in
         ('status', 'errors', 'fresh_install_import_required',
          'existing_config_import_fallback', 'exact_layout', 'pop_messages',
-         'death_messages', 'runtime_proof')}, indent=2))
+         'death_messages', 'jetpack_module', 'jetpack_behavior',
+         'runtime_proof')}, indent=2))
     return 0 if not errors else 1
 
 

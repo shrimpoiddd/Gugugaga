@@ -41,6 +41,7 @@ test('static app + health endpoint', { timeout: 20000 }, async (t) => {
   const html = await (await fetch(url)).text();
   assert.match(html, /Gatux Client 0\.2\.0/);
   assert.match(html, /src\/main\.js/);
+  assert.match(html, /id="joystick"/);
   const css = await fetch(`${url}/styles.css`);
   assert.equal(css.status, 200);
   assert.match(css.headers.get('content-type'), /text\/css/);

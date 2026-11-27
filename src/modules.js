@@ -15,7 +15,8 @@ export const CATEGORIES = [
   { id: 'hud', title: 'HUD', index: 0 },
   { id: 'visual', title: 'Visual', index: 1 },
   { id: 'utility', title: 'Utilidad', index: 2 },
-  { id: 'client', title: 'Cliente', index: 3 },
+  { id: 'movement', title: 'Movement', index: 3 },
+  { id: 'client', title: 'Cliente', index: 4 },
 ];
 
 export const EMPTY_ROW_TEXT = 'Proximamente';
@@ -139,6 +140,15 @@ export function createModules() {
         { id: 'popDeathMessages', label: 'Death messages', type: 'textlist', value: [...DEATH_MESSAGES] },
         { id: 'testPop', label: 'Probar / Send test message', type: 'action', value: false },
       ],
+    }),
+    // Movement -> jetpack: forces the on-screen joystick knob fully forward
+    // whenever the module is ON. No sprint flag, no speed slider, no settings.
+    module({
+      id: 'jetpack',
+      name: 'jetpack',
+      description: 'Always full-forward joystick while ON; no sprint flag.',
+      category: 'movement', canToggle: true, enabled: false,
+      settings: [],
     }),
   ];
 }

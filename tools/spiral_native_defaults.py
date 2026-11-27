@@ -14,11 +14,15 @@ constructor, before config load, and:
     need to be invented;
   * uses PC-relative data offsets, NOT absolute virtual addresses, because the
     injected library is ET_DYN and receives an ASLR load bias at runtime;
+  * exposes a "jetpack" Movement module by renaming the existing
+    "alwaysSprinting" descriptor, removing its setSprinting(true) call, and
+    routing the Android input handler through an axis-override stub that
+    forces full forward (x=0.0, y=1.0) while ON, with no sprint flag;
   * leaves the existing native Chat/PopCounter modules and handlers in place.
 
-It does NOT add a new native module, a web-port module, or a color-code
-renderer. It is static reverse-engineering plus a code stub: the APK is never
-executed here, so runtime/device behavior is still unproven.
+It does NOT add a new standalone native .so or a color-code renderer. It is
+static reverse-engineering plus code stubs inside the existing native client:
+the APK is never executed here, so runtime/device behavior is still unproven.
 
 Requires keystone-engine (assembler) and capstone (verification). The CI
 workflow installs both.
@@ -34,10 +38,41 @@ from capstone import Cs, CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN
 from capstone.arm64 import ARM64_OP_IMM
 
 PAGE = 0x1000
+NOP = bytes.fromhex('1f2003d5')
 POP_VECTOR_VADDR = 0x697FC0
 DEATH_VECTOR_VADDR = 0x697FD8
 ZNWM_PLT = 0x51FD60          # operator new(size_t)
 MEMCPY_PLT = 0x51FD00        # memcpy(dest, src, n)
+
+# Jetpack ("always full forward, no sprint") native patch constants. The
+# module reuses the existing "alwaysSprinting" ClickGUI descriptor and BSS
+# gate at 0x697bb0; that gate is renamed to jetpack in-place. The old
+# setSprinting(true) call is NOPed, and the Android input-event handler is
+# routed to a small PC-relative stub that forces the scroll/axis fields to
+# (x=0.0, y=1.0) while the module is ON. No sprint flag is set.
+JETPACK_GATE_VADDR = 0x697BB0
+JETPACK_INPUT_HANDLER_VADDR = 0x204F0C
+JETPACK_INPUT_EXIT_VADDR = 0x204FD0
+JETPACK_INPUT_PATCH_SIZE = 0x30
+JETPACK_NO_SPRINT_START = 0x33C820
+JETPACK_NO_SPRINT_END = 0x33C848
+JETPACK_AXIS_X_FIELD = 0xE50
+JETPACK_AXIS_Y_FIELD = 0xE54
+JETPACK_GET_AXIS_PLT = 0x51FD80
+JETPACK_AXIS_X_VALUE = 0x00000000   # 0.0f
+JETPACK_AXIS_Y_VALUE = 0x3F800000   # 1.0f (full forward on axis 10)
+
+# In-place, NUL-padded .rodata rewrites for the existing Movement-category
+# module descriptor. Keeping the same string slots means no new relocations.
+JETPACK_MODULE_REPLACEMENTS = (
+    ('alwaysSprinting', 'jetpack'),
+    ('Correr siempre', 'jetpack'),
+    ('Always sprint', 'jetpack'),
+    ('Mantiene el sprint activo sin tocar el botón de correr.',
+     'Joystick siempre al frente, sin correr.'),
+    ('Keeps you sprinting without holding the sprint button.',
+     'Forces joystick fully forward; no sprint.'),
+)
 
 # Exact .rodata UI labels rewritten by patch_runtime_defaults.py so the Chat
 # suffix is discoverable by name instead of only being called "Client name".
@@ -185,6 +220,43 @@ done:
 '''
 
 
+def _jetpack_template():
+    """PC-relative replacement for the Android SCROLL input-event branch."""
+    return f'''
+jetpack_input:
+  sub sp, sp, #0x20
+  stp x29, x30, [sp, #0x10]
+  stp x19, x20, [sp, #0x0]
+  add x29, sp, #0x10
+  adrp x8, 0x697000
+  ldrb w8, [x8, #0xbb0]      // jetpack BSS gate (was alwaysSprinting)
+  cmp w8, #1
+  b.ne jetpack_original
+  str wzr, [x20, #{JETPACK_AXIS_X_FIELD}]          // axis 9 = 0.0f
+  mov w8, #{JETPACK_AXIS_Y_VALUE:#x}
+  str w8, [x20, #{JETPACK_AXIS_Y_FIELD}]           // axis 10 = 1.0f, full forward
+  mov w0, #1
+  b jetpack_done
+jetpack_original:
+  mov x0, x21
+  mov w1, #9
+  mov x2, x19
+  bl #{JETPACK_GET_AXIS_PLT:#x}
+  str s0, [x20, #{JETPACK_AXIS_X_FIELD}]
+  mov x0, x21
+  mov w1, #0xa
+  mov x2, x19
+  bl #{JETPACK_GET_AXIS_PLT:#x}
+  str s0, [x20, #{JETPACK_AXIS_Y_FIELD}]
+  mov w0, #1
+jetpack_done:
+  ldp x19, x20, [sp, #0x0]
+  ldp x29, x30, [sp, #0x10]
+  add sp, sp, #0x20
+  ret
+'''
+
+
 def _align_up(x, a):
     return (x + a - 1) & ~(a - 1)
 
@@ -208,10 +280,13 @@ def build_stub(stub_vaddr, config_dir):
     md = Cs(CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN)
     md.detail = True
 
-    # Two passes: first with placeholder offsets to learn the exact code size,
-    # then with final aligned data offsets.
+    # Three passes: (1) learn the size of the out-of-box initializer, (2)
+    # assemble the jetpack input stub at its aligned offset, (3) recompute the
+    # data-table offsets and assemble the initializer with final immediates.
     first, _ = ks.asm(_code_template(0x100, 0x260), addr=stub_vaddr)
-    code_size = _align_up(len(first), 0x100)
+    jetpack_offset = _align_up(len(first), 0x10)
+    jetpack_code = bytes(ks.asm(_jetpack_template(), addr=stub_vaddr + jetpack_offset)[0])
+    code_size = _align_up(jetpack_offset + len(jetpack_code), 0x100)
     data_off = code_size
     pop_off = data_off
     death_off = pop_off + 22 * 16
@@ -219,10 +294,16 @@ def build_stub(stub_vaddr, config_dir):
     for name, off in (('pop_table', pop_off), ('death_table', death_off), ('strings', strings_off)):
         if off > 0xfff:
             raise ValueError(f'{name} offset {off:#x} exceeds AArch64 ADD immediate range')
-    code, count = ks.asm(_code_template(pop_off, death_off), addr=stub_vaddr)
-    code = bytes(code)
+    code1, count = ks.asm(_code_template(pop_off, death_off), addr=stub_vaddr)
+    code1 = bytes(code1)
+    if len(code1) > jetpack_offset:
+        raise ValueError(f'initializer outgrew jetpack slot: {len(code1)} > {jetpack_offset}')
+    pad_bytes = jetpack_offset - len(code1)
+    if pad_bytes % 4:
+        raise ValueError(f'jetpack slot is not instruction-aligned: {pad_bytes}')
+    code = code1 + NOP * (pad_bytes // 4) + jetpack_code
     if len(code) > code_size:
-        raise ValueError(f'code grew during second pass: {len(code)} > {code_size}')
+        raise ValueError(f'code grew during final pass: {len(code)} > {code_size}')
 
     page = bytearray(PAGE)
     page[:len(code)] = code
@@ -262,6 +343,23 @@ def build_stub(stub_vaddr, config_dir):
         raise ValueError('stub is missing operator new / memcpy PLT calls')
     if not any(stub_vaddr <= t < stub_vaddr + PAGE for t in bl_targets):
         raise ValueError('stub build_vector branch did not resolve inside the stub page')
+    jetpack_vaddr = stub_vaddr + jetpack_offset
+    jetpack_insns = list(md.disasm(jetpack_code, jetpack_vaddr))
+    jetpack_bl_targets = [i.operands[0].imm for i in jetpack_insns
+                          if i.mnemonic == 'bl' and i.operands[0].type == ARM64_OP_IMM]
+    if JETPACK_GET_AXIS_PLT not in jetpack_bl_targets:
+        raise ValueError('jetpack stub is missing AMotionEvent_getAxisValue PLT calls')
+    if not any(i.mnemonic == 'adrp' and i.operands[1].type == ARM64_OP_IMM
+               and i.operands[1].imm == 0x697000 for i in jetpack_insns):
+        raise ValueError('jetpack stub ADRP does not resolve the BSS gate page')
+    if not any(i.mnemonic == 'ldrb' and '#0xbb0' in i.op_str for i in jetpack_insns):
+        raise ValueError('jetpack stub does not read the 0x697bb0 gate')
+    if not any(i.mnemonic == 'str' and 'wzr' in i.op_str
+               and f'#0x{JETPACK_AXIS_X_FIELD:x}' in i.op_str for i in jetpack_insns):
+        raise ValueError('jetpack stub does not zero the x-axis field')
+    if not any(i.mnemonic == 'str' and f'#0x{JETPACK_AXIS_Y_FIELD:x}' in i.op_str
+               for i in jetpack_insns):
+        raise ValueError('jetpack stub does not write the full-forward y-axis field')
 
     report = {
         'kind': 'out_of_box_native_defaults_stub',
@@ -283,6 +381,21 @@ def build_stub(stub_vaddr, config_dir):
         'pointer_table': 'PC-relative offsets from each table entry (ET_DYN/ASLR safe)',
         'string_offsets': offsets,
         'table_relative_offsets': relative_offsets,
+        'jetpack_input_offset': jetpack_offset,
+        'jetpack_input_vaddr': stub_vaddr + jetpack_offset,
+        'jetpack_gate_vaddr': JETPACK_GATE_VADDR,
+        'jetpack_axis_x_field': JETPACK_AXIS_X_FIELD,
+        'jetpack_axis_y_field': JETPACK_AXIS_Y_FIELD,
+        'jetpack_axis_x_value': JETPACK_AXIS_X_VALUE,
+        'jetpack_axis_y_value': JETPACK_AXIS_Y_VALUE,
+        'jetpack_get_axis_plt': JETPACK_GET_AXIS_PLT,
+        'jetpack_module_replacements': [
+            dict(before=a, after=b) for a, b in JETPACK_MODULE_REPLACEMENTS
+        ],
+        'jetpack_no_sprint': {
+            'start_vaddr': JETPACK_NO_SPRINT_START,
+            'end_vaddr': JETPACK_NO_SPRINT_END,
+        },
         'pop_vector_vaddr': POP_VECTOR_VADDR,
         'death_vector_vaddr': DEATH_VECTOR_VADDR,
         'operator_new_plt': ZNWM_PLT,
@@ -297,11 +410,15 @@ def build_stub(stub_vaddr, config_dir):
         'stub_sha256': hashlib.sha256(bytes(page)).hexdigest(),
         'verification': 'static only',
         'runtime_proof': False,
-        'note': ('The stub is called from the existing global constructor, uses '
-                 'PC-relative offsets for its string table, and calls operator new / '
-                 'memcpy to build real heap-backed std::string vectors. No absolute '
-                 'virtual-address qwords are stored in the ET_DYN appended segment. '
-                 'No device execution or import/UI test is performed.'),
+        'note': ('The out-of-box initializer is called from the existing global '
+                 'constructor, uses PC-relative offsets for its string table, and '
+                 'calls operator new / memcpy to build heap-backed std::string '
+                 'vectors. The jetpack input stub is called from the existing '
+                 'Android input handler and forces axis (0.0, 1.0) while the '
+                 'renamed BSS gate is ON; the old setSprinting(true) call is '
+                 'removed. No absolute virtual-address qwords are stored in the '
+                 'ET_DYN appended segment. No device execution, import/UI test, '
+                 'or runtime proof is performed.'),
     }
     return bytes(page), report
 
@@ -312,6 +429,14 @@ def encode_bl(call_vaddr, target_vaddr):
     if delta & 3 or not -(1 << 27) <= delta < (1 << 27):
         raise ValueError(f'BL target out of range: {delta:#x}')
     return struct.pack('<I', 0x94000000 | ((delta >> 2) & 0x03ffffff))
+
+
+def encode_b(call_vaddr, target_vaddr):
+    """Encode an unconditional AArch64 B target_vaddr at call_vaddr."""
+    delta = target_vaddr - call_vaddr
+    if delta & 3 or not -(1 << 27) <= delta < (1 << 27):
+        raise ValueError(f'B target out of range: {delta:#x}')
+    return struct.pack('<I', 0x14000000 | ((delta >> 2) & 0x03ffffff))
 
 
 def main():

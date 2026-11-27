@@ -1,5 +1,5 @@
 // clickgui.js — DOM port of core/src/ui/clickgui.cpp.
-// Four category windows, draggable headers, collapsible with right click,
+// Five category windows, draggable headers, collapsible with right click,
 // module rows (left = toggle, right = settings) and typed setting rows.
 
 import {
@@ -16,6 +16,7 @@ const ICONS = {
   hud: '<rect x="1" y="2" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="4" y1="11" x2="8" y2="11" stroke="currentColor" stroke-width="1.2"/>',
   visual: '<circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="6" cy="6" r="2" fill="currentColor"/>',
   utility: '<path d="M6 1 L11 6 L6 11 L1 6 Z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M6 4 L8 6 L6 8 L4 6 Z" fill="currentColor"/>',
+  movement: '<path d="M6 1 L9 5 L7 5 L7 11 L5 11 L5 5 L3 5 Z" fill="currentColor"/>',
   client: '<rect x="1" y="1" width="4" height="4" fill="currentColor"/><rect x="7" y="1" width="4" height="4" fill="currentColor"/><rect x="1" y="7" width="4" height="4" fill="currentColor"/><rect x="7" y="7" width="4" height="4" fill="currentColor"/>',
 };
 

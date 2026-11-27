@@ -41,6 +41,7 @@ never executed, installed, decompiled to Java/source, or repackaged.
 - [Download the re-signed Spiral APK](https://github.com/shrimpoiddd/Gugugaga/releases/tag/Spiral-rename)
 - Launcher label and visible in-game branding changed from `Gatyo`/`gato` to `Spiral`; plain pop/death fallback templates and the `antiBot`/`popRandomMessage` defaults were patched in both native copies. All other entries are byte-identical.
 - Chat suffix + pop rotation: see [Spiral-out-of-box.md](Spiral-out-of-box.md) and [Spiral-chat-suffix.md](Spiral-chat-suffix.md). A clean install enables the existing native Chat/PopCounter modules out of box; the `ET_DYN` stub uses PC-relative offsets to avoid ASLR startup crashes. If an old `config.json` overrides them, import the attached `Spiral-all.config.json` / `.txt` one-file preset.
+- Movement → `jetpack`: see [Spiral-jetpack.md](Spiral-jetpack.md). Forces the joystick fully forward while ON, no sprint flag, OFF by default.
 
 ## Spiral in-game UI strings
 
@@ -101,7 +102,7 @@ evidence, customization instructions and caveats.
   [`tests/outofbox.test.js`](../tests/outofbox.test.js)
 - [Machine-readable chat-suffix verification](Spiral-chat-suffix-verify.json),
   [out-of-box verification](Spiral-out-of-box-verify.json)
-- The combined and standalone config files are attached to the `Spiral-rename` release.
+- The combined, standalone Chat and dedicated `Spiral-jetpack.*` config files are attached to the `Spiral-rename` release.
 - Crash fix: the `ET_DYN` native stub now uses PC-relative string offsets, not
   absolute vaddr qwords that would be invalid after ASLR/load bias.
 
@@ -109,6 +110,25 @@ Static verification only: send a non-command chat message on a device to
 confirm the visible layout; no runtime/device proof is claimed. See
 [Spiral-out-of-box.md](Spiral-out-of-box.md) for the exact ClickGUI path and
 old-config import fallback.
+
+## Movement → `jetpack`
+
+The clarified behavior is **always full-forward joystick, no sprint flag**. The
+module is in both the APK and the web preview, is OFF by default, and is
+toggleable at **ClickGUI → Movement → `jetpack`**. The APK renames the existing
+`alwaysSprinting` descriptor/BSS gate, NOPs its `setSprinting(true)` call, and
+routes the Android SCROLL input handler through a PC-relative axis stub
+(`x=0.0`, `y=1.0`) inside the existing R+X page. The web preview pushes the
+on-screen joystick knob fully forward when enabled. No standalone `.so`,
+private `config.json`, sprint flag, or color codes are added.
+
+- [Full jetpack notes](Spiral-jetpack.md)
+- Dedicated optional preset: [`Spiral-jetpack.config.json`](../config/Spiral-jetpack.config.json) / [`.txt`](../config/Spiral-jetpack.txt) (`jetpack:true`)
+- Combined fallback: [`Spiral-all.config.json`](../config/Spiral-all.config.json) (`jetpack:false`)
+- Static tests: [`tests/jetpack.test.js`](../tests/jetpack.test.js)
+
+Static verification only; no device/runtime proof of movement direction,
+speed, ClickGUI visibility, or import flow is claimed.
 
 ## Fix: real multiplayer players not targetable
 

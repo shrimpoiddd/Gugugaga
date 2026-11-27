@@ -1,5 +1,5 @@
 {
-  "_about": "ONE-FILE import for the in-game Spiral APK: enables the existing native Chat suffix and PopCounter, loads all 22 pop + 6 death rotation messages, fixes real-player targeting (antiBot:false), and sets the decoded > prefix, user-changeable chatClientName suffix, and 12 fresh random alphanumeric junk chars per non-command message. The new APK enables these compiled defaults OUT OF BOX on a clean install; import/paste this preset once only if an old private config.json overrides them. Use ClickGUI > Configs/Profiles > Import, or merge this flat JSON into the client config.json. Change chatClientName to your own suffix (no pipes or color codes). There is no separate Chat Suffix module: open Chat, commands and utilities > Chat to see the relabelled settings. This is a static APK preset; device/runtime behavior is not proven by the verifier.",
+  "_about": "ONE-FILE import for the in-game Spiral APK: enables the existing native Chat suffix and PopCounter, loads all 22 pop + 6 death rotation messages, exposes the Movement -> jetpack module (OFF by default), fixes real-player targeting (antiBot:false), and sets the decoded > prefix, user-changeable chatClientName suffix, and 12 fresh random alphanumeric junk chars per non-command message. The new APK enables these compiled defaults OUT OF BOX on a clean install; import/paste this preset once only if an old private config.json overrides them. Use ClickGUI > Configs/Profiles > Import, or merge this flat JSON into the client config.json. Change chatClientName to your own suffix (no pipes or color codes). There is no separate Chat Suffix module: open Chat, commands and utilities > Chat to see the relabelled settings. Toggle jetpack under ClickGUI > Movement when wanted. This is a static APK preset; device/runtime behavior is not proven by the verifier.",
   "chatModule": true,
   "chatGreenText": true,
   "chatClientSuffix": true,
@@ -60,5 +60,6 @@
     "[Spiral] !player! popped !pops! !totem! and still lost, ouch",
     "[Spiral] !clientname! | !player! is gone after !pops! !totem!",
     "[Spiral] !player! finally ran dry: !pops! !totem!"
-  ]
+  ],
+  "jetpack": false
 }

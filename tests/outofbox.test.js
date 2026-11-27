@@ -25,6 +25,7 @@ test('the combined preset mirrors the standalone Chat and canonical pop presets'
   assert.match(all._about, /Import/);
   assert.match(all._about, /out of box/i);
   assert.match(all._about, /chatClientName/);
+  assert.match(all._about, /jetpack/i);
   const chatKeys = Object.keys(chat).filter((k) => k !== '_about');
   for (const key of chatKeys) {
     assert.deepEqual(all[key], chat[key], `${key} must match the standalone Chat preset`);
@@ -60,6 +61,7 @@ test('the combined preset enables Chat + PopCounter out of box and fixes targeti
     popSendDeath: true,
     popRandomMessage: false,
     antiBot: false,
+    jetpack: false,
   };
   for (const [key, value] of Object.entries(expected)) {
     assert.deepEqual(all[key], value, `${key} must be ${JSON.stringify(value)}`);
@@ -69,14 +71,14 @@ test('the combined preset enables Chat + PopCounter out of box and fixes targeti
   assert.deepEqual(Object.keys(all).sort(), [
     ...Object.keys(chat).filter((k) => k !== '_about'),
     '_about', 'popCounter', 'popCountSelf', 'popCountFriends', 'popSendPop',
-    'popSendDeath', 'popRandomMessage', 'antiBot', 'popMessages',
+    'popSendDeath', 'popRandomMessage', 'antiBot', 'jetpack', 'popMessages',
     'popDeathMessages',
   ].sort());
   const rendered = '> hello | Spiral | A1b2C3d4E5f6';
   assert.match(rendered, /^> hello \| Spiral \| [A-Za-z0-9]{12}$/);
 });
 
-test('the out-of-box fix does not add a web-port or separate native module', () => {
+test('the out-of-box fix does not add a separate Chat suffix web module', () => {
   for (const file of ['src/chatSuffix.js', 'src/chat-suffix.js', 'src/outOfBox.js', 'src/out-of-box.js']) {
     assert.equal(existsSync(new URL('../' + file, import.meta.url)), false, `${file} must not exist`);
   }
