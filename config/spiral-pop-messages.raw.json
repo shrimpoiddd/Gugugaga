@@ -1,0 +1,36 @@
+{
+  "_about": "Raw D4C-style Spiral pop-message rotation supplied by the user. Kept verbatim except the pasted line break in the final 'popped' was rejoined. tools/normalize_pop_messages.py decodes HTML entities, converts legacy name/count placeholders, and removes junk tokens.",
+  "clientName": "Spiral",
+  "popMessages": [
+    "&gt; @here pop pop who popped? OH!!! @{name} Popped {count} Totems by Spiral | Wonder Of You | {junk}",
+    "&gt; @here @{name} popped {count}x times and went to Hussein Ahmad | {junk} | Spiral",
+    "&gt; @here bro @{name} needs {count} totems to survive the wrath of Spiral| {junk}",
+    "&gt; @here @{name} another totem went to Spiral's pop list, {count} popped | {junk} | Spiral",
+    "&gt; @here @{name} is getting shrimpified | {count}x popped | {junk}",
+    "&gt; @here bro @{name} decided to defy shrimp and popped {count} totems as punishment | {junk}",
+    "&gt; @here killer Queen daisan no bakudan bites za dusto!! @{name}  {count} popped  | {junk} | Spiral Client, PEAK LIKE JOJO",
+    "&gt; @here @{name} decided to bow to shrimpp after popping {count}x totems  | {junk} | Spiral",
+    "&gt; @here his birth was a mistake and im here to fix it @{name}  ({count}) popped | {junk}",
+    "&gt; @here @{name} the sword of Spiral won't stop on  #{count} totem | {junk} | Golden Experience",
+    "&gt; @here @{name} even the heavens can't save you now {count} totems popped | {junk}",
+    "&gt; @here @{name} totem count: {count} — Beast just turned you into free xp lol | {junk} | ANTI NNBIRU",
+    "&gt; @here @{name} Golden Experience Requim Korega Owari da! {count} pops | {junk} | Giorno Giovanna",
+    "&gt; @here @{name} you should spend 3 years in dangestan | {count}x pops now | {junk} | Spiral",
+    "&gt; @here @{name} totem # {count} popped — even worse than eli feliciano lol | {junk}",
+    "&gt; @here @{name} is the reason for other's high kdr | {count} popped | {junk} | Star Platinum",
+    "&gt; @here @{name} THE TOTEM CANNOT SAVE YOU FOREVER!! {count} totems lol dawg | {junk} | Wonder Of You",
+    "&gt; @here @{name} lost his confidence after popping {count} totems | {junk}",
+    "&gt; @here @{name} popped {count} times — still like nnbiru(trash) | {junk} | ",
+    "&gt; @here your totem can save your life, not your pride @{name}  {count} popped | {junk} | ANTI NNBIRU",
+    "&gt; @here @{name} THE STAND THAT IS ABOVE ALL SPIRAL MADE HIM POP {count} TOTEMS LOL DAWG | {junk}",
+    "&gt; @here @{name} is a pop star with {count} totems popped | {junk} | Spiral"
+  ],
+  "popDeathMessages": [
+    "[Spiral] !player! died after popping !pops! !totem! L",
+    "[Spiral] !player! ran out of !totem! (!pops! popped)",
+    "[Spiral] !player! -> respawn, !pops! !totem! wasted",
+    "[Spiral] !player! popped !pops! !totem! and still lost, ouch",
+    "[Spiral] !clientname! | !player! is gone after !pops! !totem!",
+    "[Spiral] !player! finally ran dry: !pops! !totem!"
+  ]
+}

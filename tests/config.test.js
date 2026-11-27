@@ -11,8 +11,8 @@ test('default config matches config.cpp save() schema', () => {
   const state = createState();
   const json = serializeConfig(state);
   assert.equal(json.version, CONFIG_VERSION);
-  assert.deepEqual(Object.keys(json.gui.windows).sort(), ['client', 'hud', 'utility', 'visual']);
-  assert.deepEqual(Object.keys(json.modules).sort(), ['clickgui', 'clock', 'cps', 'fps', 'keystrokes', 'watermark']);
+  assert.deepEqual(Object.keys(json.gui.windows).sort(), ['client', 'hud', 'movement', 'utility', 'visual']);
+  assert.deepEqual(Object.keys(json.modules).sort(), ['clickgui', 'clock', 'cps', 'fps', 'jetpack', 'keystrokes', 'sendpopmessages', 'watermark']);
   assert.equal(json.modules.watermark.enabled, true);
   assert.equal(json.modules.fps.enabled, true);
   assert.equal(json.modules.clickgui.enabled, true);

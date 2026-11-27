@@ -11,6 +11,7 @@ const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const isInt = (v) => Number.isInteger(v);
 const isBool = (v) => typeof v === 'boolean';
 const isColor = (v) => Array.isArray(v) && v.length === 4 && v.every(isNum);
+const isStrList = (v) => Array.isArray(v) && v.every((x) => typeof x === 'string');
 
 function settingToJson(s) {
   switch (s.type) {
@@ -19,6 +20,7 @@ function settingToJson(s) {
     case 'int':
     case 'enum': return Math.trunc(s.value);
     case 'color': return s.value.map(r4);
+    case 'textlist': return (Array.isArray(s.value) ? s.value : []).map(String);
     default: return undefined; // Action: never persisted (config.cpp)
   }
 }
@@ -87,6 +89,7 @@ export function applyConfig(state, config) {
             case 'int': if (isInt(v)) s.value = clampInt(v, s.min, s.max); break;
             case 'enum': if (isInt(v)) s.value = clampInt(v, 0, s.options.length - 1); break;
             case 'color': if (isColor(v)) s.value = v.map((n) => clampFloat(n, 0, 1)); break;
+            case 'textlist': if (isStrList(v)) s.value = v.map(String); break;
           }
         }
       }

@@ -1,0 +1,39 @@
+{
+  "_about": "Importable config preset for the in-game Spiral client: 22 supplied D4C-style pop messages rotate in order (popRandomMessage:false), plain text, with the targeting fix (antiBot:false).",
+  "popMessages": [
+    "> @here pop pop who popped? OH!!! !player! Popped !pops! Totems by Spiral | Wonder Of You",
+    "> @here !player! popped !pops!x times and went to Hussein Ahmad | Spiral",
+    "> @here bro !player! needs !pops! totems to survive the wrath of Spiral",
+    "> @here !player! another totem went to Spiral's pop list, !pops! popped | Spiral",
+    "> @here !player! is getting shrimpified | !pops!x popped",
+    "> @here bro !player! decided to defy shrimp and popped !pops! totems as punishment",
+    "> @here killer Queen daisan no bakudan bites za dusto!! !player!  !pops! popped  | Spiral Client, PEAK LIKE JOJO",
+    "> @here !player! decided to bow to shrimpp after popping !pops!x totems  | Spiral",
+    "> @here his birth was a mistake and im here to fix it !player!  (!pops!) popped",
+    "> @here !player! the sword of Spiral won't stop on  !pops! totem | Golden Experience",
+    "> @here !player! even the heavens can't save you now !pops! totems popped",
+    "> @here !player! totem count: !pops! — Beast just turned you into free xp lol | ANTI NNBIRU",
+    "> @here !player! Golden Experience Requim Korega Owari da! !pops! pops | Giorno Giovanna",
+    "> @here !player! you should spend 3 years in dangestan | !pops!x pops now | Spiral",
+    "> @here !player! totem # !pops! popped — even worse than eli feliciano lol",
+    "> @here !player! is the reason for other's high kdr | !pops! popped | Star Platinum",
+    "> @here !player! THE TOTEM CANNOT SAVE YOU FOREVER!! !pops! totems lol dawg | Wonder Of You",
+    "> @here !player! lost his confidence after popping !pops! totems",
+    "> @here !player! popped !pops! times — still like nnbiru(trash)",
+    "> @here your totem can save your life, not your pride !player!  !pops! popped | ANTI NNBIRU",
+    "> @here !player! THE STAND THAT IS ABOVE ALL SPIRAL MADE HIM POP !pops! TOTEMS LOL DAWG",
+    "> @here !player! is a pop star with !pops! totems popped | Spiral"
+  ],
+  "popDeathMessages": [
+    "[Spiral] !player! died after popping !pops! !totem! L",
+    "[Spiral] !player! ran out of !totem! (!pops! popped)",
+    "[Spiral] !player! -> respawn, !pops! !totem! wasted",
+    "[Spiral] !player! popped !pops! !totem! and still lost, ouch",
+    "[Spiral] !clientname! | !player! is gone after !pops! !totem!",
+    "[Spiral] !player! finally ran dry: !pops! !totem!"
+  ],
+  "popSendPop": true,
+  "popSendDeath": true,
+  "popRandomMessage": false,
+  "antiBot": false
+}

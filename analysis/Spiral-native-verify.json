@@ -1,0 +1,85 @@
+{
+  "status": "OK",
+  "apk": "Spiral-1.21.111-b190-nukkit-dev.apk",
+  "entries": [
+    {
+      "name": "lib/arm64-v8a/libReverseSigma.so",
+      "sha256": "219975076bd03c6434a3005e8a8a4bbd450aa59565e139d84ba91959be8e76ed",
+      "size": 6942720,
+      "new_segment": {
+        "index": 8,
+        "p_offset": 6815744,
+        "p_vaddr": 7208960,
+        "p_filesz": 126976,
+        "p_memsz": 126976,
+        "p_flags": 5,
+        "p_align": 16384
+      },
+      "strings_redirected": 30,
+      "code_refs_to_new_strings": 121,
+      "pointers_to_new_strings": 18,
+      "code_refs_to_old_strings": 0,
+      "pointers_to_old_strings": 0,
+      "remaining_old_name_occurrences": 107,
+      "remaining_samples": [
+        "Hits and explosions don't move it, like GatoClient's FakePlayer: it stays put to test crystals and auras.",
+        "GatoClient flight",
+        "Traps other players with obsidian (or netherite): walls, lid and an optional floor. Like SelfTrap but on the target, as GatoClient's AutoTrap.",
+        "GatyoTelemetry",
+        "GatoClient's modes plus, from Snap to HvH God, Abysm's fast rots. HvH God picks the mode by how the enemy turns; Mind also learns what works against each rival (remembered across sessions), when and who to hit and how to move. None and Strafe don't turn your head or what the server receives.",
+        "An effect where a player dies, like GatoClient's DeathEffect.",
+        "Never dies: every lethal hit pops a totem that never runs out and it comes back at full health, like in GatoClient. The pop counter still counts them.",
+        "Mueve, gira y cambia el tama\u00f1o del item o la mano que ves en pantalla, por separado para cada mano. Como el ViewModel de GatoClient."
+      ],
+      "out_of_box_stub": {
+        "stub_vaddr": 7331840,
+        "stub_sha256": "910a94ffedfc085ff52951c6f7a4536c89d82ec2728ac3b4d865a0ae7ae72eff",
+        "pointer_table": "PC-relative offsets from each table entry (ET_DYN/ASLR safe)",
+        "jetpack_input_vaddr": 7332192,
+        "jetpack_behavior": "always full-forward joystick, no sprint",
+        "pop_messages": 22,
+        "death_messages": 6
+      }
+    },
+    {
+      "name": "assets/assets/icu/demo.dat",
+      "sha256": "219975076bd03c6434a3005e8a8a4bbd450aa59565e139d84ba91959be8e76ed",
+      "size": 6942720,
+      "new_segment": {
+        "index": 8,
+        "p_offset": 6815744,
+        "p_vaddr": 7208960,
+        "p_filesz": 126976,
+        "p_memsz": 126976,
+        "p_flags": 5,
+        "p_align": 16384
+      },
+      "strings_redirected": 30,
+      "code_refs_to_new_strings": 121,
+      "pointers_to_new_strings": 18,
+      "code_refs_to_old_strings": 0,
+      "pointers_to_old_strings": 0,
+      "remaining_old_name_occurrences": 107,
+      "remaining_samples": [
+        "Hits and explosions don't move it, like GatoClient's FakePlayer: it stays put to test crystals and auras.",
+        "GatoClient flight",
+        "Traps other players with obsidian (or netherite): walls, lid and an optional floor. Like SelfTrap but on the target, as GatoClient's AutoTrap.",
+        "GatyoTelemetry",
+        "GatoClient's modes plus, from Snap to HvH God, Abysm's fast rots. HvH God picks the mode by how the enemy turns; Mind also learns what works against each rival (remembered across sessions), when and who to hit and how to move. None and Strafe don't turn your head or what the server receives.",
+        "An effect where a player dies, like GatoClient's DeathEffect.",
+        "Never dies: every lethal hit pops a totem that never runs out and it comes back at full health, like in GatoClient. The pop counter still counts them.",
+        "Mueve, gira y cambia el tama\u00f1o del item o la mano que ves en pantalla, por separado para cada mano. Como el ViewModel de GatoClient."
+      ],
+      "out_of_box_stub": {
+        "stub_vaddr": 7331840,
+        "stub_sha256": "910a94ffedfc085ff52951c6f7a4536c89d82ec2728ac3b4d865a0ae7ae72eff",
+        "pointer_table": "PC-relative offsets from each table entry (ET_DYN/ASLR safe)",
+        "jetpack_input_vaddr": 7332192,
+        "jetpack_behavior": "always full-forward joystick, no sprint",
+        "pop_messages": 22,
+        "death_messages": 6
+      }
+    }
+  ],
+  "errors": []
+}

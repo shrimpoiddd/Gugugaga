@@ -58,15 +58,17 @@ Right Shift / Insert cannot be bound, and Esc clears a capture.
 | `modules/hud/hud_modules.cpp` | `src/modules.js`, `src/hud.js` | Watermark, FPS, CPS, Keystrokes, Reloj with all settings/defaults |
 | `modules/client/clickgui_module.cpp` | `src/modules.js` | Gato palette + scale/backdrop/descriptions/reset actions |
 | `modules/manager.cpp`, `module.cpp` | `src/main.js` | `frame()`: keybind presses → toggles, `onFrame()` actions |
-| `ui/clickgui.cpp` | `src/clickgui.js`, `styles.css` | 4 category windows, W=215·s, header 32·s, rows 26·s, settings 22·s, icons, counts, descriptions tooltip |
+| `ui/clickgui.cpp` | `src/clickgui.js`, `styles.css` | 5 category windows, W=215·s, header 32·s, rows 26·s, settings 22·s, icons, counts, descriptions tooltip |
 | `ui/ui.cpp`, `hud/hud_common.cpp` | `src/hud.js`, `styles.css` | HUD editing with drag, 18·s text, 9×5·s padding, 6·s rounding, shadow text |
 | `input/input.cpp`, `sdk/.../gamewindow_api.h` | `src/input.js` | GameWindow KeyCodes, CPS ring buffer, key capture, Spanish key names |
 | `config/config.cpp` | `src/config.js`, `server.js` | `config.json` v1 schema, type checks, clamping, 1 s debounce, atomic tmp+rename, `.broken` recovery |
 | `third_party/imgui`, `nlohmann/json` | DOM + CSS, `JSON` | visual equivalents, no vendored C++ |
 | `tools/gatuxctl`, `render/overlay.cpp` | `server.js`, `src/world.js` | procedural "game view" instead of the real game framebuffer |
 
-`Visual` and `Utilidad` intentionally show `Proximamente` — in the original they are empty
-until phase 4 (game reverse engineering). ClickGUI is always on (`canToggle() == false`).
+`Visual` still shows `Proximamente`; `Utilidad` contains Send pop messages, and
+`Movement` contains the `jetpack` module (forces the preview joystick fully
+forward, no sprint flag, OFF by default). ClickGUI is always on
+(`canToggle() == false`).
 
 ## config.json compatibility
 

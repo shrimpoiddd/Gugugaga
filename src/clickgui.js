@@ -1,5 +1,5 @@
 // clickgui.js — DOM port of core/src/ui/clickgui.cpp.
-// Four category windows, draggable headers, collapsible with right click,
+// Five category windows, draggable headers, collapsible with right click,
 // module rows (left = toggle, right = settings) and typed setting rows.
 
 import {
@@ -7,6 +7,7 @@ import {
   clampFloat, findModule, formatValue, fromHex, getSetting, hex, rgba,
 } from './modules.js';
 import { keyName } from './input.js';
+import { joinMessageList, parseMessageList } from './popMessages.js';
 
 const s = (m, id) => getSetting(m, id)?.value;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -15,6 +16,7 @@ const ICONS = {
   hud: '<rect x="1" y="2" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="4" y1="11" x2="8" y2="11" stroke="currentColor" stroke-width="1.2"/>',
   visual: '<circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="6" cy="6" r="2" fill="currentColor"/>',
   utility: '<path d="M6 1 L11 6 L6 11 L1 6 Z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M6 4 L8 6 L6 8 L4 6 Z" fill="currentColor"/>',
+  movement: '<path d="M6 1 L9 5 L7 5 L7 11 L5 11 L5 5 L3 5 Z" fill="currentColor"/>',
   client: '<rect x="1" y="1" width="4" height="4" fill="currentColor"/><rect x="7" y="1" width="4" height="4" fill="currentColor"/><rect x="1" y="7" width="4" height="4" fill="currentColor"/><rect x="7" y="7" width="4" height="4" fill="currentColor"/>',
 };
 
@@ -115,7 +117,8 @@ export class ClickGui {
 
   buildSettingRow(m, setting) {
     const el = document.createElement('div');
-    el.className = 'setting-row' + (setting.type === 'action' ? ' action' : '');
+    el.className = 'setting-row' + (setting.type === 'action' ? ' action' : '')
+      + (setting.type === 'textlist' ? ' textlist' : '');
     el.innerHTML = `<div class="fill" data-role="fill"></div><div class="fill-line" data-role="fill-line"></div><span class="label">${setting.label}</span>`;
     let value = null, extra = null;
 
@@ -176,6 +179,33 @@ export class ClickGui {
           this.showPicker(setting, el);
         });
         break;
+      case 'textlist': {
+        // Editable one-message-per-line list. Preloaded defaults already make
+        // the module useful; the user can still add/remove lines freely.
+        const wrap = document.createElement('div');
+        wrap.className = 'textlist-wrap';
+        value = document.createElement('span');
+        value.className = 'value accent list-count';
+        value.dataset.role = 'list-count';
+        extra = document.createElement('textarea');
+        extra.className = 'textlist-input';
+        extra.dataset.role = 'textlist';
+        extra.spellcheck = false;
+        extra.rows = 6;
+        extra.value = joinMessageList(setting.value);
+        extra.setAttribute('aria-label', setting.label);
+        extra.addEventListener('input', () => {
+          setting.value = parseMessageList(extra.value);
+          this.onChange();
+        });
+        // Keep clicks/drags inside the editor from bubbling to window handlers.
+        extra.addEventListener('pointerdown', (e) => e.stopPropagation());
+        extra.addEventListener('click', (e) => e.stopPropagation());
+        wrap.appendChild(value);
+        wrap.appendChild(extra);
+        el.appendChild(wrap);
+        break;
+      }
       case 'action':
         el.title = setting.label;
         el.addEventListener('click', (e) => {
@@ -459,6 +489,16 @@ export class ClickGui {
       case 'color':
         if (extra) extra.style.background = hex(setting.value);
         break;
+      case 'textlist': {
+        const list = Array.isArray(setting.value) ? setting.value : [];
+        if (value) value.textContent = `${list.length} mensajes`;
+        // Don't clobber the text the user is currently typing.
+        if (extra && document.activeElement !== extra) {
+          const joined = joinMessageList(list);
+          if (extra.value !== joined) extra.value = joined;
+        }
+        break;
+      }
       case 'action':
         el.classList.toggle('active', !!setting.value);
         break;

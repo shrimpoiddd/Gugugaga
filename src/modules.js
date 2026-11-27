@@ -2,6 +2,11 @@
 // Sources: core/src/modules/hud/hud_modules.cpp,
 //          core/src/modules/client/clickgui_module.cpp, core/src/modules/module.cpp
 // Colors are ImVec4 floats [r,g,b,a] in 0..1 exactly as in the source.
+//
+// The "Send pop messages" module below is preloaded with the 22-line D4C-style
+// Spiral pop-message rotation (see popMessages.js) and rotates it in order.
+
+import { POP_MESSAGES, DEATH_MESSAGES, POP_RANDOM_MESSAGE } from './popMessages.js';
 
 export const VERSION = '0.2.0';          // project(Gatux VERSION 0.2.0)
 export const CONFIG_VERSION = 1;          // kConfigVersion in config.cpp
@@ -10,7 +15,8 @@ export const CATEGORIES = [
   { id: 'hud', title: 'HUD', index: 0 },
   { id: 'visual', title: 'Visual', index: 1 },
   { id: 'utility', title: 'Utilidad', index: 2 },
-  { id: 'client', title: 'Cliente', index: 3 },
+  { id: 'movement', title: 'Movement', index: 3 },
+  { id: 'client', title: 'Cliente', index: 4 },
 ];
 
 export const EMPTY_ROW_TEXT = 'Proximamente';
@@ -117,6 +123,32 @@ export function createModules() {
         { id: 'resetHud', label: 'Restablecer HUD', type: 'action', value: false },
         { id: 'resetLayout', label: 'Restablecer ventanas', type: 'action', value: false },
       ],
+    }),
+    // "Send pop messages": the two message lists are PRELOADED (non-empty
+    // defaults) so the module already has messages the first time it opens.
+    // textlist values are arrays of strings; one message per line in the UI.
+    module({
+      id: 'sendpopmessages',
+      name: 'Send pop messages',
+      description: 'Rotación D4C de 22 líneas ya cargada (texto plano, sin colores), en orden. Manda uno de la lista cuando un rival pope un totem o muera. Placeholders: !player!, !pops!, !totem!, !clientname!.',
+      category: 'utility', canToggle: true, enabled: false,
+      settings: [
+        { id: 'popSendPop', label: 'Send pop message', type: 'bool', value: true },
+        { id: 'popSendDeath', label: 'Send death message', type: 'bool', value: true },
+        { id: 'popRandomMessage', label: 'Random messages (OFF = rotate in order)', type: 'bool', value: POP_RANDOM_MESSAGE },
+        { id: 'popMessages', label: 'Pop messages', type: 'textlist', value: [...POP_MESSAGES] },
+        { id: 'popDeathMessages', label: 'Death messages', type: 'textlist', value: [...DEATH_MESSAGES] },
+        { id: 'testPop', label: 'Probar / Send test message', type: 'action', value: false },
+      ],
+    }),
+    // Movement -> jetpack: forces the on-screen joystick knob fully forward
+    // whenever the module is ON. No sprint flag, no speed slider, no settings.
+    module({
+      id: 'jetpack',
+      name: 'jetpack',
+      description: 'Always full-forward joystick while ON; no sprint flag.',
+      category: 'movement', canToggle: true, enabled: false,
+      settings: [],
     }),
   ];
 }

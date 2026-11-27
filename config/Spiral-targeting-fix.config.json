@@ -1,0 +1,4 @@
+{
+  "_about": "Targeting fix preset for the in-game Spiral client. antiBot is ON by default and ignores players 'in the list, the ESP and the aura' — on Nukkit/Geyser/proxy servers that can hide REAL multiplayer players while the local FakePlayer still works. Turning it off restores real-player targeting. Merge into the client config.json (or Profiles > Import).",
+  "antiBot": false
+}

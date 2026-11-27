@@ -1,0 +1,46 @@
+{
+  "status": "OK",
+  "errors": [],
+  "native_entries": {
+    "lib/arm64-v8a/libReverseSigma.so": {
+      "size": 6942720,
+      "defaults": {
+        "popMessages built-in default": {
+          "new_present": true,
+          "old_absent": true
+        },
+        "popDeathMessages built-in default": {
+          "new_present": true,
+          "old_absent": true
+        }
+      },
+      "antiBot_default": 0,
+      "antiBot_file_offset": 5545524,
+      "popRandomMessage_default": 0,
+      "popRandomMessage_file_offset": 5545468
+    },
+    "assets/assets/icu/demo.dat": {
+      "size": 6942720,
+      "defaults": {
+        "popMessages built-in default": {
+          "new_present": true,
+          "old_absent": true
+        },
+        "popDeathMessages built-in default": {
+          "new_present": true,
+          "old_absent": true
+        }
+      },
+      "antiBot_default": 0,
+      "antiBot_file_offset": 5545524,
+      "popRandomMessage_default": 0,
+      "popRandomMessage_file_offset": 5545468
+    }
+  },
+  "preloaded_pop_messages": 22,
+  "preloaded_death_messages": 6,
+  "color_codes": "removed (plain text messages)",
+  "rotation_fix": "popRandomMessage default OFF in both native copies + config override; 22 lines rotate in order",
+  "targeting_fix": "antiBot default OFF in both native copies + config override",
+  "note": "Static verification only. The current build preloads the 22-line rotation out of box via an appended native initializer; an old config.json can still override it, so the combined import preset remains the fallback. A multiplayer device test is still required to confirm real-player targeting and visible lists."
+}
