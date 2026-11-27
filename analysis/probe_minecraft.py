@@ -13,6 +13,7 @@ import zipfile
 from pathlib import Path
 
 from capstone import Cs, CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN
+from capstone.arm64 import ARM64_OP_IMM, ARM64_OP_REG
 from elftools.elf.elffile import ELFFile
 
 APK = Path('/tmp/gatyo/Gatyo-1.21.111-b190-nukkit-dev.apk')
@@ -87,6 +88,52 @@ def string_hits(blob):
     except Exception:
         lines = ascii_strings(blob)
     return [l for l in lines if NEEDLES.search(l)]
+
+
+def read_cstring(blob, elf, va, limit=160):
+    off = va_to_off(elf, va)
+    if off is None:
+        return None
+    end = blob.find(b'\x00', off, min(len(blob), off + limit))
+    if end < 0:
+        end = min(len(blob), off + limit)
+    raw = blob[off:end]
+    if not raw or sum(32 <= c < 127 for c in raw) < max(1, len(raw) // 2):
+        return None
+    return raw.decode('ascii', 'replace')
+
+
+def dump_serialization_strings(blob, elf, start, end, out_path):
+    """Decode ADRP+ADD string references in the PlayerAuthInput writer."""
+    md = Cs(CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN)
+    md.detail = True
+    off = va_to_off(elf, start)
+    if off is None:
+        out_path.write_text('start not file-backed\n', encoding='utf-8')
+        return
+    chunk = blob[off:off + (end - start) + 0x100]
+    pages = {}
+    rows = []
+    for ins in md.disasm(chunk, start):
+        if ins.address > end + 0x100:
+            break
+        if ins.mnemonic == 'adrp' and len(ins.operands) >= 2 and ins.operands[1].type == ARM64_OP_IMM:
+            pages[ins.operands[0].reg] = ins.operands[1].imm
+            continue
+        if ins.mnemonic == 'add' and len(ins.operands) >= 3 and \
+                ins.operands[1].type == ARM64_OP_REG and ins.operands[2].type == ARM64_OP_IMM and \
+                ins.operands[1].reg in pages:
+            page = pages[ins.operands[1].reg]
+            target = page + ins.operands[2].imm
+            s = read_cstring(blob, elf, target)
+            if s and 2 <= len(s) < 120:
+                rows.append((ins.address, target, s))
+        for op in ins.operands[:1]:
+            if op.type == ARM64_OP_REG:
+                pages.pop(op.reg, None)
+    out_path.write_text('\n'.join(
+        f'{addr:#x} -> {target:#x}: {s!r}' for addr, target, s in rows[:300]) + '\n',
+        encoding='utf-8')
 
 
 def main():
@@ -170,6 +217,10 @@ def main():
         lines.append('')
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
+    # Decode field-name strings used by the PlayerAuthInput serialization code.
+    dump_serialization_strings(data, elf, 0xA772168, 0xA772700,
+                               OUT.parent / 'playerauthinput-strings.txt')
+
     OUT.write_text('\n'.join(lines) + '\n', encoding='utf-8')
     # classes6.dex is tiny (31 KiB) and contains the Java MotionEventClick /
     # forwardTouch / updateExtraTouch bridge. Commit it for local decompilation.
