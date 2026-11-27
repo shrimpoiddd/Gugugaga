@@ -171,6 +171,20 @@ def main():
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    # classes6.dex is tiny (31 KiB) and contains the Java MotionEventClick /
+    # forwardTouch / updateExtraTouch bridge. Commit it for local decompilation.
+    with zipfile.ZipFile(APK) as z:
+        dex6 = z.read('classes6.dex')
+        (OUT.parent / 'classes6.dex').write_bytes(dex6)
+        try:
+            p = subprocess.run(
+                ['strings', '-a', '-t', 'x', '-'],
+                input=dex6, capture_output=True, check=True, timeout=60,
+            )
+            (OUT.parent / 'classes6-strings.txt').write_bytes(p.stdout)
+        except Exception:
+            (OUT.parent / 'classes6-strings.txt').write_text(
+                '\n'.join(ascii_strings(dex6)) + '\n', encoding='utf-8')
     print(f'wrote {OUT} ({OUT.stat().st_size} bytes)')
 
 
