@@ -126,14 +126,18 @@ def dump_serialization_strings(blob, elf, start, end, out_path):
             page = pages[ins.operands[1].reg]
             target = page + ins.operands[2].imm
             s = read_cstring(blob, elf, target)
-            if s and 2 <= len(s) < 120:
+            if s and 1 <= len(s) < 120:
                 rows.append((ins.address, target, s))
         for op in ins.operands[:1]:
             if op.type == ARM64_OP_REG:
                 pages.pop(op.reg, None)
-    out_path.write_text('\n'.join(
-        f'{addr:#x} -> {target:#x}: {s!r}' for addr, target, s in rows[:300]) + '\n',
-        encoding='utf-8')
+    lines = [f'{addr:#x} -> {target:#x}: {s!r}' for addr, target, s in rows[:300]]
+    # The three reused vector-component labels are often one-character strings
+    # (e.g. "x"/"y"/"z"); decode them explicitly from the writer setup.
+    for target in (0x26EEA55, 0x28C1BAB, 0x26F2947):
+        s = read_cstring(blob, elf, target)
+        lines.append(f'explicit -> {target:#x}: {s!r}')
+    out_path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 
 def main():
